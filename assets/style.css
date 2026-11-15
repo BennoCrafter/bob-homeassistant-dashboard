@@ -1,3 +1,7 @@
+/* Kiosk dashboard styles. Sections: tokens, base, layout, shared components,
+   then one block per view (views/*.js) in nav order, then overlays. */
+
+/* ---------- Tokens ---------- */
 :root {
   color-scheme: dark;
   --sand: #c9a992;
@@ -10,6 +14,8 @@
   --glass-blur: blur(20px) saturate(160%);
   --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), 0 14px 40px rgba(0, 0, 0, .4);
 }
+
+/* ---------- Base ---------- */
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: var(--sand); }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
@@ -20,6 +26,9 @@ body {
 }
 button { color: inherit; font: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 button:focus-visible, nav a:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+[hidden] { display: none !important; }
+
+/* Background: painted scene (index.html) under a paper texture */
 .bg { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; }
 /* Paper texture over the background: lit fibre relief + fine tooth (generated SVG) */
 .grain {
@@ -28,22 +37,65 @@ button:focus-visible, nav a:focus-visible { outline: 3px solid var(--accent); ou
   mix-blend-mode: soft-light; opacity: var(--grain, .75);
 }
 
-.glass {
-  background: var(--glass-bg); border: 1px solid var(--glass-border); box-shadow: var(--glass-shadow);
-  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
-}
-
+/* ---------- Layout ---------- */
 .app {
   position: relative; z-index: 1; height: 100%;
   display: grid; grid-template-columns: 1fr auto; gap: 2vw;
   padding: 3.5vh 2vw 3.5vh 3vw;
 }
 
-/* Views: a horizontal track, one view per screen width */
+/* Views: a horizontal track, one view per screen width (core/dash.js) */
 .viewport { overflow: hidden; min-width: 0; touch-action: pan-y; }
 .track { display: flex; gap: 8vw; height: 100%; transition: transform .35s ease; }
 .view { flex: 0 0 100%; min-width: 0; height: 100%; display: flex; flex-direction: column; align-items: center; }
 @media (prefers-reduced-motion: reduce) { .track { transition: none; } }
+
+/* Side navigation */
+nav {
+  display: flex; flex-direction: column; justify-content: center; align-items: center;
+  gap: 4.5vh; padding: 0 .4vw;
+}
+nav a {
+  position: relative; display: grid; place-items: center;
+  width: min(16vh, 9.3vw); height: min(16vh, 9.3vw); border-radius: 50%;
+  transition: background .2s ease, transform .15s ease;
+}
+nav a:active { transform: scale(.94); }
+nav a .mdi { font-size: calc(min(16vh, 9.3vw) * .44); color: rgba(255,255,255,.8); }
+nav a.active {
+  background: rgba(42, 167, 214, .3); border-color: rgba(42, 167, 214, .6);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 0 18px rgba(42, 167, 214, .35), 0 10px 32px rgba(0,0,0,.18);
+}
+nav a.active .mdi { color: #fff; }
+
+/* Status pill (demo / connection errors) */
+.status {
+  position: fixed; left: 2vw; top: 2vh; z-index: 2;
+  padding: .45em .9em; border-radius: 999px; font-size: min(3.2vh, 2vw); font-weight: 600;
+  display: none;
+}
+.status.show { display: block; }
+.status.error { color: #ffb3aa; }
+
+/* ---------- Shared components ---------- */
+.glass {
+  background: var(--glass-bg); border: 1px solid var(--glass-border); box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+}
+.tile { background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.12); border-radius: 14px; }
+.panel { width: 100%; height: 100%; border-radius: 24px; padding: 3vh 2.6vw; overflow-y: auto; overflow-x: hidden; }
+.panel h2 { margin: 0; font-size: min(6.1vh, 3.8vw); font-weight: 600; }
+.panel .summary { color: var(--muted); font-size: min(4vh, 2.5vw); margin-top: .6vh; }
+.empty { color: var(--muted); font-size: min(4vh, 2.5vw); margin-top: 2vh; }
+.grid {
+  display: flex; flex-wrap: wrap;
+  gap: 1.8vh 1.8vw; margin-top: 3.4vh;
+}
+.dot { width: .6em; height: .6em; border-radius: 50%; background: var(--closed); flex: none; }
+.dot.on { background: var(--open); }
+.d-label { font-size: min(3.4vh, 2.2vw); color: var(--muted); margin-bottom: .8vh; }
+.wi { display: block; flex: none; }
+.mdi { display: block; line-height: 1; }
 
 /* ---------- Home view ---------- */
 .clock {
@@ -62,8 +114,6 @@ button:focus-visible, nav a:focus-visible { outline: 3px solid var(--accent); ou
   font-size: min(8vh, 5vw); font-weight: 600; min-height: 1.4em;
   text-shadow: 0 1px 12px rgba(0,0,0,.15);
 }
-.wi { display: block; flex: none; }
-.mdi { display: block; line-height: 1; }
 .weather-btn .wi { width: 1.7em; height: 1.7em; margin: -.25em -.1em; }
 .weather-btn .cond { font-weight: 500; color: rgba(255,255,255,.85); font-size: .72em; }
 .weather-btn .loc { font-weight: 500; color: var(--muted); font-size: .56em; align-self: flex-end; margin-bottom: .35em; }
@@ -96,29 +146,17 @@ button:focus-visible, nav a:focus-visible { outline: 3px solid var(--accent); ou
 .badge.is-open .icon .mdi { color: var(--open); }
 .badge.is-open .title { color: var(--open); }
 
-/* ---------- Panels (sensors, weather) ---------- */
-.panel { width: 100%; height: 100%; border-radius: 24px; padding: 3vh 2.6vw; overflow-y: auto; overflow-x: hidden; }
-.panel h2 { margin: 0; font-size: min(6.1vh, 3.8vw); font-weight: 600; }
-.panel .summary { color: var(--muted); font-size: min(4vh, 2.5vw); margin-top: .6vh; }
-.empty { color: var(--muted); font-size: min(4vh, 2.5vw); margin-top: 2vh; }
-
-.grid {
-  display: flex; flex-wrap: wrap;
-  gap: 1.8vh 1.8vw; margin-top: 3.4vh;
-}
+/* ---------- Sensors view ---------- */
 /* CONFIG.SENSOR_LAYOUT: "wide" / "grid" = equal columns ("wide": open ones side by side above, sized to content), "flow" = sized to content */
 #grid:not([data-layout="flow"]) { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(36vw, 340px), 1fr)); }
 #grid .open-row { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: inherit; }
 #grid .open-row .sensor { flex: 0 1 auto; }
 #grid[data-layout="flow"] .sensor { flex: 0 1 auto; min-width: min(28vw, 200px); }
-.tile { background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.12); border-radius: 14px; }
 .sensor {
   display: flex; align-items: center; gap: .8em; text-align: left;
   min-width: 0; padding: 2.2vh 1.8vw; font-size: min(4.2vh, 2.6vw);
 }
 .sensor:active { background: rgba(255,255,255,.16); }
-.dot { width: .6em; height: .6em; border-radius: 50%; background: var(--closed); flex: none; }
-.dot.on { background: var(--open); }
 .sensor .meta { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .sensor .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sensor .since { font-size: .74em; color: var(--muted); margin-top: .15em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -126,26 +164,7 @@ button:focus-visible, nav a:focus-visible { outline: 3px solid var(--accent); ou
 .sensor.is-open .dot { background: var(--open); }
 .sensor.is-open .state { color: var(--open); font-weight: 600; }
 
-/* Actions */
-.action {
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: 1vh; flex: 0 1 auto; min-width: min(26vw, 170px); padding: 2.6vh 1.6vw; text-align: center;
-}
-.action:active { background: rgba(255,255,255,.16); }
-.action .icon {
-  width: min(9vh, 6vw); height: min(9vh, 6vw); border-radius: 50%;
-  display: grid; place-items: center; background: rgba(255,255,255,.12);
-}
-.action .icon .mdi { font-size: calc(min(9vh, 6vw) * .54); color: rgba(255,255,255,.85); }
-.action .label { font-size: min(3.8vh, 2.4vw); font-weight: 600; }
-.action.is-on { background: rgba(42, 167, 214, .16); border-color: rgba(42, 167, 214, .4); }
-.action.is-on .icon { background: rgba(42, 167, 214, .3); }
-.action.is-on .icon .mdi { color: #fff; }
-.action.is-pressed .icon { background: rgba(42, 167, 214, .4); }
-.action.is-unavailable { opacity: .45; }
-
 /* Sensor detail */
-[hidden] { display: none !important; }
 .detail { display: flex; flex-direction: column; gap: 2.4vh; }
 .detail > * { flex: none; min-width: 0; }
 .d-head { display: flex; align-items: center; gap: 1vw; }
@@ -170,7 +189,6 @@ button:focus-visible, nav a:focus-visible { outline: 3px solid var(--accent); ou
 .d-state { font-size: min(9.2vh, 5.8vw); font-weight: 700; line-height: 1.05; }
 .d-now.is-open .d-state { color: var(--open); }
 .d-since { font-size: min(4.1vh, 2.6vw); color: var(--muted); margin-top: .6vh; }
-.d-label { font-size: min(3.4vh, 2.2vw); color: var(--muted); margin-bottom: .8vh; }
 .bar { position: relative; height: min(4.4vh, 2.9vw); border-radius: 99px; overflow: hidden; background: rgba(127, 199, 154, .28); }
 .bar span { position: absolute; top: 0; bottom: 0; background: var(--open); }
 .ticks { display: flex; justify-content: space-between; gap: .5em; white-space: nowrap; font-size: min(3.2vh, 2vw); color: var(--muted); margin-top: .6vh; }
@@ -182,7 +200,25 @@ button:focus-visible, nav a:focus-visible { outline: 3px solid var(--accent); ou
 .ev > * { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ev .t { grid-column: 2; color: var(--muted); font-size: .85em; }
 
-/* Weather view */
+/* ---------- Actions view ---------- */
+.action {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 1vh; flex: 0 1 auto; min-width: min(26vw, 170px); padding: 2.6vh 1.6vw; text-align: center;
+}
+.action:active { background: rgba(255,255,255,.16); }
+.action .icon {
+  width: min(9vh, 6vw); height: min(9vh, 6vw); border-radius: 50%;
+  display: grid; place-items: center; background: rgba(255,255,255,.12);
+}
+.action .icon .mdi { font-size: calc(min(9vh, 6vw) * .54); color: rgba(255,255,255,.85); }
+.action .label { font-size: min(3.8vh, 2.4vw); font-weight: 600; }
+.action.is-on { background: rgba(42, 167, 214, .16); border-color: rgba(42, 167, 214, .4); }
+.action.is-on .icon { background: rgba(42, 167, 214, .3); }
+.action.is-on .icon .mdi { color: #fff; }
+.action.is-pressed .icon { background: rgba(42, 167, 214, .4); }
+.action.is-unavailable { opacity: .45; }
+
+/* ---------- Weather view ---------- */
 .wx { display: flex; flex-direction: column; }
 .wx-loc { display: flex; align-items: center; gap: .35em; font-size: min(4.7vh, 3vw); font-weight: 600; }
 .wx-loc .mdi { font-size: 1.1em; color: var(--muted); }
@@ -206,33 +242,7 @@ button:focus-visible, nav a:focus-visible { outline: 3px solid var(--accent); ou
 .day .rain { display: flex; align-items: center; color: #8fd0f0; font-size: .85em; min-height: 1.4em; }
 .day .rain .wi { width: 1.5em; height: 1.5em; margin: -.3em -.15em; }
 
-/* ---------- Side navigation ---------- */
-nav {
-  display: flex; flex-direction: column; justify-content: center; align-items: center;
-  gap: 4.5vh; padding: 0 .4vw;
-}
-nav a {
-  position: relative; display: grid; place-items: center;
-  width: min(16vh, 9.3vw); height: min(16vh, 9.3vw); border-radius: 50%;
-  transition: background .2s ease, transform .15s ease;
-}
-nav a:active { transform: scale(.94); }
-nav a .mdi { font-size: calc(min(16vh, 9.3vw) * .44); color: rgba(255,255,255,.8); }
-nav a.active {
-  background: rgba(42, 167, 214, .3); border-color: rgba(42, 167, 214, .6);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 0 18px rgba(42, 167, 214, .35), 0 10px 32px rgba(0,0,0,.18);
-}
-nav a.active .mdi { color: #fff; }
-
-.status {
-  position: fixed; left: 2vw; top: 2vh; z-index: 2;
-  padding: .45em .9em; border-radius: 999px; font-size: min(3.2vh, 2vw); font-weight: 600;
-  display: none;
-}
-.status.show { display: block; }
-.status.error { color: #ffb3aa; }
-
-/* ---------- Alarm (views/alarm.js) ---------- */
+/* ---------- Alarm (views/alarm.js): clock hint, menu overlay ---------- */
 .clock:disabled { cursor: default; }
 .alarm-hint {
   display: flex; align-items: center; gap: .35em; margin-top: .6vh;
