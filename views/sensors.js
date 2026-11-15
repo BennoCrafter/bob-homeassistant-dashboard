@@ -74,29 +74,34 @@
   function renderSensorList() {
     const ids = entities.sensorIds().sort(entities.compareSensors);
     const openIds = ids.filter((id) => entities.isOpen(ha.states[id]));
-    byId("summary").textContent = ids.length
-      ? openIds.length
-        ? view.t.summaryOpen(openIds.length, ids.length)
-        : view.t.summaryClosed(ids.length)
-      : "";
-    const tile = (id) => {
-      const state = ha.states[id];
-      return `<button type="button" class="sensor tile ${entities.isOpen(state) ? "is-open" : ""}" data-id="${esc(id)}">
-        <span class="dot"></span>
-        <span class="meta"><span class="name">${esc(entities.nameOf(id))}</span><span class="since">${esc(ui.since(state.last_changed))}</span></span>
-        <span class="state">${esc(entities.stateText(id, state.state))}</span></button>`;
-    };
+    const grid = byId("grid");
+    if (!ids.length) {
+      byId("summary").textContent = "";
+      grid.innerHTML = `<div class="empty">${esc(view.t.noSensorsFound)}</div>`;
+      return;
+    }
+    byId("summary").textContent = openIds.length
+      ? view.t.summaryOpen(openIds.length, ids.length)
+      : view.t.summaryClosed(ids.length);
+
     // "wide" layout: open sensors share one content-sized row above the columns.
     const openRow = CONFIG.SENSOR_LAYOUT === "wide" || !CONFIG.SENSOR_LAYOUT;
-    byId("grid").innerHTML = !ids.length
-      ? `<div class="empty">${esc(view.t.noSensorsFound)}</div>`
-      : openRow
-        ? (openIds.length ? `<div class="open-row">${openIds.map(tile).join("")}</div>` : "") +
-          ids
-            .filter((id) => !openIds.includes(id))
-            .map(tile)
-            .join("")
-        : ids.map(tile).join("");
+    if (!openRow) {
+      grid.innerHTML = ids.map(sensorTile).join("");
+      return;
+    }
+    const closedIds = ids.filter((id) => !openIds.includes(id));
+    grid.innerHTML =
+      (openIds.length ? `<div class="open-row">${openIds.map(sensorTile).join("")}</div>` : "") +
+      closedIds.map(sensorTile).join("");
+  }
+
+  function sensorTile(id) {
+    const state = ha.states[id];
+    return `<button type="button" class="sensor tile ${entities.isOpen(state) ? "is-open" : ""}" data-id="${esc(id)}">
+      <span class="dot"></span>
+      <span class="meta"><span class="name">${esc(entities.nameOf(id))}</span><span class="since">${esc(ui.since(state.last_changed))}</span></span>
+      <span class="state">${esc(entities.stateText(id, state.state))}</span></button>`;
   }
 
   /* ---------- Detail panel ---------- */
@@ -174,14 +179,7 @@
         .reverse()
         .slice(0, 6);
       events = changes.length
-        ? `<div><div class="d-label">${esc(view.t.lastChanges)}</div><div class="events">${changes
-            .map((change) => {
-              const opened = entities.stateStatus(change.s) === "open";
-              const text = entities.stateText(detailId, change.s);
-              const label = text === change.s ? text : opened ? view.t.eventOpened : view.t.eventClosed;
-              return `<div class="ev tile"><span class="dot ${opened ? "on" : ""}"></span><span>${esc(label)}</span><span class="t">${esc(ui.clockTime(change.t))}</span></div>`;
-            })
-            .join("")}</div></div>`
+        ? `<div><div class="d-label">${esc(view.t.lastChanges)}</div><div class="events">${changes.map(eventTile).join("")}</div></div>`
         : `<div class="d-label">${esc(view.t.noChanges24h)}</div>`;
     }
 
@@ -197,5 +195,13 @@
       </div>
       <div>${timeline}</div>
       ${events}`;
+  }
+  // One "Opened 14:05" entry in the detail's recent changes.
+  function eventTile(change) {
+    const opened = entities.stateStatus(change.s) === "open";
+    const text = entities.stateText(detailId, change.s);
+    // A sensor's own open value (e.g. "zwischendrinnen") is shown as-is.
+    const label = text === change.s ? text : opened ? view.t.eventOpened : view.t.eventClosed;
+    return `<div class="ev tile"><span class="dot ${opened ? "on" : ""}"></span><span>${esc(label)}</span><span class="t">${esc(ui.clockTime(change.t))}</span></div>`;
   }
 })();
