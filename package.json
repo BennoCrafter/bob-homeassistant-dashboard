@@ -1,0 +1,10 @@
+{
+  "name": "bob-homeassistant-dashboard",
+  "private": true,
+  "description": "Full-kiosk Home Assistant dashboard. No build step and no runtime dependencies; this file only pins the formatter.",
+  "license": "MIT",
+  "scripts": {
+    "format": "npx --yes prettier@3.9.10 --write .",
+    "format:check": "npx --yes prettier@3.9.10 --check ."
+  }
+}

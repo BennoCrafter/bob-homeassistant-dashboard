@@ -1,0 +1,5 @@
+# Third-party / generated
+assets/vendor/
+assets/weather-icons.js
+# Local config holds your token and your own formatting
+config.js

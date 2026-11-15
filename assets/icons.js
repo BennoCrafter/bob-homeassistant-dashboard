@@ -16,6 +16,7 @@ const ICONS = {
 // Home Assistant weather condition -> Meteocons icon (assets/weather-icons.js)
 // by day and by night. Labels for each condition live in core/i18n.js
 // (STRINGS.*.weather), keyed the same way.
+// prettier-ignore
 const WEATHER_ICON_KEYS = {
   "clear-night":     { day: "clear-night",        night: "clear-night" },
   "cloudy":          { day: "cloudy",             night: "cloudy" },
