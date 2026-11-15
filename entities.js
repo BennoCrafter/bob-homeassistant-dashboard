@@ -1,0 +1,78 @@
+// What Home Assistant entities mean to this dashboard: which ones count as
+// door/window sensors, how they're named and sorted, and how each action
+// domain behaves when tapped. Pure functions over `states` - no DOM, no
+// network - so both the data layer and the views can share one definition.
+
+const domainOf = (id) => id.split(".")[0];
+
+/* ---------- Door/window sensors ---------- */
+const OPENING_CLASSES = ["door", "window", "garage_door", "opening"];
+
+// A binary_sensor is "on" when open, "off" when closed. A plain sensor (e.g.
+// a garage door reporting "offen"/"zwischendrinnen"/"zu") counts as closed on
+// one of CLOSED_STATES and open on anything else. "unavailable"/"unknown"
+// means we can't tell.
+const CLOSED_STATES = ["off", "closed", "zu", "geschlossen"];
+function stateStatus(raw) {
+  const value = String(raw ?? "").toLowerCase();
+  if (CLOSED_STATES.includes(value)) return "closed";
+  if (!value || value === "unavailable" || value === "unknown") return "unavailable";
+  return "open";
+}
+const sensorStatus = (state) => stateStatus(state?.state);
+const isOpen = (state) => sensorStatus(state) === "open";
+
+// Display text for a raw state: translated open/closed/unavailable, except a
+// sensor's unusual open value (e.g. "zwischendrinnen"), shown as-is.
+function stateText(id, raw, title) {
+  const status = stateStatus(raw);
+  if (domainOf(id) === "sensor" && status === "open" && !["on", "open", "offen"].includes(raw.toLowerCase())) return raw;
+  return (title ? i18n.sensorStateTitle : i18n.sensorState)[status];
+}
+
+// Strip the configured regex (e.g. "sensor"), then collapse adjacent duplicate
+// words - HA often yields "Tür Tür" when the device and entity share a name.
+function cleanName(name) {
+  if (CONFIG.NAME_CLEAN_REGEX) name = name.replace(CONFIG.NAME_CLEAN_REGEX, "");
+  const words = name.replace(/\s+/g, " ").trim().split(" ");
+  return words.filter((w, i) => i === 0 || w.toLowerCase() !== words[i - 1].toLowerCase()).join(" ");
+}
+// HA names a device's entity "<device> <device class>", e.g. "Ben Fenster Tür":
+// drop that trailing device-class word so the device's own name is shown.
+function nameOf(id) {
+  const attrs = states[id]?.attributes || {};
+  const name = cleanName(attrs.friendly_name || id.split(".")[1]);
+  const suffix = " " + (i18n.kinds[attrs.device_class] || "\0");
+  return name.toLowerCase().endsWith(suffix.toLowerCase()) ? name.slice(0, -suffix.length) : name;
+}
+
+// CONFIG.SENSORS if set, otherwise every binary_sensor with an opening device class.
+function sensorIds() {
+  if (CONFIG.SENSORS.length) return CONFIG.SENSORS.filter((id) => states[id]);
+  return Object.keys(states).filter((id) =>
+    domainOf(id) === "binary_sensor" && OPENING_CLASSES.includes(states[id].attributes?.device_class));
+}
+
+// Open sensors first, then alphabetical by (cleaned) name within each group.
+function compareSensors(idA, idB) {
+  const aIsOpen = isOpen(states[idA]);
+  const bIsOpen = isOpen(states[idB]);
+  if (aIsOpen !== bIsOpen) return aIsOpen ? -1 : 1;
+  return nameOf(idA).localeCompare(nameOf(idB), CONFIG.LOCALE);
+}
+
+/* ---------- Actions (CONFIG.ACTIONS buttons) ---------- */
+// Domains with no meaningful on/off state: tapping fires `service` once.
+// Every other domain (light, switch, fan, input_boolean, ...) is toggled.
+// To support a new domain's own service name, add it here.
+const MOMENTARY_DOMAINS = new Map([
+  ["script", "turn_on"],
+  ["scene", "turn_on"],
+  ["button", "press"],
+  ["input_button", "press"],
+]);
+const isMomentary = (id) => MOMENTARY_DOMAINS.has(domainOf(id));
+const actionService = (id) => MOMENTARY_DOMAINS.get(domainOf(id)) || "toggle";
+
+/* ---------- Weather ---------- */
+const isNight = () => states["sun.sun"]?.state === "below_horizon";

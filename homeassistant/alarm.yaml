@@ -1,0 +1,153 @@
+# Alarm clock helpers + automation for the dashboard's alarm menu.
+# Install as a package: put this file in /config/packages/ and add to
+# configuration.yaml:
+#   homeassistant:
+#     packages: !include_dir_named packages
+# then restart. Time / on-off / sound can be changed from the dashboard,
+# the Home Assistant app (Settings → Helpers, or any card) or automations.
+# The dashboard files the three helpers under one category ("Wecker"/"Alarm")
+# on Settings → Helpers when it connects (needs an admin token).
+#
+# Adjust the speaker (media_player.bedroom) and the sound URLs below.
+
+input_datetime:
+  alarm_time:
+    name: Alarm time
+    has_date: false
+    has_time: true
+
+input_boolean:
+  alarm_on:
+    name: Alarm on
+    icon: mdi:alarm
+
+input_select:
+  alarm_sound:
+    name: Alarm sound
+    # Shown as tiles in the dashboard; keep in sync with the automation's `choose`.
+    options:
+      - Radio
+      - Apple Music
+      - Waves
+
+# Logging: everything lands in Home Assistant's own logs, no extra setup.
+# - Logbook (sidebar → Logbook, or tap "Alarm on" → Logbook): time/on/sound
+#   changes (recorded by HA automatically, incl. who changed them), plus
+#   "triggered", "playing", "stopped" and failures written below.
+# - Settings → System → Logs (logger "alarm"): errors only.
+
+script:
+  alarm_stop:
+    alias: Stop alarm
+    sequence:
+      - action: media_player.media_stop
+        continue_on_error: true
+        target:
+          entity_id: media_player.bedroom # <- your speaker / Echo
+      - action: logbook.log
+        data: { name: Alarm, message: stopped, entity_id: input_boolean.alarm_on }
+
+automation:
+  - id: dashboard_alarm_ring
+    alias: Alarm ring
+    # Rings at the next occurrence of the time (today if still ahead, else
+    # tomorrow) and then every day, as long as "Alarm on" stays on.
+    # Keeps running while the speaker plays - the dashboard shows its
+    # full-screen ringing screen exactly as long as this runs.
+    mode: single
+    triggers:
+      - trigger: time
+        at: input_datetime.alarm_time
+    conditions:
+      - condition: state
+        entity_id: input_boolean.alarm_on
+        state: "on"
+    variables:
+      player: media_player.bedroom # <- your speaker / Echo
+      sound: "{{ states('input_select.alarm_sound') }}"
+      radio_url: "https://liveradio.swr.de/sw282p3/swr3/play.mp3"
+    actions:
+      - action: logbook.log
+        data:
+          name: Alarm
+          message: "triggered: {{ sound }} on {{ state_attr(player, 'friendly_name') or player }}"
+          entity_id: input_boolean.alarm_on
+      - action: media_player.volume_set
+        continue_on_error: true
+        target: { entity_id: "{{ player }}" }
+        data: { volume_level: 0.3 }
+      - choose:
+          # Apple Music: a music.apple.com share link (playlist/album/station),
+          # played natively by Sonos (Apple Music must be linked in the Sonos app).
+          - conditions: "{{ sound == 'Apple Music' }}"
+            sequence:
+              - action: media_player.play_media
+                continue_on_error: true
+                target: { entity_id: "{{ player }}" }
+                data:
+                  media_content_type: playlist
+                  media_content_id: "https://music.apple.com/de/playlist/REPLACE_ME"
+          # Waves: an mp3 in /config/media/ (create the folder, drop waves.mp3 in).
+          - conditions: "{{ sound == 'Waves' }}"
+            sequence:
+              - action: media_player.play_media
+                continue_on_error: true
+                target: { entity_id: "{{ player }}" }
+                data:
+                  media_content_type: music
+                  media_content_id: "media-source://media_source/local/waves.mp3"
+        # Default (Radio, or any other option): the radio stream.
+        default:
+          - action: media_player.play_media
+            continue_on_error: true
+            target: { entity_id: "{{ player }}" }
+            data: { media_content_type: music, media_content_id: "{{ radio_url }}" }
+
+      # Did it actually start? If not: log, fall back to radio, and if even
+      # that fails, say so loudly - a silent failure means oversleeping.
+      - wait_template: "{{ is_state(player, 'playing') }}"
+        timeout: 20
+        continue_on_timeout: true
+      - if: "{{ wait.completed }}"
+        then:
+          - action: logbook.log
+            data: { name: Alarm, message: "playing {{ sound }}", entity_id: input_boolean.alarm_on }
+        else:
+          - action: system_log.write
+            data:
+              logger: alarm
+              level: error
+              message: "{{ sound }} did not start on {{ player }} (state: {{ states(player) }}), falling back to radio"
+          - action: logbook.log
+            data: { name: Alarm, message: "error: {{ sound }} did not start, trying radio", entity_id: input_boolean.alarm_on }
+          - action: media_player.play_media
+            continue_on_error: true
+            target: { entity_id: "{{ player }}" }
+            data: { media_content_type: music, media_content_id: "{{ radio_url }}" }
+          - wait_template: "{{ is_state(player, 'playing') }}"
+            timeout: 20
+            continue_on_timeout: true
+          - if: "{{ not wait.completed }}"
+            then:
+              - action: system_log.write
+                data: { logger: alarm, level: error, message: "Radio fallback failed too on {{ player }} - nothing is playing" }
+              - action: logbook.log
+                data: { name: Alarm, message: "error: nothing could be played", entity_id: input_boolean.alarm_on }
+              - action: persistent_notification.create
+                data: { title: Alarm failed, message: "Nothing could be played on {{ player }} at {{ now().strftime('%H:%M') }}." }
+
+      # Ringing: wait until it's stopped (dashboard, Sonos app, "Stop alarm"
+      # script...) or give up after an hour so it never plays all day.
+      # ponytail: a brief Sonos "paused"/buffering blip also counts as stopped.
+      - if: "{{ is_state(player, 'playing') }}"
+        then:
+          - wait_template: "{{ not is_state(player, 'playing') }}"
+            timeout: "01:00:00"
+            continue_on_timeout: true
+          - if: "{{ not wait.completed }}"
+            then:
+              - action: media_player.media_stop
+                continue_on_error: true
+                target: { entity_id: "{{ player }}" }
+              - action: logbook.log
+                data: { name: Alarm, message: "auto-stopped after 1 hour", entity_id: input_boolean.alarm_on }

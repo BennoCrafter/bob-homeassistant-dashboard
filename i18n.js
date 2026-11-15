@@ -24,7 +24,18 @@ const STRINGS = {
     actionsTitle: "Aktionen",
     noActions: "Keine Aktionen konfiguriert. Trag Entity-IDs unter ACTIONS in der Konfiguration ein.",
 
-    demoMode: "Demo-Modus: Token in CONFIG eintragen",
+    alarmTitle: "Wecker",
+    alarmOpenLabel: "Wecker einstellen",
+    alarmOn: "Wecker an",
+    alarmSound: "Weckton",
+    alarmHours: "Stunden",
+    alarmMinutes: "Minuten",
+    alarmStop: "Wecker stoppen",
+    alarmAt: (time) => `Wecker ${time}`,
+    alarmMissing: "Wecker-Helfer nicht in Home Assistant gefunden. Siehe homeassistant/alarm.yaml.",
+    closeLabel: "Schließen",
+
+    demoMode: "Demo",
     disconnected: "Keine Verbindung zu Home Assistant, neuer Versuch …",
     invalidToken: "Token ungültig. Neuen Token in CONFIG eintragen.",
 
@@ -35,12 +46,9 @@ const STRINGS = {
     summaryOpen: (open, total) => `${open} von ${total} offen`,
     summaryClosed: (total) => `Alle ${total} geschlossen`,
 
-    open: "offen",
-    closed: "zu",
-    unavailable: "nicht erreichbar",
-    stateOpen: "Offen",
-    stateClosed: "Geschlossen",
-    stateUnavailable: "Nicht erreichbar",
+    // Keyed by sensorStatus() (entities.js): short form on tiles, title form in the detail view.
+    sensorState: { open: "offen", closed: "zu", unavailable: "nicht erreichbar" },
+    sensorStateTitle: { open: "Offen", closed: "Geschlossen", unavailable: "Nicht erreichbar" },
 
     justNow: "gerade eben",
     minsAgo: (n) => `seit ${n} Min.`,
@@ -79,7 +87,18 @@ const STRINGS = {
     actionsTitle: "Actions",
     noActions: "No actions configured. Add entity IDs under ACTIONS in the config.",
 
-    demoMode: "Demo mode: set a token in CONFIG",
+    alarmTitle: "Alarm",
+    alarmOpenLabel: "Set alarm",
+    alarmOn: "Alarm on",
+    alarmSound: "Sound",
+    alarmHours: "Hours",
+    alarmMinutes: "Minutes",
+    alarmStop: "Stop alarm",
+    alarmAt: (time) => `Alarm ${time}`,
+    alarmMissing: "Alarm helpers not found in Home Assistant. See homeassistant/alarm.yaml.",
+    closeLabel: "Close",
+
+    demoMode: "Demo",
     disconnected: "Not connected to Home Assistant, retrying …",
     invalidToken: "Invalid token. Set a new one in CONFIG.",
 
@@ -90,12 +109,8 @@ const STRINGS = {
     summaryOpen: (open, total) => `${open} of ${total} open`,
     summaryClosed: (total) => `All ${total} closed`,
 
-    open: "open",
-    closed: "closed",
-    unavailable: "unavailable",
-    stateOpen: "Open",
-    stateClosed: "Closed",
-    stateUnavailable: "Unavailable",
+    sensorState: { open: "open", closed: "closed", unavailable: "unavailable" },
+    sensorStateTitle: { open: "Open", closed: "Closed", unavailable: "Unavailable" },
 
     justNow: "just now",
     minsAgo: (n) => `${n} min ago`,

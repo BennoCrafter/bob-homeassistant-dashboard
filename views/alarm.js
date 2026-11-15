@@ -1,0 +1,173 @@
+// Alarm clock: tapping the clock opens a menu to set the time, switch the
+// alarm on/off and pick its sound. Everything lives in Home Assistant helpers
+// (CONFIG.ALARM), so the HA app or automations can change it too - and HA
+// does the actual ringing (homeassistant/alarm.yaml). This view only edits
+// those helpers, shows "Alarm 07:00" under the date while it's on, and a
+// full-screen ringing screen while HA's alarm automation is running.
+const alarmConfig = CONFIG.ALARM?.ENABLED ? CONFIG.ALARM : null;
+
+// Icon per sound option, guessed from its name (options come from HA).
+// ponytail: name heuristic; options that match nothing get a music note.
+const SOUND_ICONS = [[/radio/i, "radio"], [/apple|music|musik/i, "music"], [/wave|welle|meer|ocean|sea/i, "waves"]];
+const soundIcon = (option) => SOUND_ICONS.find(([pattern]) => pattern.test(option))?.[1] || "music-note";
+
+addView({
+  name: "alarm",
+
+  init() {
+    if (!alarmConfig) return;
+    const clock = byId("clock");
+    clock.disabled = false;
+    clock.setAttribute("aria-label", i18n.alarmOpenLabel);
+    clock.addEventListener("click", openAlarmMenu);
+
+    byId("alarmTitle").textContent = i18n.alarmTitle;
+    byId("alarmClose").setAttribute("aria-label", i18n.closeLabel);
+    byId("alarmClose").innerHTML = icon("close");
+    byId("alarmToggleLabel").textContent = i18n.alarmOn;
+    byId("alarmSoundLabel").textContent = i18n.alarmSound;
+    byId("alarmMissing").textContent = i18n.alarmMissing;
+    byId("ringIcon").innerHTML = icon("alarm");
+    byId("ringStop").textContent = i18n.alarmStop;
+
+    // Tapping the dimmed backdrop (outside the panel) closes the menu.
+    byId("alarmMenu").addEventListener("click", (e) => { if (e.target === e.currentTarget) closeAlarmMenu(); });
+    byId("alarmClose").addEventListener("click", closeAlarmMenu);
+    byId("alarmTime").querySelectorAll("[data-step]").forEach((b) => {
+      b.innerHTML = icon(b.dataset.step > 0 ? "up" : "down");
+      b.setAttribute("aria-label", `${b.dataset.unit === "h" ? i18n.alarmHours : i18n.alarmMinutes} ${b.dataset.step > 0 ? "+" : "−"}`);
+    });
+    initTimeSpinners();
+    byId("alarmToggle").addEventListener("click", () => {
+      callService("input_boolean", isAlarmOn() ? "turn_off" : "turn_on", alarmConfig.ON);
+    });
+    byId("alarmSounds").addEventListener("click", (e) => {
+      const tile = e.target.closest("[data-option]");
+      if (tile) callService("input_select", "select_option", alarmConfig.SOUND, { option: tile.dataset.option });
+    });
+    byId("ringStop").addEventListener("click", () => callService("script", "turn_on", alarmConfig.STOP));
+    setInterval(() => { if (!byId("alarmRing").hidden) byId("ringTime").textContent = timeOfDay(new Date()); }, 1000);
+  },
+
+  // Updates values in place instead of rebuilding the menu, so an open
+  // time picker isn't torn down by an unrelated state change.
+  render() {
+    if (!alarmConfig) return;
+    const time = alarmTime();
+    const isOn = isAlarmOn();
+
+    byId("alarmHint").hidden = !(isOn && time);
+    if (isOn && time) byId("alarmHint").innerHTML = `${icon("alarm")}<span>${esc(i18n.alarmAt(timeOfDay(time.date)))}</span>`;
+
+    byId("alarmMissing").hidden = !!(states[alarmConfig.TIME] && states[alarmConfig.ON]);
+    if (draftTime && !sendTimer && time?.hhmm === draftTime) draftTime = null; // HA caught up
+    renderTimeDigits();
+    byId("alarmToggle").classList.toggle("is-on", isOn);
+    byId("alarmToggle").setAttribute("aria-pressed", String(isOn));
+
+    const ringing = isRinging();
+    if (ringing && byId("alarmRing").hidden) {
+      byId("ringTime").textContent = timeOfDay(new Date());
+      closeAlarmMenu();
+    }
+    byId("alarmRing").hidden = !ringing;
+
+    const sound = states[alarmConfig.SOUND];
+    const options = sound?.attributes?.options || [];
+    byId("alarmSoundLabel").hidden = !options.length;
+    byId("ringLabel").textContent = sound ? `${i18n.alarmTitle} · ${sound.state}` : i18n.alarmTitle;
+    byId("alarmSounds").innerHTML = options.map((option) =>
+      `<button type="button" class="sound tile ${option === sound.state ? "is-on" : ""}" data-option="${esc(option)}" aria-pressed="${option === sound.state}">
+        ${icon(soundIcon(option))}<span>${esc(option)}</span></button>`).join("");
+  },
+
+  reset: closeAlarmMenu,
+  onConnected: groupAlarmHelpers,
+});
+
+// Files the three helpers under one category on HA's Settings → Helpers page
+// (YAML can't set categories). Runs on every connect, idempotent; skipped
+// silently if the token isn't an admin's.
+function groupAlarmHelpers() {
+  if (!alarmConfig) return;
+  const scope = "helpers", name = i18n.alarmTitle;
+  request({ type: "config/category_registry/list", scope })
+    .then((categories) => categories.find((c) => c.name === name)
+      || request({ type: "config/category_registry/create", scope, name, icon: "mdi:alarm" }))
+    .then((category) => Promise.all([alarmConfig.TIME, alarmConfig.ON, alarmConfig.SOUND].map((entity_id) =>
+      request({ type: "config/entity_registry/update", entity_id, categories: { helpers: category.category_id } }))))
+    .catch((error) => console.warn("Grouping alarm helpers failed:", error));
+}
+
+const isAlarmOn = () => states[alarmConfig.ON]?.state === "on";
+
+// The alarm automation (homeassistant/alarm.yaml) keeps running for as long
+// as the speaker plays, so "ringing" = it has a running instance. Found by
+// its YAML id, so renaming the automation (and its entity_id) doesn't matter.
+const RING_AUTOMATION_ID = "dashboard_alarm_ring";
+const isRinging = () => Object.values(states).some((s) =>
+  s.attributes?.id === RING_AUTOMATION_ID && domainOf(s.entity_id) === "automation" && s.attributes.current > 0);
+
+// The input_datetime's time ("07:00:00") as { hhmm: "07:00", date }, or
+// null while it's unknown/unavailable.
+function alarmTime() {
+  const match = /^(\d\d):(\d\d)/.exec(states[alarmConfig.TIME]?.state || "");
+  if (!match) return null;
+  const date = new Date();
+  date.setHours(+match[1], +match[2], 0, 0);
+  return { hhmm: `${match[1]}:${match[2]}`, date };
+}
+
+function openAlarmMenu() {
+  byId("alarmMenu").hidden = false;
+}
+function closeAlarmMenu() {
+  if (sendTimer) { clearTimeout(sendTimer); sendDraftTime(); }
+  draftTime = null;
+  byId("alarmMenu").hidden = true;
+}
+
+/* ---------- Time spinners ---------- */
+// Taps edit a local draft that's shown at once and sent to HA after a short
+// pause, so fast tapping doesn't race HA's state echo. Hold to auto-repeat.
+let draftTime = null; // "HH:MM" not yet confirmed by HA, or null
+let sendTimer = null, repeatTimer = null;
+const MINUTE_STEP = 5; // ponytail: 5-min grid; odd times (06:52) can still be set from the HA app
+
+function renderTimeDigits() {
+  const [hh, mm] = (draftTime || alarmTime()?.hhmm || "--:--").split(":");
+  byId("alarmHH").textContent = hh;
+  byId("alarmMM").textContent = mm;
+}
+
+function stepTime(unit, dir) {
+  let [h, m] = (draftTime || alarmTime()?.hhmm || "07:00").split(":").map(Number);
+  if (unit === "h") h = (h + dir + 24) % 24;
+  else m = ((dir > 0 ? Math.floor(m / MINUTE_STEP) + 1 : Math.ceil(m / MINUTE_STEP) - 1) * MINUTE_STEP + 60) % 60;
+  draftTime = `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+  renderTimeDigits();
+  clearTimeout(sendTimer);
+  sendTimer = setTimeout(sendDraftTime, 800);
+}
+
+// Setting a time means you want to be woken: switch the alarm on too.
+function sendDraftTime() {
+  sendTimer = null;
+  callService("input_datetime", "set_datetime", alarmConfig.TIME, { time: `${draftTime}:00` });
+  if (!isAlarmOn()) callService("input_boolean", "turn_on", alarmConfig.ON);
+}
+
+function initTimeSpinners() {
+  const stop = () => { clearTimeout(repeatTimer); clearInterval(repeatTimer); };
+  byId("alarmTime").querySelectorAll("[data-step]").forEach((button) => {
+    const step = () => stepTime(button.dataset.unit, +button.dataset.step);
+    button.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      step();
+      stop();
+      repeatTimer = setTimeout(() => (repeatTimer = setInterval(step, 120)), 450);
+    });
+    ["pointerup", "pointerleave", "pointercancel"].forEach((ev) => button.addEventListener(ev, stop));
+    button.addEventListener("click", (e) => { if (e.detail === 0) step(); }); // keyboard
+  });
+}

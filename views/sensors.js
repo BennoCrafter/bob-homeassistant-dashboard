@@ -1,0 +1,130 @@
+// Sensors view: door/window list, plus a detail panel per sensor with its
+// 24h timeline and recent changes.
+let detailId = null; // sensor shown in the detail panel, null = list shown
+
+addView({
+  name: "sensors",
+
+  init() {
+    byId("sensorsTitle").textContent = i18n.doorsWindowsTitle;
+    byId("grid").dataset.layout = CONFIG.SENSOR_LAYOUT || "wide";
+    byId("grid").addEventListener("click", (e) => {
+      const tile = e.target.closest(".sensor[data-id]");
+      if (tile) openDetail(tile.dataset.id);
+    });
+    byId("detail").addEventListener("click", (e) => { if (e.target.closest(".back")) closeDetail(); });
+  },
+
+  render() {
+    renderSensorList();
+    if (detailId) renderDetail();
+  },
+
+  reset: closeDetail,
+  onConnected: loadDetailHistory, // history may have gaps after a disconnect
+});
+
+function renderSensorList() {
+  const ids = sensorIds().sort(compareSensors);
+  const openIds = ids.filter((id) => isOpen(states[id]));
+  byId("summary").textContent = ids.length
+    ? (openIds.length ? i18n.summaryOpen(openIds.length, ids.length) : i18n.summaryClosed(ids.length)) : "";
+  const tile = (id) => {
+    const state = states[id];
+    return `<button type="button" class="sensor tile ${isOpen(state) ? "is-open" : ""}" data-id="${esc(id)}">
+      <span class="dot"></span>
+      <span class="meta"><span class="name">${esc(nameOf(id))}</span><span class="since">${esc(since(state.last_changed))}</span></span>
+      <span class="state">${esc(stateText(id, state.state))}</span></button>`;
+  };
+  // "wide" layout: open sensors share one content-sized row above the columns.
+  const openRow = CONFIG.SENSOR_LAYOUT === "wide" || !CONFIG.SENSOR_LAYOUT;
+  byId("grid").innerHTML = !ids.length ? `<div class="empty">${esc(i18n.noSensorsFound)}</div>`
+    : openRow ? (openIds.length ? `<div class="open-row">${openIds.map(tile).join("")}</div>` : "") +
+        ids.filter((id) => !openIds.includes(id)).map(tile).join("")
+    : ids.map(tile).join("");
+}
+
+/* ---------- Detail panel ---------- */
+function openDetail(id) {
+  detailId = id;
+  byId("sensorList").hidden = true;
+  byId("detail").hidden = false;
+  renderDetail();
+  loadDetailHistory();
+}
+function closeDetail() {
+  detailId = null;
+  byId("detail").hidden = true;
+  byId("sensorList").hidden = false;
+}
+
+// (Re)fetch the open detail's history, redrawing if it's still open by then.
+function loadDetailHistory() {
+  const id = detailId;
+  if (id) loadHistory(id).then(() => { if (detailId === id) renderDetail(); });
+}
+
+// Each open stretch in `history` as { leftPct, widthPct } of the window
+// [start, end]. A stretch runs until the next recorded change, or `end` if
+// it's still ongoing (i.e. it's the last entry).
+function openStretches(history, start, end) {
+  const span = end - start;
+  return history.flatMap((entry, i) => {
+    if (stateStatus(entry.s) !== "open") return [];
+    const isLastEntry = i + 1 === history.length;
+    const segStart = Math.max(entry.t, start);
+    const segEnd = isLastEntry ? end : history[i + 1].t;
+    if (segEnd <= segStart) return [];
+    return [{
+      leftPct: ((segStart - start) / span) * 100,
+      widthPct: Math.max(0.5, ((segEnd - segStart) / span) * 100), // floor so short blips stay visible
+    }];
+  });
+}
+
+function renderDetail() {
+  const state = states[detailId];
+  if (!state) return closeDetail();
+  const open = isOpen(state);
+  const changedAt = Date.parse(state.last_changed);
+  const kind = i18n.kinds[state.attributes?.device_class] || "";
+
+  // Undefined while loadHistory()'s request is in flight.
+  const history = sensorHistory[detailId];
+  let timeline = `<div class="d-label">${esc(i18n.historyLoading)}</div>`;
+  let events = "";
+  if (history) {
+    const end = Date.now(), start = end - HISTORY_MS;
+    const bars = openStretches(history, start, end)
+      .map(({ leftPct, widthPct }) => `<span style="left:${leftPct}%;width:${widthPct}%"></span>`).join("");
+    // Label every quarter of the window, plus "now" at the end.
+    const ticks = [0, 1, 2, 3].map((quarter) => clockTime(start + quarter * HISTORY_MS / 4).replace(i18n.yesterday(""), "")).concat(i18n.now);
+    timeline = `<div class="d-label">${esc(i18n.last24h)}</div><div class="bar">${bars}</div>
+      <div class="ticks">${ticks.map((tick) => `<span>${esc(tick)}</span>`).join("")}</div>`;
+
+    // Most recent 6 open/close events, newest first (skip the first entry,
+    // which is just the state the sensor happened to be in 24h ago).
+    const changes = history.slice(1).filter((entry) => stateStatus(entry.s) !== "unavailable").reverse().slice(0, 6);
+    events = changes.length
+      ? `<div><div class="d-label">${esc(i18n.lastChanges)}</div><div class="events">${changes.map((change) => {
+          const opened = stateStatus(change.s) === "open";
+          const text = stateText(detailId, change.s);
+          const label = text === change.s ? text : opened ? i18n.eventOpened : i18n.eventClosed;
+          return `<div class="ev tile"><span class="dot ${opened ? "on" : ""}"></span><span>${esc(label)}</span><span class="t">${esc(clockTime(change.t))}</span></div>`;
+        }).join("")}</div></div>`
+      : `<div class="d-label">${esc(i18n.noChanges24h)}</div>`;
+  }
+
+  byId("detail").innerHTML = `
+    <div class="d-head">
+      <button type="button" class="back" aria-label="${esc(i18n.backLabel)}">${icon("back")}</button>
+      <div><h2>${esc(nameOf(detailId))}</h2>${kind ? `<div class="kind">${esc(kind)}</div>` : ""}</div>
+    </div>
+    <div class="d-now ${open ? "is-open" : ""}">
+      <span class="icon">${icon(open ? "unlock" : "lock")}</span>
+      <div><div class="d-state">${esc(stateText(detailId, state.state, true))}</div>
+        <div class="d-since">${esc(since(state.last_changed, true))}${isNaN(changedAt) ? "" : ` ${esc(i18n.at(clockTime(changedAt)))}`}</div></div>
+    </div>
+    <div>${timeline}</div>
+    ${events}`;
+}
