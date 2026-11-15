@@ -2,7 +2,8 @@
 // formatting and the status pill. Stateless - views keep their own state.
 const ui = (() => {
   const byId = (id) => document.getElementById(id);
-  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const esc = (s) =>
+    String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const round = (n) => (n == null || isNaN(n) ? "–" : Math.round(n));
 
   function setStatus(text, isError) {
@@ -47,7 +48,8 @@ const ui = (() => {
 
   // "14:05", "gestern 14:05" or "Mo 14:05".
   function clockTime(time) {
-    const date = new Date(time), now = new Date();
+    const date = new Date(time),
+      now = new Date();
     const timeLabel = timeOfDay(date);
     if (date.toDateString() === now.toDateString()) return timeLabel;
     const yesterday = new Date(now);

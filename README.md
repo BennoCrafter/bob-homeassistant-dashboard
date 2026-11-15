@@ -6,7 +6,6 @@ Echo Show: a clock/weather home screen, a door/window sensor overview with
 24h history, and a grid of action buttons (lights, switches, scripts) —
 swipeable, no build step, no dependencies.
 
-
 ## Setup
 
 1. Clone this repo into Home Assistant's `/config/www/`.
@@ -42,8 +41,12 @@ views:
      ```js
      addView({
        name: "alarm",
-       init() { /* once: texts, event listeners, timers */ },
-       render() { /* redraw from `states`; runs on every change */ },
+       init() {
+         /* once: texts, event listeners, timers */
+       },
+       render() {
+         /* redraw from `states`; runs on every change */
+       },
        // reset() { ... }        optional, on every view switch
        // onConnected() { ... }  optional, after every (re)connect
      });
@@ -51,7 +54,7 @@ views:
   3. UI strings in both languages in `i18n.js`, a `NAV` entry in
      `config.example.js` (only views listed in `NAV` are shown), and styles in
      `style.css`.
-  Nothing else needs to change.
+     Nothing else needs to change.
 - **New live data** (another subscription, a service call): add it to
   `ha-client.js` (plus a fake in `demo.js`) and notify the views through the
   callbacks passed to `startData()`.

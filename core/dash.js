@@ -33,7 +33,7 @@ const dash = (() => {
   }
 
   /* ---------- Navigation ---------- */
-  let viewOrder = [];   // swipeable view names, in swipe order
+  let viewOrder = []; // swipeable view names, in swipe order
   let currentIndex = 0; // index into viewOrder of the visible view
 
   // Whether `name` is a swipeable view (i.e. listed in CONFIG.NAV).
@@ -56,24 +56,27 @@ const dash = (() => {
   function mountViews() {
     const navViews = CONFIG.NAV.filter((n) => n.view).map((n) => n.view);
     const navIndex = (view) => (navViews.includes(view.name) ? navViews.indexOf(view.name) : Infinity);
-    [...views].sort((a, b) => navIndex(a) - navIndex(b)).forEach((view) => {
-      if (view.template?.view != null) {
-        view.el = document.createElement("section");
-        view.el.className = "view";
-        view.el.dataset.view = view.name;
-        view.el.hidden = !navViews.includes(view.name);
-        view.el.innerHTML = view.template.view;
-        byId("track").appendChild(view.el);
-      }
-      if (view.template?.overlay) document.body.insertAdjacentHTML("beforeend", view.template.overlay);
-    });
+    [...views]
+      .sort((a, b) => navIndex(a) - navIndex(b))
+      .forEach((view) => {
+        if (view.template?.view != null) {
+          view.el = document.createElement("section");
+          view.el.className = "view";
+          view.el.dataset.view = view.name;
+          view.el.hidden = !navViews.includes(view.name);
+          view.el.innerHTML = view.template.view;
+          byId("track").appendChild(view.el);
+        }
+        if (view.template?.overlay) document.body.insertAdjacentHTML("beforeend", view.template.overlay);
+      });
     viewOrder = navViews.filter((name) => views.some((view) => view.name === name && view.el));
   }
 
   // Each CONFIG.NAV entry is either an in-page view (swipeable) or a plain
   // link to another URL - render whichever kind it is.
   function navItemHtml(entry) {
-    if (entry.view) return `<a href="#" class="glass" data-view="${esc(entry.view)}" aria-label="${esc(entry.label)}">${icon(entry.icon)}</a>`;
+    if (entry.view)
+      return `<a href="#" class="glass" data-view="${esc(entry.view)}" aria-label="${esc(entry.label)}">${icon(entry.icon)}</a>`;
     return `<a href="${esc(entry.url)}" class="glass" aria-label="${esc(entry.label)}">${icon(entry.icon)}</a>`;
   }
 
@@ -91,7 +94,8 @@ const dash = (() => {
   }
 
   function initSwipe() {
-    let startX = null, startY = 0;
+    let startX = null,
+      startY = 0;
     const viewport = byId("viewport");
     viewport.addEventListener("pointerdown", (e) => {
       startX = e.clientX;
@@ -99,7 +103,8 @@ const dash = (() => {
     });
     viewport.addEventListener("pointerup", (e) => {
       if (startX === null) return;
-      const dx = e.clientX - startX, dy = e.clientY - startY;
+      const dx = e.clientX - startX,
+        dy = e.clientY - startY;
       startX = null;
       const isHorizontalEnough = Math.abs(dx) >= 60 && Math.abs(dx) >= Math.abs(dy);
       if (!isHorizontalEnough) return;

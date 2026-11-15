@@ -42,14 +42,16 @@
     render() {
       const actions = CONFIG.ACTIONS || [];
       byId("actionsGrid").innerHTML = actions.length
-        ? actions.map((action) => {
-            const state = ha.states[action.entity];
-            const on = !entities.isMomentary(action.entity) && state?.state === "on";
-            const iconName = action.icon || defaultActionIcon(action.entity, state?.state);
-            return `<button type="button" class="action tile ${on ? "is-on" : ""} ${state ? "" : "is-unavailable"}" data-id="${esc(action.entity)}">
+        ? actions
+            .map((action) => {
+              const state = ha.states[action.entity];
+              const on = !entities.isMomentary(action.entity) && state?.state === "on";
+              const iconName = action.icon || defaultActionIcon(action.entity, state?.state);
+              return `<button type="button" class="action tile ${on ? "is-on" : ""} ${state ? "" : "is-unavailable"}" data-id="${esc(action.entity)}">
               <span class="icon">${icon(iconName)}</span>
               <span class="label">${esc(action.label || entities.nameOf(action.entity))}</span></button>`;
-          }).join("")
+            })
+            .join("")
         : `<div class="empty">${esc(this.t.noActions)}</div>`;
     },
   });

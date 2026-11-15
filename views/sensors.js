@@ -36,7 +36,8 @@
       de: {
         title: "Türen & Fenster",
         backLabel: "Zurück",
-        noSensorsFound: "Keine Tür- oder Fenstersensoren gefunden. Trag die Entity-IDs unter SENSORS in der Konfiguration ein.",
+        noSensorsFound:
+          "Keine Tür- oder Fenstersensoren gefunden. Trag die Entity-IDs unter SENSORS in der Konfiguration ein.",
         summaryOpen: (open, total) => `${open} von ${total} offen`,
         summaryClosed: (total) => `Alle ${total} geschlossen`,
         at: (hm) => `(${hm} Uhr)`,
@@ -56,7 +57,9 @@
         const tile = e.target.closest(".sensor[data-id]");
         if (tile) openDetail(tile.dataset.id);
       });
-      byId("detail").addEventListener("click", (e) => { if (e.target.closest(".back")) closeDetail(); });
+      byId("detail").addEventListener("click", (e) => {
+        if (e.target.closest(".back")) closeDetail();
+      });
     },
 
     render() {
@@ -72,7 +75,10 @@
     const ids = entities.sensorIds().sort(entities.compareSensors);
     const openIds = ids.filter((id) => entities.isOpen(ha.states[id]));
     byId("summary").textContent = ids.length
-      ? (openIds.length ? view.t.summaryOpen(openIds.length, ids.length) : view.t.summaryClosed(ids.length)) : "";
+      ? openIds.length
+        ? view.t.summaryOpen(openIds.length, ids.length)
+        : view.t.summaryClosed(ids.length)
+      : "";
     const tile = (id) => {
       const state = ha.states[id];
       return `<button type="button" class="sensor tile ${entities.isOpen(state) ? "is-open" : ""}" data-id="${esc(id)}">
@@ -82,10 +88,15 @@
     };
     // "wide" layout: open sensors share one content-sized row above the columns.
     const openRow = CONFIG.SENSOR_LAYOUT === "wide" || !CONFIG.SENSOR_LAYOUT;
-    byId("grid").innerHTML = !ids.length ? `<div class="empty">${esc(view.t.noSensorsFound)}</div>`
-      : openRow ? (openIds.length ? `<div class="open-row">${openIds.map(tile).join("")}</div>` : "") +
-          ids.filter((id) => !openIds.includes(id)).map(tile).join("")
-      : ids.map(tile).join("");
+    byId("grid").innerHTML = !ids.length
+      ? `<div class="empty">${esc(view.t.noSensorsFound)}</div>`
+      : openRow
+        ? (openIds.length ? `<div class="open-row">${openIds.map(tile).join("")}</div>` : "") +
+          ids
+            .filter((id) => !openIds.includes(id))
+            .map(tile)
+            .join("")
+        : ids.map(tile).join("");
   }
 
   /* ---------- Detail panel ---------- */
@@ -105,7 +116,10 @@
   // (Re)fetch the open detail's history, redrawing if it's still open by then.
   function loadDetailHistory() {
     const id = detailId;
-    if (id) ha.loadHistory(id).then(() => { if (detailId === id) renderDetail(); });
+    if (id)
+      ha.loadHistory(id).then(() => {
+        if (detailId === id) renderDetail();
+      });
   }
 
   // Each open stretch in `history` as { leftPct, widthPct } of the window
@@ -119,10 +133,12 @@
       const segStart = Math.max(entry.t, start);
       const segEnd = isLastEntry ? end : history[i + 1].t;
       if (segEnd <= segStart) return [];
-      return [{
-        leftPct: ((segStart - start) / span) * 100,
-        widthPct: Math.max(0.5, ((segEnd - segStart) / span) * 100), // floor so short blips stay visible
-      }];
+      return [
+        {
+          leftPct: ((segStart - start) / span) * 100,
+          widthPct: Math.max(0.5, ((segEnd - segStart) / span) * 100), // floor so short blips stay visible
+        },
+      ];
     });
   }
 
@@ -138,24 +154,34 @@
     let timeline = `<div class="d-label">${esc(view.t.historyLoading)}</div>`;
     let events = "";
     if (history) {
-      const end = Date.now(), start = end - ha.HISTORY_MS;
+      const end = Date.now(),
+        start = end - ha.HISTORY_MS;
       const bars = openStretches(history, start, end)
-        .map(({ leftPct, widthPct }) => `<span style="left:${leftPct}%;width:${widthPct}%"></span>`).join("");
+        .map(({ leftPct, widthPct }) => `<span style="left:${leftPct}%;width:${widthPct}%"></span>`)
+        .join("");
       // Label every quarter of the window, plus "now" at the end.
-      const ticks = [0, 1, 2, 3].map((quarter) => ui.clockTime(start + quarter * ha.HISTORY_MS / 4).replace(i18n.yesterday(""), "")).concat(i18n.now);
+      const ticks = [0, 1, 2, 3]
+        .map((quarter) => ui.clockTime(start + (quarter * ha.HISTORY_MS) / 4).replace(i18n.yesterday(""), ""))
+        .concat(i18n.now);
       timeline = `<div class="d-label">${esc(view.t.last24h)}</div><div class="bar">${bars}</div>
         <div class="ticks">${ticks.map((tick) => `<span>${esc(tick)}</span>`).join("")}</div>`;
 
       // Most recent 6 open/close events, newest first (skip the first entry,
       // which is just the state the sensor happened to be in 24h ago).
-      const changes = history.slice(1).filter((entry) => entities.stateStatus(entry.s) !== "unavailable").reverse().slice(0, 6);
+      const changes = history
+        .slice(1)
+        .filter((entry) => entities.stateStatus(entry.s) !== "unavailable")
+        .reverse()
+        .slice(0, 6);
       events = changes.length
-        ? `<div><div class="d-label">${esc(view.t.lastChanges)}</div><div class="events">${changes.map((change) => {
-            const opened = entities.stateStatus(change.s) === "open";
-            const text = entities.stateText(detailId, change.s);
-            const label = text === change.s ? text : opened ? view.t.eventOpened : view.t.eventClosed;
-            return `<div class="ev tile"><span class="dot ${opened ? "on" : ""}"></span><span>${esc(label)}</span><span class="t">${esc(ui.clockTime(change.t))}</span></div>`;
-          }).join("")}</div></div>`
+        ? `<div><div class="d-label">${esc(view.t.lastChanges)}</div><div class="events">${changes
+            .map((change) => {
+              const opened = entities.stateStatus(change.s) === "open";
+              const text = entities.stateText(detailId, change.s);
+              const label = text === change.s ? text : opened ? view.t.eventOpened : view.t.eventClosed;
+              return `<div class="ev tile"><span class="dot ${opened ? "on" : ""}"></span><span>${esc(label)}</span><span class="t">${esc(ui.clockTime(change.t))}</span></div>`;
+            })
+            .join("")}</div></div>`
         : `<div class="d-label">${esc(view.t.noChanges24h)}</div>`;
     }
 

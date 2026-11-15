@@ -26,7 +26,8 @@ const entities = (() => {
   // sensor's unusual open value (e.g. "zwischendrinnen"), shown as-is.
   function stateText(id, raw, title) {
     const status = stateStatus(raw);
-    if (domainOf(id) === "sensor" && status === "open" && !["on", "open", "offen"].includes(raw.toLowerCase())) return raw;
+    if (domainOf(id) === "sensor" && status === "open" && !["on", "open", "offen"].includes(raw.toLowerCase()))
+      return raw;
     return (title ? i18n.sensorStateTitle : i18n.sensorState)[status];
   }
 
@@ -51,8 +52,9 @@ const entities = (() => {
   function sensorIds() {
     const { states } = ha;
     if (CONFIG.SENSORS.length) return CONFIG.SENSORS.filter((id) => states[id]);
-    return Object.keys(states).filter((id) =>
-      domainOf(id) === "binary_sensor" && OPENING_CLASSES.includes(states[id].attributes?.device_class));
+    return Object.keys(states).filter(
+      (id) => domainOf(id) === "binary_sensor" && OPENING_CLASSES.includes(states[id].attributes?.device_class),
+    );
   }
 
   // Open sensors first, then alphabetical by (cleaned) name within each group.
@@ -81,8 +83,15 @@ const entities = (() => {
 
   return {
     domainOf,
-    stateStatus, sensorStatus, isOpen, stateText, nameOf, sensorIds, compareSensors,
-    isMomentary, actionService,
+    stateStatus,
+    sensorStatus,
+    isOpen,
+    stateText,
+    nameOf,
+    sensorIds,
+    compareSensors,
+    isMomentary,
+    actionService,
     isNight,
   };
 })();

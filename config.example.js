@@ -54,7 +54,7 @@ const CONFIG = {
   // Side buttons. "view" = view inside this page (swipeable),
   // "url" = jump to another dashboard.
   NAV: [
-    { icon: "home",  view: "home",    label: "Home" },
+    { icon: "home", view: "home", label: "Home" },
     { icon: "door", view: "sensors", label: "Doors & windows" },
     { icon: "toggle", view: "actions", label: "Actions" },
     { icon: "cloud", view: "weather", label: "Weather" },

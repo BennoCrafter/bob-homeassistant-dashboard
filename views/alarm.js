@@ -11,7 +11,11 @@
 
   // Icon per sound option, guessed from its name (options come from HA).
   // ponytail: name heuristic; options that match nothing get a music note.
-  const SOUND_ICONS = [[/radio/i, "radio"], [/apple|music|musik/i, "music"], [/wave|welle|meer|ocean|sea/i, "waves"]];
+  const SOUND_ICONS = [
+    [/radio/i, "radio"],
+    [/apple|music|musik/i, "music"],
+    [/wave|welle|meer|ocean|sea/i, "waves"],
+  ];
   const soundIcon = (option) => SOUND_ICONS.find(([pattern]) => pattern.test(option))?.[1] || "music-note";
 
   const view = dash.addView({
@@ -92,12 +96,19 @@
       byId("ringStop").textContent = view.t.stop;
 
       // Tapping the dimmed backdrop (outside the panel) closes the menu.
-      byId("alarmMenu").addEventListener("click", (e) => { if (e.target === e.currentTarget) closeAlarmMenu(); });
-      byId("alarmClose").addEventListener("click", closeAlarmMenu);
-      byId("alarmTime").querySelectorAll("[data-step]").forEach((b) => {
-        b.innerHTML = icon(b.dataset.step > 0 ? "up" : "down");
-        b.setAttribute("aria-label", `${b.dataset.unit === "h" ? view.t.hours : view.t.minutes} ${b.dataset.step > 0 ? "+" : "−"}`);
+      byId("alarmMenu").addEventListener("click", (e) => {
+        if (e.target === e.currentTarget) closeAlarmMenu();
       });
+      byId("alarmClose").addEventListener("click", closeAlarmMenu);
+      byId("alarmTime")
+        .querySelectorAll("[data-step]")
+        .forEach((b) => {
+          b.innerHTML = icon(b.dataset.step > 0 ? "up" : "down");
+          b.setAttribute(
+            "aria-label",
+            `${b.dataset.unit === "h" ? view.t.hours : view.t.minutes} ${b.dataset.step > 0 ? "+" : "−"}`,
+          );
+        });
       initTimeSpinners();
       byId("alarmToggle").addEventListener("click", () => {
         ha.callService("input_boolean", isAlarmOn() ? "turn_off" : "turn_on", alarmConfig.ON);
@@ -107,7 +118,9 @@
         if (tile) ha.callService("input_select", "select_option", alarmConfig.SOUND, { option: tile.dataset.option });
       });
       byId("ringStop").addEventListener("click", () => ha.callService("script", "turn_on", alarmConfig.STOP));
-      setInterval(() => { if (!byId("alarmRing").hidden) byId("ringTime").textContent = ui.timeOfDay(new Date()); }, 1000);
+      setInterval(() => {
+        if (!byId("alarmRing").hidden) byId("ringTime").textContent = ui.timeOfDay(new Date());
+      }, 1000);
     },
 
     // Updates values in place instead of rebuilding the menu, so an open
@@ -118,7 +131,8 @@
       const isOn = isAlarmOn();
 
       byId("alarmHint").hidden = !(isOn && time);
-      if (isOn && time) byId("alarmHint").innerHTML = `${icon("alarm")}<span>${esc(view.t.at(ui.timeOfDay(time.date)))}</span>`;
+      if (isOn && time)
+        byId("alarmHint").innerHTML = `${icon("alarm")}<span>${esc(view.t.at(ui.timeOfDay(time.date)))}</span>`;
 
       byId("alarmMissing").hidden = !!(ha.states[alarmConfig.TIME] && ha.states[alarmConfig.ON]);
       if (draftTime && !sendTimer && time?.hhmm === draftTime) draftTime = null; // HA caught up
@@ -137,9 +151,13 @@
       const options = sound?.attributes?.options || [];
       byId("alarmSoundLabel").hidden = !options.length;
       byId("ringLabel").textContent = sound ? `${view.t.title} · ${sound.state}` : view.t.title;
-      byId("alarmSounds").innerHTML = options.map((option) =>
-        `<button type="button" class="sound tile ${option === sound.state ? "is-on" : ""}" data-option="${esc(option)}" aria-pressed="${option === sound.state}">
-          ${icon(soundIcon(option))}<span>${esc(option)}</span></button>`).join("");
+      byId("alarmSounds").innerHTML = options
+        .map(
+          (option) =>
+            `<button type="button" class="sound tile ${option === sound.state ? "is-on" : ""}" data-option="${esc(option)}" aria-pressed="${option === sound.state}">
+          ${icon(soundIcon(option))}<span>${esc(option)}</span></button>`,
+        )
+        .join("");
     },
 
     reset: closeAlarmMenu,
@@ -151,12 +169,25 @@
   // silently if the token isn't an admin's.
   function groupAlarmHelpers() {
     if (!alarmConfig) return;
-    const scope = "helpers", name = view.t.title;
+    const scope = "helpers",
+      name = view.t.title;
     ha.request({ type: "config/category_registry/list", scope })
-      .then((categories) => categories.find((c) => c.name === name)
-        || ha.request({ type: "config/category_registry/create", scope, name, icon: "mdi:alarm" }))
-      .then((category) => Promise.all([alarmConfig.TIME, alarmConfig.ON, alarmConfig.SOUND].map((entity_id) =>
-        ha.request({ type: "config/entity_registry/update", entity_id, categories: { helpers: category.category_id } }))))
+      .then(
+        (categories) =>
+          categories.find((c) => c.name === name) ||
+          ha.request({ type: "config/category_registry/create", scope, name, icon: "mdi:alarm" }),
+      )
+      .then((category) =>
+        Promise.all(
+          [alarmConfig.TIME, alarmConfig.ON, alarmConfig.SOUND].map((entity_id) =>
+            ha.request({
+              type: "config/entity_registry/update",
+              entity_id,
+              categories: { helpers: category.category_id },
+            }),
+          ),
+        ),
+      )
       .catch((error) => console.warn("Grouping alarm helpers failed:", error));
   }
 
@@ -166,8 +197,13 @@
   // as the speaker plays, so "ringing" = it has a running instance. Found by
   // its YAML id, so renaming the automation (and its entity_id) doesn't matter.
   const RING_AUTOMATION_ID = "dashboard_alarm_ring";
-  const isRinging = () => Object.values(ha.states).some((s) =>
-    s.attributes?.id === RING_AUTOMATION_ID && entities.domainOf(s.entity_id) === "automation" && s.attributes.current > 0);
+  const isRinging = () =>
+    Object.values(ha.states).some(
+      (s) =>
+        s.attributes?.id === RING_AUTOMATION_ID &&
+        entities.domainOf(s.entity_id) === "automation" &&
+        s.attributes.current > 0,
+    );
 
   // The input_datetime's time ("07:00:00") as { hhmm: "07:00", date }, or
   // null while it's unknown/unavailable.
@@ -183,7 +219,10 @@
     byId("alarmMenu").hidden = false;
   }
   function closeAlarmMenu() {
-    if (sendTimer) { clearTimeout(sendTimer); sendDraftTime(); }
+    if (sendTimer) {
+      clearTimeout(sendTimer);
+      sendDraftTime();
+    }
     draftTime = null;
     byId("alarmMenu").hidden = true;
   }
@@ -192,7 +231,8 @@
   // Taps edit a local draft that's shown at once and sent to HA after a short
   // pause, so fast tapping doesn't race HA's state echo. Hold to auto-repeat.
   let draftTime = null; // "HH:MM" not yet confirmed by HA, or null
-  let sendTimer = null, repeatTimer = null;
+  let sendTimer = null,
+    repeatTimer = null;
   const MINUTE_STEP = 5; // ponytail: 5-min grid; odd times (06:52) can still be set from the HA app
 
   function renderTimeDigits() {
@@ -219,17 +259,24 @@
   }
 
   function initTimeSpinners() {
-    const stop = () => { clearTimeout(repeatTimer); clearInterval(repeatTimer); };
-    byId("alarmTime").querySelectorAll("[data-step]").forEach((button) => {
-      const step = () => stepTime(button.dataset.unit, +button.dataset.step);
-      button.addEventListener("pointerdown", (e) => {
-        e.preventDefault();
-        step();
-        stop();
-        repeatTimer = setTimeout(() => (repeatTimer = setInterval(step, 120)), 450);
+    const stop = () => {
+      clearTimeout(repeatTimer);
+      clearInterval(repeatTimer);
+    };
+    byId("alarmTime")
+      .querySelectorAll("[data-step]")
+      .forEach((button) => {
+        const step = () => stepTime(button.dataset.unit, +button.dataset.step);
+        button.addEventListener("pointerdown", (e) => {
+          e.preventDefault();
+          step();
+          stop();
+          repeatTimer = setTimeout(() => (repeatTimer = setInterval(step, 120)), 450);
+        });
+        ["pointerup", "pointerleave", "pointercancel"].forEach((ev) => button.addEventListener(ev, stop));
+        button.addEventListener("click", (e) => {
+          if (e.detail === 0) step();
+        }); // keyboard
       });
-      ["pointerup", "pointerleave", "pointercancel"].forEach((ev) => button.addEventListener(ev, stop));
-      button.addEventListener("click", (e) => { if (e.detail === 0) step(); }); // keyboard
-    });
   }
 })();

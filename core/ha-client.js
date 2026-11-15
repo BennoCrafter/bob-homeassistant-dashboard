@@ -3,9 +3,9 @@
 // fill the same shapes with fake data. Never touches the DOM: it reports
 // changes through the listeners passed to ha.start() (by core/dash.js).
 const ha = (() => {
-  const states = {};        // entity_id -> HA state object
-  let forecast = [];        // daily weather forecast entries
-  const history = {};       // entity_id -> [{ s: state, t: ms }], oldest first, covering HISTORY_MS
+  const states = {}; // entity_id -> HA state object
+  let forecast = []; // daily weather forecast entries
+  const history = {}; // entity_id -> [{ s: state, t: ms }], oldest first, covering HISTORY_MS
   const HISTORY_MS = 864e5; // sensor history window: the last 24 hours
 
   // Set by start(): onStates() after any entity changed, onForecast() after
@@ -33,15 +33,18 @@ const ha = (() => {
   function callService(domain, service, entityId, data = {}) {
     if (!CONFIG.TOKEN) return demo.callService(service, entityId, data);
     if (!isConnected()) return; // ignored while reconnecting
-    request({ type: "call_service", domain, service, service_data: data, target: { entity_id: entityId } })
-      .catch((error) => logError(`${domain}.${service} on ${entityId} failed: ${error?.message || error?.code || error}`));
+    request({ type: "call_service", domain, service, service_data: data, target: { entity_id: entityId } }).catch(
+      (error) => logError(`${domain}.${service} on ${entityId} failed: ${error?.message || error?.code || error}`),
+    );
   }
 
   // Writes to HA's system log (Settings → System → Logs, logger "bob_dashboard").
   function logError(message) {
     console.error(message);
     request({
-      type: "call_service", domain: "system_log", service: "write",
+      type: "call_service",
+      domain: "system_log",
+      service: "write",
       service_data: { message, level: "error", logger: "bob_dashboard" },
     }).catch(() => {});
   }
@@ -53,16 +56,25 @@ const ha = (() => {
     return request({
       type: "history/history_during_period",
       start_time: new Date(Date.now() - HISTORY_MS).toISOString(),
-      entity_ids: [id], minimal_response: true, no_attributes: true, significant_changes_only: false,
-    }).then((response) => {
-      history[id] = (response?.[id] || []).map((entry) => ({ s: entry.s, t: (entry.lc ?? entry.lu) * 1000 }));
-    }).catch(() => {
-      history[id] = [];
-    });
+      entity_ids: [id],
+      minimal_response: true,
+      no_attributes: true,
+      significant_changes_only: false,
+    })
+      .then((response) => {
+        history[id] = (response?.[id] || []).map((entry) => ({ s: entry.s, t: (entry.lc ?? entry.lu) * 1000 }));
+      })
+      .catch(() => {
+        history[id] = [];
+      });
   }
 
   /* ---------- Live connection ---------- */
-  let ws, msgId, statesReqId, forecastSubId, authFailed = false;
+  let ws,
+    msgId,
+    statesReqId,
+    forecastSubId,
+    authFailed = false;
   const pending = {}; // message id -> { resolve, reject } for request()
 
   const isConnected = () => ws && ws.readyState === WebSocket.OPEN;
@@ -143,8 +155,16 @@ const ha = (() => {
   }, 30000);
 
   return {
-    states, history, HISTORY_MS,
-    get forecast() { return forecast; },
-    start, callService, loadHistory, request, logError,
+    states,
+    history,
+    HISTORY_MS,
+    get forecast() {
+      return forecast;
+    },
+    start,
+    callService,
+    loadHistory,
+    request,
+    logError,
   };
 })();

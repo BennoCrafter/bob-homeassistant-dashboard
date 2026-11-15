@@ -38,9 +38,11 @@
       byId("wxLoc").innerHTML = place ? `${icon("pin")}${esc(place)}` : "";
 
       const details = [];
-      if (attrs.apparent_temperature != null) details.push([icon("thermo"), this.t.feelsLike(round(attrs.apparent_temperature), unit)]);
+      if (attrs.apparent_temperature != null)
+        details.push([icon("thermo"), this.t.feelsLike(round(attrs.apparent_temperature), unit)]);
       if (attrs.humidity != null) details.push([icon("drop"), this.t.humidity(round(attrs.humidity))]);
-      if (attrs.wind_speed != null) details.push([icon("wind"), this.t.wind(round(attrs.wind_speed), attrs.wind_speed_unit || "km/h")]);
+      if (attrs.wind_speed != null)
+        details.push([icon("wind"), this.t.wind(round(attrs.wind_speed), attrs.wind_speed_unit || "km/h")]);
       byId("wxNow").innerHTML = `
         ${ui.weatherIcon(weather.state, entities.isNight())}
         <span class="temp">${round(attrs.temperature)}°</span>
@@ -48,13 +50,18 @@
           ${details.map(([rowIcon, rowText]) => `<div class="row">${rowIcon}${esc(rowText)}</div>`).join("")}</span>`;
 
       const today = new Date().toDateString();
-      byId("wxDays").innerHTML = ha.forecast.slice(0, CONFIG.FORECAST_DAYS).map((day) => {
-        const date = new Date(day.datetime);
-        const weekday = date.toDateString() === today ? i18n.now : date.toLocaleDateString(CONFIG.LOCALE, { weekday: "short" });
-        const rain = day.precipitation_probability != null ? `${icon("drop")}${round(day.precipitation_probability)} %` : "";
-        return `<div class="day tile"><span class="wd">${esc(weekday)}</span>${ui.weatherIcon(day.condition)}
+      byId("wxDays").innerHTML = ha.forecast
+        .slice(0, CONFIG.FORECAST_DAYS)
+        .map((day) => {
+          const date = new Date(day.datetime);
+          const weekday =
+            date.toDateString() === today ? i18n.now : date.toLocaleDateString(CONFIG.LOCALE, { weekday: "short" });
+          const rain =
+            day.precipitation_probability != null ? `${icon("drop")}${round(day.precipitation_probability)} %` : "";
+          return `<div class="day tile"><span class="wd">${esc(weekday)}</span>${ui.weatherIcon(day.condition)}
           <span>${round(day.temperature)}°</span><span class="lo">${round(day.templow)}°</span><span class="rain">${rain}</span></div>`;
-      }).join("");
+        })
+        .join("");
     },
   });
 })();

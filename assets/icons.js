@@ -5,12 +5,25 @@
 // `icon` and the views use; any other MDI name works too ("mdi:lightbulb").
 // Browse all names at https://pictogrammers.com/library/mdi/.
 const ICONS = {
-  home: "home", door: "door", cloud: "weather-cloudy", camera: "video",
-  bulb: "lightbulb", bolt: "flash", toggle: "toggle-switch",
-  lock: "lock", unlock: "lock-open-variant",
-  thermo: "thermometer", drop: "water", wind: "weather-windy",
-  back: "arrow-left", close: "close", pin: "map-marker",
-  alarm: "alarm", stop: "stop-circle-outline", up: "chevron-up", down: "chevron-down",
+  home: "home",
+  door: "door",
+  cloud: "weather-cloudy",
+  camera: "video",
+  bulb: "lightbulb",
+  bolt: "flash",
+  toggle: "toggle-switch",
+  lock: "lock",
+  unlock: "lock-open-variant",
+  thermo: "thermometer",
+  drop: "water",
+  wind: "weather-windy",
+  back: "arrow-left",
+  close: "close",
+  pin: "map-marker",
+  alarm: "alarm",
+  stop: "stop-circle-outline",
+  up: "chevron-up",
+  down: "chevron-down",
 };
 
 // Home Assistant weather condition -> Meteocons icon (assets/weather-icons.js)

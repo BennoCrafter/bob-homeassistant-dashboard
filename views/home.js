@@ -57,7 +57,11 @@
   function tickClock() {
     const now = new Date();
     byId("clock").textContent = ui.timeOfDay(now);
-    byId("date").textContent = now.toLocaleDateString(CONFIG.LOCALE, { weekday: "long", day: "numeric", month: "long" });
+    byId("date").textContent = now.toLocaleDateString(CONFIG.LOCALE, {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+    });
   }
 
   function renderWeatherButton() {

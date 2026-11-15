@@ -3,7 +3,8 @@
 // still gets a message instead of a silent blank page.
 if (typeof CONFIG === "undefined") {
   const statusEl = document.getElementById("status");
-  statusEl.textContent = "config.js fehlt oder enthält einen Fehler (Anführungszeichen/Komma prüfen) / config.js is missing or has an error (check quotes/commas)";
+  statusEl.textContent =
+    "config.js fehlt oder enthält einen Fehler (Anführungszeichen/Komma prüfen) / config.js is missing or has an error (check quotes/commas)";
   statusEl.classList.add("show", "error");
   throw new Error("CONFIG not defined – check config.js");
 }
@@ -42,10 +43,21 @@ const { LANG, i18n } = (() => {
 
       kinds: { door: "Tür", window: "Fenster", garage_door: "Garagentor", opening: "Öffnung" },
       weather: {
-        "clear-night": "Klar", cloudy: "Bewölkt", fog: "Nebel", hail: "Hagel",
-        lightning: "Gewitter", "lightning-rainy": "Gewitter", partlycloudy: "Teils bewölkt",
-        pouring: "Starkregen", rainy: "Regen", snowy: "Schnee", "snowy-rainy": "Schneeregen",
-        sunny: "Sonnig", windy: "Windig", "windy-variant": "Windig", exceptional: "Unwetter",
+        "clear-night": "Klar",
+        cloudy: "Bewölkt",
+        fog: "Nebel",
+        hail: "Hagel",
+        lightning: "Gewitter",
+        "lightning-rainy": "Gewitter",
+        partlycloudy: "Teils bewölkt",
+        pouring: "Starkregen",
+        rainy: "Regen",
+        snowy: "Schnee",
+        "snowy-rainy": "Schneeregen",
+        sunny: "Sonnig",
+        windy: "Windig",
+        "windy-variant": "Windig",
+        exceptional: "Unwetter",
       },
     },
 
@@ -69,10 +81,21 @@ const { LANG, i18n } = (() => {
 
       kinds: { door: "Door", window: "Window", garage_door: "Garage door", opening: "Opening" },
       weather: {
-        "clear-night": "Clear", cloudy: "Cloudy", fog: "Fog", hail: "Hail",
-        lightning: "Thunderstorm", "lightning-rainy": "Thunderstorm", partlycloudy: "Partly cloudy",
-        pouring: "Heavy rain", rainy: "Rainy", snowy: "Snowy", "snowy-rainy": "Sleet",
-        sunny: "Sunny", windy: "Windy", "windy-variant": "Windy", exceptional: "Severe weather",
+        "clear-night": "Clear",
+        cloudy: "Cloudy",
+        fog: "Fog",
+        hail: "Hail",
+        lightning: "Thunderstorm",
+        "lightning-rainy": "Thunderstorm",
+        partlycloudy: "Partly cloudy",
+        pouring: "Heavy rain",
+        rainy: "Rainy",
+        snowy: "Snowy",
+        "snowy-rainy": "Sleet",
+        sunny: "Sunny",
+        windy: "Windy",
+        "windy-variant": "Windy",
+        exceptional: "Severe weather",
       },
     },
   };

@@ -12,26 +12,41 @@ const demo = (() => {
     listeners.onStatus(i18n.demoMode);
     const defineState = (id, state, attributes) => (states[id] = { entity_id: id, state, attributes });
     defineState(CONFIG.WEATHER, "partlycloudy", {
-      friendly_name: "Home", temperature: 17, temperature_unit: "°C", apparent_temperature: 15,
-      humidity: 68, wind_speed: 12, wind_speed_unit: "km/h",
+      friendly_name: "Home",
+      temperature: 17,
+      temperature_unit: "°C",
+      apparent_temperature: 15,
+      humidity: 68,
+      wind_speed: 12,
+      wind_speed_unit: "km/h",
     });
-    const HOUR = 36e5, DAY = 864e5; // ms per hour/day
+    const HOUR = 36e5,
+      DAY = 864e5; // ms per hour/day
     const conditions = ["partlycloudy", "rainy", "cloudy", "sunny", "sunny", "partlycloudy"];
-    setForecast(conditions.map((condition, i) => ({
-      datetime: new Date(Date.now() + i * DAY).toISOString(),
-      condition,
-      temperature: 18 - (i % 3) + (condition === "sunny" ? 3 : 0),
-      templow: 8 + (i % 2),
-      precipitation_probability: condition === "rainy" ? 80 : condition === "cloudy" ? 30 : 5,
-    })));
+    setForecast(
+      conditions.map((condition, i) => ({
+        datetime: new Date(Date.now() + i * DAY).toISOString(),
+        condition,
+        temperature: 18 - (i % 3) + (condition === "sunny" ? 3 : 0),
+        templow: 8 + (i % 2),
+        precipitation_probability: condition === "rainy" ? 80 : condition === "cloudy" ? 30 : 5,
+      })),
+    );
     const demoDoorsAndWindows = [
-      ["front_door", "Front door", "door"], ["patio_door", "Patio door", "door"],
-      ["kitchen_window", "Kitchen window", "window"], ["bathroom_window", "Bathroom window", "window"],
-      ["garage", "Garage", "garage_door"], ["bedroom_window", "Bedroom window", "window"],
+      ["front_door", "Front door", "door"],
+      ["patio_door", "Patio door", "door"],
+      ["kitchen_window", "Kitchen window", "window"],
+      ["bathroom_window", "Bathroom window", "window"],
+      ["garage", "Garage", "garage_door"],
+      ["bedroom_window", "Bedroom window", "window"],
     ];
     // With CONFIG.SENSORS set, fake exactly those (they'd be filtered out otherwise).
     const fakeSensors = CONFIG.SENSORS.length
-      ? CONFIG.SENSORS.map((id) => [id, null, /garage|tor\b|tor_/.test(id) ? "garage_door" : /t(u|ü)r/.test(id) ? "door" : "window"])
+      ? CONFIG.SENSORS.map((id) => [
+          id,
+          null,
+          /garage|tor\b|tor_/.test(id) ? "garage_door" : /t(u|ü)r/.test(id) ? "door" : "window",
+        ])
       : demoDoorsAndWindows.map(([id, name, deviceClass]) => ["binary_sensor." + id, name, deviceClass]);
     fakeSensors.forEach(([entityId, name, deviceClass]) => {
       const now = Date.now();
@@ -60,7 +75,11 @@ const demo = (() => {
       defineState(TIME, "07:00:00", { friendly_name: "Alarm time", has_date: false, has_time: true });
       defineState(ON, "off", { friendly_name: "Alarm" });
       defineState(SOUND, "Radio", { friendly_name: "Alarm sound", options: ["Radio", "Apple Music", "Waves"] });
-      defineState("automation.alarm_ring", "on", { friendly_name: "Alarm ring", id: "dashboard_alarm_ring", current: 0 });
+      defineState("automation.alarm_ring", "on", {
+        friendly_name: "Alarm ring",
+        id: "dashboard_alarm_ring",
+        current: 0,
+      });
     }
     listeners.onStates();
 
@@ -80,7 +99,8 @@ const demo = (() => {
   // (scripts, scenes, buttons) have no state to show.
   function callService(service, id, data) {
     const { states } = ha;
-    if (id === CONFIG.ALARM?.STOP && states["automation.alarm_ring"]) states["automation.alarm_ring"].attributes.current = 0;
+    if (id === CONFIG.ALARM?.STOP && states["automation.alarm_ring"])
+      states["automation.alarm_ring"].attributes.current = 0;
     const state = states[id];
     if (!state || entities.isMomentary(id)) return listeners.onStates();
     if (service === "toggle") flipState(id);
