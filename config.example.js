@@ -20,7 +20,7 @@ const CONFIG = {
   // scripts/scenes to run. Domain is read from the entity ID: light/switch/
   // fan/input_boolean/lock etc. toggle, script/scene run once, button/
   // input_button are pressed once. `icon` is optional (see ICONS in
-  // icons.js) - defaults to a sensible icon per domain.
+  // assets/icons.js) - defaults to a sensible icon per domain.
   // ACTIONS: [
   //   { entity: "light.living_room", label: "Living room" },
   //   { entity: "switch.coffee_machine", label: "Coffee" },
@@ -29,7 +29,7 @@ const CONFIG = {
   ACTIONS: [],
 
   // Also picks the UI language: "de-..." -> German, anything else -> English.
-  // To add another UI language, see STRINGS in i18n.js.
+  // To add another UI language, see STRINGS in core/i18n.js.
   LOCALE: "en",
 
   // Stripped out of sensor names wherever they're displayed (friendly_name).

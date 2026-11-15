@@ -16,7 +16,7 @@ const icon = (name = "") => {
 };
 
 // Weather icons: Meteocons by Bas Milius (MIT License), github.com/basmilius/weather-icons
-// Labels for each condition live in i18n.js (STRINGS.*.weather), keyed the same way.
+// Labels for each condition live in core/i18n.js (STRINGS.*.weather), keyed the same way.
 const WEATHER_ICON_KEYS = {
   "clear-night":     { day: "clear-night",        night: "clear-night" },
   "cloudy":          { day: "cloudy",             night: "cloudy" },

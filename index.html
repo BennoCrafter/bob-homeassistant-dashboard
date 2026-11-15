@@ -15,11 +15,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="vendor/mdi/css/materialdesignicons.min.css">
+<link rel="stylesheet" href="assets/vendor/mdi/css/materialdesignicons.min.css">
 <script>
   // Cache-busting: append a fresh timestamp so the Echo Show never uses stale copies
   window.ASSET_V = Date.now();
-  document.write('<link rel="stylesheet" href="style.css?v=' + ASSET_V + '">');
+  document.write('<link rel="stylesheet" href="assets/style.css?v=' + ASSET_V + '">');
 </script>
 </head>
 <body>
@@ -111,8 +111,8 @@
 </div>
 
 <script>
-  ["config.js", "weather-icons.js", "i18n.js", "icons.js", "entities.js", "ha-client.js", "demo.js", "ui.js",
-   "views/home.js", "views/weather.js", "views/sensors.js", "views/actions.js", "views/alarm.js", "app.js"].forEach(function (f) {
+  ["config.js", "assets/weather-icons.js", "core/i18n.js", "assets/icons.js", "core/entities.js", "core/ha-client.js", "core/demo.js", "core/ui.js",
+   "views/home.js", "views/weather.js", "views/sensors.js", "views/actions.js", "views/alarm.js", "core/app.js"].forEach(function (f) {
     document.write('<script src="' + f + '?v=' + ASSET_V + '"><\/script>');
   });
 </script>
