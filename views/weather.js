@@ -1,34 +1,38 @@
 // Weather view: current conditions and the daily forecast.
-addView({
-  name: "weather",
+(() => {
+  const { byId, esc, icon, round } = ui;
 
-  render() {
-    const weather = states[CONFIG.WEATHER];
-    if (!weather) return;
-    const attrs = weather.attributes;
-    const unit = attrs.temperature_unit || "°C";
-    const label = wxLabel(weather.state);
-    const place = CONFIG.LOCATION || attrs.friendly_name || "";
+  dash.addView({
+    name: "weather",
 
-    byId("wxLoc").innerHTML = place ? `${icon("pin")}${esc(place)}` : "";
+    render() {
+      const weather = ha.states[CONFIG.WEATHER];
+      if (!weather) return;
+      const attrs = weather.attributes;
+      const unit = attrs.temperature_unit || "°C";
+      const label = ui.weatherLabel(weather.state);
+      const place = CONFIG.LOCATION || attrs.friendly_name || "";
 
-    const details = [];
-    if (attrs.apparent_temperature != null) details.push([icon("thermo"), i18n.feelsLike(round(attrs.apparent_temperature), unit)]);
-    if (attrs.humidity != null) details.push([icon("drop"), i18n.humidity(round(attrs.humidity))]);
-    if (attrs.wind_speed != null) details.push([icon("wind"), i18n.wind(round(attrs.wind_speed), attrs.wind_speed_unit || "km/h")]);
-    byId("wxNow").innerHTML = `
-      ${wxIcon(weather.state, isNight())}
-      <span class="temp">${round(attrs.temperature)}°</span>
-      <span class="info"><div class="cond">${esc(label)}</div>
-        ${details.map(([rowIcon, rowText]) => `<div class="row">${rowIcon}${esc(rowText)}</div>`).join("")}</span>`;
+      byId("wxLoc").innerHTML = place ? `${icon("pin")}${esc(place)}` : "";
 
-    const today = new Date().toDateString();
-    byId("wxDays").innerHTML = forecast.slice(0, CONFIG.FORECAST_DAYS).map((day) => {
-      const date = new Date(day.datetime);
-      const weekday = date.toDateString() === today ? i18n.now : date.toLocaleDateString(CONFIG.LOCALE, { weekday: "short" });
-      const rain = day.precipitation_probability != null ? `${icon("drop")}${round(day.precipitation_probability)} %` : "";
-      return `<div class="day tile"><span class="wd">${esc(weekday)}</span>${wxIcon(day.condition)}
-        <span>${round(day.temperature)}°</span><span class="lo">${round(day.templow)}°</span><span class="rain">${rain}</span></div>`;
-    }).join("");
-  },
-});
+      const details = [];
+      if (attrs.apparent_temperature != null) details.push([icon("thermo"), i18n.feelsLike(round(attrs.apparent_temperature), unit)]);
+      if (attrs.humidity != null) details.push([icon("drop"), i18n.humidity(round(attrs.humidity))]);
+      if (attrs.wind_speed != null) details.push([icon("wind"), i18n.wind(round(attrs.wind_speed), attrs.wind_speed_unit || "km/h")]);
+      byId("wxNow").innerHTML = `
+        ${ui.weatherIcon(weather.state, entities.isNight())}
+        <span class="temp">${round(attrs.temperature)}°</span>
+        <span class="info"><div class="cond">${esc(label)}</div>
+          ${details.map(([rowIcon, rowText]) => `<div class="row">${rowIcon}${esc(rowText)}</div>`).join("")}</span>`;
+
+      const today = new Date().toDateString();
+      byId("wxDays").innerHTML = ha.forecast.slice(0, CONFIG.FORECAST_DAYS).map((day) => {
+        const date = new Date(day.datetime);
+        const weekday = date.toDateString() === today ? i18n.now : date.toLocaleDateString(CONFIG.LOCALE, { weekday: "short" });
+        const rain = day.precipitation_probability != null ? `${icon("drop")}${round(day.precipitation_probability)} %` : "";
+        return `<div class="day tile"><span class="wd">${esc(weekday)}</span>${ui.weatherIcon(day.condition)}
+          <span>${round(day.temperature)}°</span><span class="lo">${round(day.templow)}°</span><span class="rain">${rain}</span></div>`;
+      }).join("");
+    },
+  });
+})();

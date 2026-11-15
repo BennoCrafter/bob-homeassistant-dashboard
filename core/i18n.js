@@ -14,6 +14,8 @@ if (typeof CONFIG === "undefined") {
 // so it doesn't need an entry here.
 //
 // To add a language: copy the "en" block, translate the values, add it below.
+// Exposes LANG (the active language code) and i18n (its strings).
+const { LANG, i18n } = (() => {
 const STRINGS = {
   de: {
     pageTitle: "Zuhause",
@@ -46,7 +48,7 @@ const STRINGS = {
     summaryOpen: (open, total) => `${open} von ${total} offen`,
     summaryClosed: (total) => `Alle ${total} geschlossen`,
 
-    // Keyed by sensorStatus() (entities.js): short form on tiles, title form in the detail view.
+    // Keyed by sensorStatus() (core/entities.js): short form on tiles, title form in the detail view.
     sensorState: { open: "offen", closed: "zu", unavailable: "nicht erreichbar" },
     sensorStateTitle: { open: "Offen", closed: "Geschlossen", unavailable: "Nicht erreichbar" },
 
@@ -142,5 +144,6 @@ const STRINGS = {
 };
 
 const localeLang = (CONFIG.LOCALE || "en").slice(0, 2);
-const LANG = STRINGS[localeLang] ? localeLang : "en";
-const i18n = STRINGS[LANG];
+const lang = STRINGS[localeLang] ? localeLang : "en";
+return { LANG: lang, i18n: STRINGS[lang] };
+})();
