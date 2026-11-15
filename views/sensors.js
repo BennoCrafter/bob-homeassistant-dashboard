@@ -5,11 +5,52 @@
 
   let detailId = null; // sensor shown in the detail panel, null = list shown
 
-  dash.addView({
+  const view = dash.addView({
     name: "sensors",
 
+    template: {
+      view: `
+        <div class="panel glass" id="sensorList">
+          <h2 id="sensorsTitle"></h2>
+          <div class="summary" id="summary"></div>
+          <div class="grid" id="grid"></div>
+        </div>
+        <div class="panel glass detail" id="detail" hidden></div>`,
+    },
+
+    strings: {
+      en: {
+        title: "Doors & Windows",
+        backLabel: "Back",
+        noSensorsFound: "No door or window sensors found. Add their entity IDs under SENSORS in the config.",
+        summaryOpen: (open, total) => `${open} of ${total} open`,
+        summaryClosed: (total) => `All ${total} closed`,
+        at: (hm) => `(${hm})`,
+        last24h: "Last 24 hours",
+        lastChanges: "Recent changes",
+        noChanges24h: "No change in the last 24 hours",
+        historyLoading: "Loading history …",
+        eventOpened: "Opened",
+        eventClosed: "Closed",
+      },
+      de: {
+        title: "Türen & Fenster",
+        backLabel: "Zurück",
+        noSensorsFound: "Keine Tür- oder Fenstersensoren gefunden. Trag die Entity-IDs unter SENSORS in der Konfiguration ein.",
+        summaryOpen: (open, total) => `${open} von ${total} offen`,
+        summaryClosed: (total) => `Alle ${total} geschlossen`,
+        at: (hm) => `(${hm} Uhr)`,
+        last24h: "Letzte 24 Stunden",
+        lastChanges: "Letzte Änderungen",
+        noChanges24h: "Keine Änderung in den letzten 24 Stunden",
+        historyLoading: "Verlauf wird geladen …",
+        eventOpened: "Geöffnet",
+        eventClosed: "Geschlossen",
+      },
+    },
+
     init() {
-      byId("sensorsTitle").textContent = i18n.doorsWindowsTitle;
+      byId("sensorsTitle").textContent = this.t.title;
       byId("grid").dataset.layout = CONFIG.SENSOR_LAYOUT || "wide";
       byId("grid").addEventListener("click", (e) => {
         const tile = e.target.closest(".sensor[data-id]");
@@ -31,7 +72,7 @@
     const ids = entities.sensorIds().sort(entities.compareSensors);
     const openIds = ids.filter((id) => entities.isOpen(ha.states[id]));
     byId("summary").textContent = ids.length
-      ? (openIds.length ? i18n.summaryOpen(openIds.length, ids.length) : i18n.summaryClosed(ids.length)) : "";
+      ? (openIds.length ? view.t.summaryOpen(openIds.length, ids.length) : view.t.summaryClosed(ids.length)) : "";
     const tile = (id) => {
       const state = ha.states[id];
       return `<button type="button" class="sensor tile ${entities.isOpen(state) ? "is-open" : ""}" data-id="${esc(id)}">
@@ -41,7 +82,7 @@
     };
     // "wide" layout: open sensors share one content-sized row above the columns.
     const openRow = CONFIG.SENSOR_LAYOUT === "wide" || !CONFIG.SENSOR_LAYOUT;
-    byId("grid").innerHTML = !ids.length ? `<div class="empty">${esc(i18n.noSensorsFound)}</div>`
+    byId("grid").innerHTML = !ids.length ? `<div class="empty">${esc(view.t.noSensorsFound)}</div>`
       : openRow ? (openIds.length ? `<div class="open-row">${openIds.map(tile).join("")}</div>` : "") +
           ids.filter((id) => !openIds.includes(id)).map(tile).join("")
       : ids.map(tile).join("");
@@ -94,7 +135,7 @@
 
     // Undefined while ha.loadHistory()'s request is in flight.
     const history = ha.history[detailId];
-    let timeline = `<div class="d-label">${esc(i18n.historyLoading)}</div>`;
+    let timeline = `<div class="d-label">${esc(view.t.historyLoading)}</div>`;
     let events = "";
     if (history) {
       const end = Date.now(), start = end - ha.HISTORY_MS;
@@ -102,31 +143,31 @@
         .map(({ leftPct, widthPct }) => `<span style="left:${leftPct}%;width:${widthPct}%"></span>`).join("");
       // Label every quarter of the window, plus "now" at the end.
       const ticks = [0, 1, 2, 3].map((quarter) => ui.clockTime(start + quarter * ha.HISTORY_MS / 4).replace(i18n.yesterday(""), "")).concat(i18n.now);
-      timeline = `<div class="d-label">${esc(i18n.last24h)}</div><div class="bar">${bars}</div>
+      timeline = `<div class="d-label">${esc(view.t.last24h)}</div><div class="bar">${bars}</div>
         <div class="ticks">${ticks.map((tick) => `<span>${esc(tick)}</span>`).join("")}</div>`;
 
       // Most recent 6 open/close events, newest first (skip the first entry,
       // which is just the state the sensor happened to be in 24h ago).
       const changes = history.slice(1).filter((entry) => entities.stateStatus(entry.s) !== "unavailable").reverse().slice(0, 6);
       events = changes.length
-        ? `<div><div class="d-label">${esc(i18n.lastChanges)}</div><div class="events">${changes.map((change) => {
+        ? `<div><div class="d-label">${esc(view.t.lastChanges)}</div><div class="events">${changes.map((change) => {
             const opened = entities.stateStatus(change.s) === "open";
             const text = entities.stateText(detailId, change.s);
-            const label = text === change.s ? text : opened ? i18n.eventOpened : i18n.eventClosed;
+            const label = text === change.s ? text : opened ? view.t.eventOpened : view.t.eventClosed;
             return `<div class="ev tile"><span class="dot ${opened ? "on" : ""}"></span><span>${esc(label)}</span><span class="t">${esc(ui.clockTime(change.t))}</span></div>`;
           }).join("")}</div></div>`
-        : `<div class="d-label">${esc(i18n.noChanges24h)}</div>`;
+        : `<div class="d-label">${esc(view.t.noChanges24h)}</div>`;
     }
 
     byId("detail").innerHTML = `
       <div class="d-head">
-        <button type="button" class="back" aria-label="${esc(i18n.backLabel)}">${icon("back")}</button>
+        <button type="button" class="back" aria-label="${esc(view.t.backLabel)}">${icon("back")}</button>
         <div><h2>${esc(entities.nameOf(detailId))}</h2>${kind ? `<div class="kind">${esc(kind)}</div>` : ""}</div>
       </div>
       <div class="d-now ${open ? "is-open" : ""}">
         <span class="icon">${icon(open ? "unlock" : "lock")}</span>
         <div><div class="d-state">${esc(entities.stateText(detailId, state.state, true))}</div>
-          <div class="d-since">${esc(ui.since(state.last_changed, true))}${isNaN(changedAt) ? "" : ` ${esc(i18n.at(ui.clockTime(changedAt)))}`}</div></div>
+          <div class="d-since">${esc(ui.since(state.last_changed, true))}${isNaN(changedAt) ? "" : ` ${esc(view.t.at(ui.clockTime(changedAt)))}`}</div></div>
       </div>
       <div>${timeline}</div>
       ${events}`;

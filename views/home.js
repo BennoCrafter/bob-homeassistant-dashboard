@@ -3,11 +3,42 @@
 (() => {
   const { byId, esc, icon, round } = ui;
 
-  dash.addView({
+  const view = dash.addView({
     name: "home",
 
+    template: {
+      view: `
+        <button class="clock" id="clock" type="button" disabled>--:--</button>
+        <div class="date" id="date"></div>
+        <div class="alarm-hint" id="alarmHint" hidden></div>
+        <button class="weather-btn" id="weatherBtn" type="button"></button>
+        <button class="badge glass" id="badge" type="button">
+          <span class="count" id="badgeCount" hidden></span>
+          <span class="head">
+            <span class="icon" id="badgeIcon"></span>
+            <span class="title" id="badgeTitle">…</span>
+          </span>
+          <span class="sub" id="badgeSub"></span>
+        </button>`,
+    },
+
+    strings: {
+      en: {
+        weatherLabel: "Show weather",
+        noSensors: "No sensors",
+        noSensorsHint: "Add entity IDs under SENSORS",
+        openCount: (n) => `${n} open`,
+      },
+      de: {
+        weatherLabel: "Wetter anzeigen",
+        noSensors: "Keine Sensoren",
+        noSensorsHint: "Entity-IDs unter SENSORS eintragen",
+        openCount: (n) => `${n} offen`,
+      },
+    },
+
     init() {
-      byId("weatherBtn").setAttribute("aria-label", i18n.weatherLabel);
+      byId("weatherBtn").setAttribute("aria-label", this.t.weatherLabel);
       byId("weatherBtn").addEventListener("click", () => dash.showView("weather"));
       byId("badge").addEventListener("click", () => {
         if (dash.hasView(CONFIG.BADGE_TARGET)) dash.showView(CONFIG.BADGE_TARGET);
@@ -51,10 +82,10 @@
     byId("badgeIcon").innerHTML = icon(anyOpen ? "unlock" : "lock");
     byId("badgeCount").hidden = true;
     if (!ids.length) {
-      byId("badgeTitle").textContent = i18n.noSensors;
-      byId("badgeSub").textContent = i18n.noSensorsHint;
+      byId("badgeTitle").textContent = view.t.noSensors;
+      byId("badgeSub").textContent = view.t.noSensorsHint;
     } else if (anyOpen && CONFIG.BADGE_STYLE === "list") {
-      byId("badgeTitle").textContent = i18n.openCount(openIds.length);
+      byId("badgeTitle").textContent = view.t.openCount(openIds.length);
       byId("badgeSub").textContent = openIds.map(entities.nameOf).join(", ");
     } else if (anyOpen) {
       byId("badgeTitle").textContent = entities.nameOf(openIds[0]);
@@ -66,6 +97,6 @@
     }
     const hidden = ids.length > 0 && !anyOpen;
     byId("badge").hidden = hidden;
-    byId("home").classList.toggle("is-centered", hidden);
+    view.el.classList.toggle("is-centered", hidden);
   }
 })();

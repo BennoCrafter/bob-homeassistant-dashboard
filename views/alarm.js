@@ -14,31 +14,89 @@
   const SOUND_ICONS = [[/radio/i, "radio"], [/apple|music|musik/i, "music"], [/wave|welle|meer|ocean|sea/i, "waves"]];
   const soundIcon = (option) => SOUND_ICONS.find(([pattern]) => pattern.test(option))?.[1] || "music-note";
 
-  dash.addView({
+  const view = dash.addView({
     name: "alarm",
+
+    // Overlays only: the menu opened from the home clock, and the full-screen
+    // "alarm is ringing" screen shown while HA's alarm automation runs.
+    template: {
+      overlay: `
+        <div class="alarm-menu" id="alarmMenu" hidden>
+          <div class="panel glass alarm-panel" role="dialog" aria-modal="true" aria-labelledby="alarmTitle">
+            <div class="alarm-head">
+              <h2 id="alarmTitle"></h2>
+              <button type="button" class="alarm-toggle tile" id="alarmToggle" aria-pressed="false">
+                <span class="knob"></span><span id="alarmToggleLabel"></span>
+              </button>
+              <button type="button" class="alarm-close" id="alarmClose"></button>
+            </div>
+            <div class="empty" id="alarmMissing" hidden></div>
+            <div class="alarm-time tile" id="alarmTime">
+              <div class="spin"><button type="button" data-unit="h" data-step="1"></button><span id="alarmHH">--</span><button type="button" data-unit="h" data-step="-1"></button></div>
+              <span class="colon">:</span>
+              <div class="spin"><button type="button" data-unit="m" data-step="1"></button><span id="alarmMM">--</span><button type="button" data-unit="m" data-step="-1"></button></div>
+            </div>
+            <div class="d-label" id="alarmSoundLabel"></div>
+            <div class="grid alarm-sounds" id="alarmSounds"></div>
+          </div>
+        </div>
+        <div class="alarm-ring" id="alarmRing" role="alertdialog" aria-labelledby="ringLabel" hidden>
+          <div class="ring-pulse" id="ringIcon"></div>
+          <div class="ring-time" id="ringTime"></div>
+          <div class="ring-label" id="ringLabel"></div>
+          <button type="button" class="ring-stop" id="ringStop"></button>
+        </div>`,
+    },
+
+    strings: {
+      en: {
+        title: "Alarm",
+        openLabel: "Set alarm",
+        closeLabel: "Close",
+        on: "Alarm on",
+        sound: "Sound",
+        hours: "Hours",
+        minutes: "Minutes",
+        stop: "Stop alarm",
+        at: (time) => `Alarm ${time}`,
+        missing: "Alarm helpers not found in Home Assistant. See homeassistant/alarm.yaml.",
+      },
+      de: {
+        title: "Wecker",
+        openLabel: "Wecker einstellen",
+        closeLabel: "Schließen",
+        on: "Wecker an",
+        sound: "Weckton",
+        hours: "Stunden",
+        minutes: "Minuten",
+        stop: "Wecker stoppen",
+        at: (time) => `Wecker ${time}`,
+        missing: "Wecker-Helfer nicht in Home Assistant gefunden. Siehe homeassistant/alarm.yaml.",
+      },
+    },
 
     init() {
       if (!alarmConfig) return;
       const clock = byId("clock");
       clock.disabled = false;
-      clock.setAttribute("aria-label", i18n.alarmOpenLabel);
+      clock.setAttribute("aria-label", view.t.openLabel);
       clock.addEventListener("click", openAlarmMenu);
 
-      byId("alarmTitle").textContent = i18n.alarmTitle;
-      byId("alarmClose").setAttribute("aria-label", i18n.closeLabel);
+      byId("alarmTitle").textContent = view.t.title;
+      byId("alarmClose").setAttribute("aria-label", view.t.closeLabel);
       byId("alarmClose").innerHTML = icon("close");
-      byId("alarmToggleLabel").textContent = i18n.alarmOn;
-      byId("alarmSoundLabel").textContent = i18n.alarmSound;
-      byId("alarmMissing").textContent = i18n.alarmMissing;
+      byId("alarmToggleLabel").textContent = view.t.on;
+      byId("alarmSoundLabel").textContent = view.t.sound;
+      byId("alarmMissing").textContent = view.t.missing;
       byId("ringIcon").innerHTML = icon("alarm");
-      byId("ringStop").textContent = i18n.alarmStop;
+      byId("ringStop").textContent = view.t.stop;
 
       // Tapping the dimmed backdrop (outside the panel) closes the menu.
       byId("alarmMenu").addEventListener("click", (e) => { if (e.target === e.currentTarget) closeAlarmMenu(); });
       byId("alarmClose").addEventListener("click", closeAlarmMenu);
       byId("alarmTime").querySelectorAll("[data-step]").forEach((b) => {
         b.innerHTML = icon(b.dataset.step > 0 ? "up" : "down");
-        b.setAttribute("aria-label", `${b.dataset.unit === "h" ? i18n.alarmHours : i18n.alarmMinutes} ${b.dataset.step > 0 ? "+" : "−"}`);
+        b.setAttribute("aria-label", `${b.dataset.unit === "h" ? view.t.hours : view.t.minutes} ${b.dataset.step > 0 ? "+" : "−"}`);
       });
       initTimeSpinners();
       byId("alarmToggle").addEventListener("click", () => {
@@ -60,7 +118,7 @@
       const isOn = isAlarmOn();
 
       byId("alarmHint").hidden = !(isOn && time);
-      if (isOn && time) byId("alarmHint").innerHTML = `${icon("alarm")}<span>${esc(i18n.alarmAt(ui.timeOfDay(time.date)))}</span>`;
+      if (isOn && time) byId("alarmHint").innerHTML = `${icon("alarm")}<span>${esc(view.t.at(ui.timeOfDay(time.date)))}</span>`;
 
       byId("alarmMissing").hidden = !!(ha.states[alarmConfig.TIME] && ha.states[alarmConfig.ON]);
       if (draftTime && !sendTimer && time?.hhmm === draftTime) draftTime = null; // HA caught up
@@ -78,7 +136,7 @@
       const sound = ha.states[alarmConfig.SOUND];
       const options = sound?.attributes?.options || [];
       byId("alarmSoundLabel").hidden = !options.length;
-      byId("ringLabel").textContent = sound ? `${i18n.alarmTitle} · ${sound.state}` : i18n.alarmTitle;
+      byId("ringLabel").textContent = sound ? `${view.t.title} · ${sound.state}` : view.t.title;
       byId("alarmSounds").innerHTML = options.map((option) =>
         `<button type="button" class="sound tile ${option === sound.state ? "is-on" : ""}" data-option="${esc(option)}" aria-pressed="${option === sound.state}">
           ${icon(soundIcon(option))}<span>${esc(option)}</span></button>`).join("");
@@ -93,7 +151,7 @@
   // silently if the token isn't an admin's.
   function groupAlarmHelpers() {
     if (!alarmConfig) return;
-    const scope = "helpers", name = i18n.alarmTitle;
+    const scope = "helpers", name = view.t.title;
     ha.request({ type: "config/category_registry/list", scope })
       .then((categories) => categories.find((c) => c.name === name)
         || ha.request({ type: "config/category_registry/create", scope, name, icon: "mdi:alarm" }))

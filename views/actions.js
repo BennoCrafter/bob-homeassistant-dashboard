@@ -5,8 +5,27 @@
   dash.addView({
     name: "actions",
 
+    template: {
+      view: `
+        <div class="panel glass">
+          <h2 id="actionsTitle"></h2>
+          <div class="grid" id="actionsGrid"></div>
+        </div>`,
+    },
+
+    strings: {
+      en: {
+        title: "Actions",
+        noActions: "No actions configured. Add entity IDs under ACTIONS in the config.",
+      },
+      de: {
+        title: "Aktionen",
+        noActions: "Keine Aktionen konfiguriert. Trag Entity-IDs unter ACTIONS in der Konfiguration ein.",
+      },
+    },
+
     init() {
-      byId("actionsTitle").textContent = i18n.actionsTitle;
+      byId("actionsTitle").textContent = this.t.title;
       byId("actionsGrid").addEventListener("click", (e) => {
         const tile = e.target.closest(".action[data-id]");
         if (!tile) return;
@@ -31,7 +50,7 @@
               <span class="icon">${icon(iconName)}</span>
               <span class="label">${esc(action.label || entities.nameOf(action.entity))}</span></button>`;
           }).join("")
-        : `<div class="empty">${esc(i18n.noActions)}</div>`;
+        : `<div class="empty">${esc(this.t.noActions)}</div>`;
     },
   });
 

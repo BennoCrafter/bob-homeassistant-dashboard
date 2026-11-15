@@ -52,8 +52,8 @@ button:focus-visible, nav a:focus-visible { outline: 3px solid var(--accent); ou
   letter-spacing: -.02em; font-variant-numeric: tabular-nums;
   text-shadow: 0 2px 24px rgba(0,0,0,.18);
 }
-#home.is-centered { justify-content: center; }
-#home.is-centered .clock { margin-top: 0; }
+.view[data-view="home"].is-centered { justify-content: center; }
+.view[data-view="home"].is-centered .clock { margin-top: 0; }
 .date { font-size: min(6.6vh, 4.2vw); font-weight: 600; margin-top: 1vh; }
 
 .weather-btn {

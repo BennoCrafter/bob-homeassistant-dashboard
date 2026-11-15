@@ -5,6 +5,28 @@
   dash.addView({
     name: "weather",
 
+    template: {
+      view: `
+        <div class="panel glass wx">
+          <div class="wx-loc" id="wxLoc"></div>
+          <div class="wx-now" id="wxNow"></div>
+          <div class="wx-days" id="wxDays"></div>
+        </div>`,
+    },
+
+    strings: {
+      en: {
+        feelsLike: (t, u) => `Feels like ${t} ${u}`,
+        humidity: (h) => `Humidity ${h} %`,
+        wind: (s, u) => `Wind ${s} ${u}`,
+      },
+      de: {
+        feelsLike: (t, u) => `Gefühlt ${t} ${u}`,
+        humidity: (h) => `Luftfeuchte ${h} %`,
+        wind: (s, u) => `Wind ${s} ${u}`,
+      },
+    },
+
     render() {
       const weather = ha.states[CONFIG.WEATHER];
       if (!weather) return;
@@ -16,9 +38,9 @@
       byId("wxLoc").innerHTML = place ? `${icon("pin")}${esc(place)}` : "";
 
       const details = [];
-      if (attrs.apparent_temperature != null) details.push([icon("thermo"), i18n.feelsLike(round(attrs.apparent_temperature), unit)]);
-      if (attrs.humidity != null) details.push([icon("drop"), i18n.humidity(round(attrs.humidity))]);
-      if (attrs.wind_speed != null) details.push([icon("wind"), i18n.wind(round(attrs.wind_speed), attrs.wind_speed_unit || "km/h")]);
+      if (attrs.apparent_temperature != null) details.push([icon("thermo"), this.t.feelsLike(round(attrs.apparent_temperature), unit)]);
+      if (attrs.humidity != null) details.push([icon("drop"), this.t.humidity(round(attrs.humidity))]);
+      if (attrs.wind_speed != null) details.push([icon("wind"), this.t.wind(round(attrs.wind_speed), attrs.wind_speed_unit || "km/h")]);
       byId("wxNow").innerHTML = `
         ${ui.weatherIcon(weather.state, entities.isNight())}
         <span class="temp">${round(attrs.temperature)}°</span>

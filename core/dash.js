@@ -6,15 +6,23 @@ const dash = (() => {
   const { byId, esc, icon } = ui;
 
   /* ---------- View registry ---------- */
-  // A view is { name, init?, render, reset?, onConnected? }:
-  //   name          - matches its <section class="view" data-view="..."> in index.html
+  // A view is an object with:
+  //   name          - unique id; list it in CONFIG.NAV to make it a swipeable page
+  //   template      - optional { view?, overlay? } HTML: `view` fills the view's
+  //                   page (a <section>, see view.el), `overlay` is added to <body>
+  //                   for full-screen layers like dialogs
+  //   strings       - optional { en: {...}, de: {...} } UI texts, read as view.t
+  //                   (English fills in keys a language lacks)
   //   init()        - optional, once at startup: static texts, event listeners, timers
   //   render()      - redraw from ha.states etc.; called on every change and every 30s
   //   reset()       - optional, called on every view switch (e.g. close a sub-panel)
   //   onConnected() - optional, called after every (re)connect to Home Assistant
+  // addView() returns the view with `t` set (and `el`, from dash.start() on),
+  // so helper functions outside the object can use them too.
   const views = [];
 
   function addView(view) {
+    view.t = { ...view.strings?.en, ...view.strings?.[LANG] };
     views.push(view);
     return view;
   }
@@ -40,17 +48,26 @@ const dash = (() => {
     document.querySelectorAll("nav a").forEach((a) => a.classList.toggle("active", a.dataset.view === name));
   }
 
-  // Swipe order follows CONFIG.NAV, so reorder the actual track nodes to match
-  // (showView()'s transform math assumes DOM order == swipe order). Only views
-  // wired into NAV are swipeable, so an unconfigured view (e.g. "actions" with
-  // no ACTIONS set up) doesn't show up as a blank screen.
-  function initViewOrder() {
-    const navViews = new Set(CONFIG.NAV.filter((n) => n.view).map((n) => n.view));
-    navViews.forEach((view) => {
-      const el = byId("track").querySelector(`.view[data-view="${view}"]`);
-      if (el) byId("track").appendChild(el);
+  // Creates every view's page and overlays from its template. Pages go into
+  // the track in CONFIG.NAV order (showView()'s transform math assumes DOM
+  // order == swipe order). Only views listed in NAV are swipeable; the others'
+  // pages are hidden, so an unconfigured view (e.g. "actions" with no ACTIONS
+  // set up) doesn't show up as a blank screen.
+  function mountViews() {
+    const navViews = CONFIG.NAV.filter((n) => n.view).map((n) => n.view);
+    const navIndex = (view) => (navViews.includes(view.name) ? navViews.indexOf(view.name) : Infinity);
+    [...views].sort((a, b) => navIndex(a) - navIndex(b)).forEach((view) => {
+      if (view.template?.view != null) {
+        view.el = document.createElement("section");
+        view.el.className = "view";
+        view.el.dataset.view = view.name;
+        view.el.hidden = !navViews.includes(view.name);
+        view.el.innerHTML = view.template.view;
+        byId("track").appendChild(view.el);
+      }
+      if (view.template?.overlay) document.body.insertAdjacentHTML("beforeend", view.template.overlay);
     });
-    viewOrder = [...document.querySelectorAll(".view")].map((v) => v.dataset.view).filter((v) => navViews.has(v));
+    viewOrder = navViews.filter((name) => views.some((view) => view.name === name && view.el));
   }
 
   // Each CONFIG.NAV entry is either an in-page view (swipeable) or a plain
@@ -106,7 +123,7 @@ const dash = (() => {
   function start() {
     document.documentElement.lang = LANG;
     document.title = i18n.pageTitle;
-    initViewOrder();
+    mountViews();
     initNav();
     initSwipe();
     initIdleReturn();
