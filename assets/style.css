@@ -439,6 +439,9 @@ nav a.active .mdi {
   flex: none;
   min-width: 0;
 }
+.detail .grid {
+  margin-top: 0;
+}
 .d-head {
   display: flex;
   align-items: center;

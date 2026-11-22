@@ -28,6 +28,7 @@
         at: (hm) => `(${hm})`,
         last24h: "Last 24 hours",
         lastChanges: "Recent changes",
+        members: "Contacts",
         noChanges24h: "No change in the last 24 hours",
         historyLoading: "Loading history …",
         eventOpened: "Opened",
@@ -43,6 +44,7 @@
         at: (hm) => `(${hm} Uhr)`,
         last24h: "Letzte 24 Stunden",
         lastChanges: "Letzte Änderungen",
+        members: "Kontakte",
         noChanges24h: "Keine Änderung in den letzten 24 Stunden",
         historyLoading: "Verlauf wird geladen …",
         eventOpened: "Geöffnet",
@@ -59,6 +61,8 @@
       });
       byId("detail").addEventListener("click", (e) => {
         if (e.target.closest(".back")) closeDetail();
+        const tile = e.target.closest(".sensor[data-id]");
+        if (tile) openDetail(tile.dataset.id);
       });
     },
 
@@ -183,6 +187,12 @@
         : `<div class="d-label">${esc(view.t.noChanges24h)}</div>`;
     }
 
+    // A group (e.g. "Kellerfenster") lists its contacts, each opening its own detail.
+    const members = entities.membersOf(detailId).sort(entities.compareSensors);
+    const memberList = members.length
+      ? `<div><div class="d-label">${esc(view.t.members)}</div><div class="grid">${members.map(sensorTile).join("")}</div></div>`
+      : "";
+
     byId("detail").innerHTML = `
       <div class="d-head">
         <button type="button" class="back" aria-label="${esc(view.t.backLabel)}">${icon("back")}</button>
@@ -193,6 +203,7 @@
         <div><div class="d-state">${esc(entities.stateText(detailId, state.state, true))}</div>
           <div class="d-since">${esc(ui.since(state.last_changed, true))}${isNaN(changedAt) ? "" : ` ${esc(view.t.at(ui.clockTime(changedAt)))}`}</div></div>
       </div>
+      ${memberList}
       <div>${timeline}</div>
       ${events}`;
   }

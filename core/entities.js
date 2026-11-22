@@ -48,13 +48,19 @@ const entities = (() => {
     return name.toLowerCase().endsWith(suffix.toLowerCase()) ? name.slice(0, -suffix.length) : name;
   }
 
-  // CONFIG.SENSORS if set, otherwise every binary_sensor with an opening device class.
+  // A group's member entities (HA lists them in its `entity_id` attribute), [] if not a group.
+  const membersOf = (id) => [].concat(ha.states[id]?.attributes?.entity_id || []).filter((m) => ha.states[m]);
+
+  // CONFIG.SENSORS if set, otherwise every binary_sensor with an opening device
+  // class, minus those already shown through a group (e.g. "Kellerfenster").
   function sensorIds() {
     const { states } = ha;
     if (CONFIG.SENSORS.length) return CONFIG.SENSORS.filter((id) => states[id]);
-    return Object.keys(states).filter(
+    const ids = Object.keys(states).filter(
       (id) => domainOf(id) === "binary_sensor" && OPENING_CLASSES.includes(states[id].attributes?.device_class),
     );
+    const grouped = new Set(ids.flatMap(membersOf));
+    return ids.filter((id) => !grouped.has(id));
   }
 
   // Open sensors first, then alphabetical by (cleaned) name within each group.
@@ -88,6 +94,7 @@ const entities = (() => {
     isOpen,
     stateText,
     nameOf,
+    membersOf,
     sensorIds,
     compareSensors,
     isMomentary,
