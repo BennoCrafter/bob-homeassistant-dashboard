@@ -32,6 +32,19 @@ views:
         url: /local/bob-homeassistant-dashboard/index.html
 ```
 
+### Alternative: own website (Docker)
+
+Instead of `/config/www`, serve it as a separate site with nginx:
+
+1. Copy `config.example.js` to `config.js`, set `HA_URL` to your Home Assistant
+   (e.g. `"http://192.168.1.10:8123"`) and `TOKEN`.
+2. `docker compose up -d --build`, then open `http://<docker-host>:8004/`.
+
+`config.js` is mounted, not baked in: edit it and reload the page. After a
+`git pull`, run `docker compose up -d --build` again.
+Anyone who can reach the port can read the token in `config.js`, so keep it on
+your LAN.
+
 ## Development
 
 Plain HTML, CSS and JavaScript: no build step, no runtime dependencies. Edit a
