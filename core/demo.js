@@ -46,7 +46,12 @@ const demo = (() => {
           /garage|tor\b|tor_/.test(id) ? "garage_door" : /t(u|ü)r/.test(id) ? "door" : "window",
           "random",
         ])
-      : DEMO.SENSORS.map((s, i) => [`binary_sensor.${slug(s.name, i)}`, s.name, s.type, s.start]);
+      : DEMO.SENSORS.map((s, i) => [
+          `binary_sensor.${slug(s.name, i)}`,
+          i18n.demoNames[s.name] || s.name,
+          s.type,
+          s.start,
+        ]);
     fakeSensors.forEach(([entityId, name, deviceClass, start], i) => {
       if (DEMO.OPEN != null) start = i < DEMO.OPEN ? "open" : "closed"; // ?open=N
       const now = Date.now();
@@ -70,7 +75,7 @@ const demo = (() => {
       defineState(entityId, state, { ...(name && { friendly_name: name }), device_class: deviceClass });
       states[entityId].last_changed = new Date(entries[entries.length - 1].t).toISOString();
     });
-    (CONFIG.ACTIONS || []).forEach((action) => {
+    actions().forEach((action) => {
       if (!states[action.entity]) defineState(action.entity, "off", { friendly_name: action.label || action.entity });
     });
     emit("states");
@@ -105,5 +110,8 @@ const demo = (() => {
     state.last_changed = new Date().toISOString();
   }
 
-  return { start, callService };
+  // The configured actions, else sample buttons in the page's language
+  const actions = () => (CONFIG.ACTIONS?.length ? CONFIG.ACTIONS : i18n.demoActions);
+
+  return { start, callService, actions };
 })();

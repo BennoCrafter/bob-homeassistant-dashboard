@@ -29,7 +29,7 @@
     },
 
     render() {
-      const actions = CONFIG.ACTIONS || [];
+      const actions = (ha.isDemo() ? demo.actions() : CONFIG.ACTIONS) || [];
       byId("actionsGrid").innerHTML = actions.length
         ? actions
             .map((action) => {

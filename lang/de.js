@@ -5,6 +5,20 @@ LANGS.de = {
   viewsLabel: "Ansichten",
 
   demoMode: "Demo",
+  demoNames: {
+    "Front door": "Haustür",
+    "Patio door": "Terrassentür",
+    "Kitchen window": "Küchenfenster",
+    "Bathroom window": "Badfenster",
+    Garage: "Garage",
+    "Bedroom window": "Schlafzimmerfenster",
+  },
+  demoActions: [
+    { entity: "light.living_room", label: "Wohnzimmerlicht" },
+    { entity: "light.floor_lamp", label: "Stehlampe" },
+    { entity: "switch.coffee_machine", label: "Kaffeemaschine", icon: "mdi:coffee" },
+    { entity: "script.good_night", label: "Gute-Nacht-Szene", icon: "mdi:weather-night" },
+  ],
   disconnected: "Keine Verbindung zu Home Assistant, neuer Versuch …",
   invalidToken: "Token ungültig. Neuen Token in CONFIG eintragen.",
 

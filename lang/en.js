@@ -7,6 +7,14 @@ LANGS.en = {
   viewsLabel: "Views",
 
   demoMode: "Demo",
+  // Demo mode: names for the default fake sensors (DEMO.SENSORS) and buttons shown while ACTIONS is empty
+  demoNames: {},
+  demoActions: [
+    { entity: "light.living_room", label: "Living room" },
+    { entity: "light.floor_lamp", label: "Floor lamp" },
+    { entity: "switch.coffee_machine", label: "Coffee machine", icon: "mdi:coffee" },
+    { entity: "script.good_night", label: "Good night", icon: "mdi:weather-night" },
+  ],
   disconnected: "Not connected to Home Assistant, retrying …",
   invalidToken: "Invalid token. Set a new one in CONFIG.",
 

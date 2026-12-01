@@ -62,7 +62,8 @@ The panel's *Link* page builds these; they work on any dashboard URL:
 | `?open=3` | With demo: exactly that many open, none changing by themselves |
 
 Demo mode itself (fake sensors, weather, how often one opens) is set up under
-*Demo* in the panel.
+*Demo* in the panel. Its sample sensors and, while no actions are set, sample
+action buttons follow the panel's language.
 
 ### Christmas music
 
