@@ -332,7 +332,8 @@ nav a.active .mdi {
   text-align: center;
 }
 /* Centered on the top-right corner; the inner part (~3.4vw) stays within the badge's 3.6vw padding, clear of the title. */
-.badge .count {
+.badge .count,
+.open-card .count {
   position: absolute;
   top: 0;
   right: 0;
@@ -410,6 +411,7 @@ nav a.active .mdi {
   }
 }
 .open-card {
+  position: relative;
   flex: none;
   display: flex;
   align-items: center;
@@ -435,9 +437,6 @@ nav a.active .mdi {
 }
 .open-card .icon .mdi {
   font-size: 1.05em;
-}
-.open-card.more {
-  padding-inline: 1.6vw;
 }
 /* Clear of the snowman in the bottom-left corner, on both sides to stay centred */
 .winter .open-cards {
