@@ -305,7 +305,12 @@ const panel = (() => {
             control(item, values[item.key], (v) => {
               values[item.key] = v;
               if (!item.also) return;
-              item.also(values, v); // changes other settings too: show them
+              // It changes other settings too (shown by the render), or refuses with a reason
+              const refused = item.also(values, v);
+              if (refused) {
+                values[item.key] = !v;
+                modal(T.refused[refused]);
+              }
               render();
             }),
           ),

@@ -104,6 +104,10 @@ LANGS.de = {
     title: "Einstellungen",
     openDashboard: "Dashboard öffnen",
     save: "Speichern",
+    refused: {
+      notWords:
+        "Dieser reguläre Ausdruck lässt sich nicht als Wortliste schreiben (z. B. „nur am Ende des Namens“). Zum Umschalten das Feld leeren oder vereinfachen.",
+    },
     livePreview: "Live-Vorschau",
     typeAuto: "Automatisch",
     discard: "Verwerfen",

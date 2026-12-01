@@ -34,11 +34,14 @@ const settings = (() => {
       group("list", [
         setting("SENSORS", [], { type: "sensors" }),
         setting("NAME_CLEAN_REGEX", "sensor", { type: "regex" }),
-        // Switching rewrites the field: words <-> the regex that does the same
+        // Switching rewrites the field: words <-> the regex that does the same. A regex that does more
+        // than a word list can say (e.g. "only at the end") can't be switched off: a panel.refused key.
         setting("NAME_CLEAN_IS_REGEX", false, {
           also(values, on) {
             const text = values.NAME_CLEAN_REGEX || "";
-            values.NAME_CLEAN_REGEX = on ? wordsToRegex(text) : (regexToWords(text) ?? text);
+            const words = on ? null : regexToWords(text);
+            if (!on && words === null) return "notWords";
+            values.NAME_CLEAN_REGEX = on ? wordsToRegex(text) : words;
           },
         }),
       ]),

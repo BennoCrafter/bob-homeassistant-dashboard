@@ -104,6 +104,10 @@ LANGS.en = {
     title: "Settings",
     openDashboard: "Open dashboard",
     save: "Save",
+    refused: {
+      notWords:
+        'This regular expression can\'t be written as a word list (e.g. "only at the end of the name"). Empty or simplify the field to switch.',
+    },
     livePreview: "Live preview",
     typeAuto: "Auto type",
     discard: "Discard",
