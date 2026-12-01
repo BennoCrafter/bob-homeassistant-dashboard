@@ -1,9 +1,6 @@
 // Icon names, used by ui.icon() and ui.weatherIcon() (core/ui.js).
 
-// UI icons come from Material Design Icons (assets/vendor/mdi, the same set
-// Home Assistant uses). These short aliases are what CONFIG.NAV / ACTIONS
-// `icon` and the views use; any other MDI name works too ("mdi:lightbulb").
-// Browse all names at https://pictogrammers.com/library/mdi/.
+// Short aliases for Material Design Icons (assets/vendor/mdi); any MDI name works too ("mdi:lightbulb").
 const ICONS = {
   home: "home",
   door: "door",
@@ -26,9 +23,7 @@ const ICONS = {
   down: "chevron-down",
 };
 
-// Home Assistant weather condition -> Meteocons icon (assets/weather-icons.js)
-// by day and by night. Labels for each condition live in core/i18n.js
-// (STRINGS.*.weather), keyed the same way.
+// Home Assistant weather condition -> Meteocons icon (assets/weather-icons.js), by day and by night.
 // prettier-ignore
 const WEATHER_ICON_KEYS = {
   "clear-night":     { day: "clear-night",        night: "clear-night" },

@@ -1,14 +1,9 @@
-// Every setting, declared once: the panel (settings.html) builds its form from
-// SECTIONS and CONFIG is built from them. Label and help text live in
-// lang/*.js under panel.settings.<key>. See "Adding a setting" in the README.
+// Every setting, declared once: the panel's form and CONFIG are both built from SECTIONS.
+// Texts: lang/*.js under panel.settings.<key>. Value: the panel's (api/settings.js), else config.js, else the default.
 //
-// A value comes from, first match wins: the panel (served as api/settings.js
-// by server.py), config.js, the default here.
-//
-// setting(key, default, meta): "ALARM.TIME" sets CONFIG.ALARM.TIME. The
-// default's type picks the control, or meta.type does: entity, entities,
-// icon, color, range, regex, list (meta.fields), sensors, backgrounds. Other
-// meta: min, max, step, unit, placeholder, options: [value, ...], secret, domain.
+// setting(key, default, meta): "ALARM.TIME" sets CONFIG.ALARM.TIME. Control: meta.type, else the default's type.
+// meta.type: entity, entities, icon, color, range, regex, list (meta.fields), sensors, backgrounds.
+// Other meta: min, max, step, unit, placeholder, options: [value, ...], secret, domain.
 const settings = (() => {
   const setting = (key, value, meta = {}) => ({ key, default: value, ...meta });
   const section = (id, items) => ({ id, items });

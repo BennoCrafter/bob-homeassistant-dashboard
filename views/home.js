@@ -1,6 +1,4 @@
-// Home view: clock, date, weather button, and the open-sensors badge (or,
-// with two or more open, one card per open sensor).
-// (The alarm hint under the date belongs to views/alarm.js.)
+// Home view: clock, date, weather button, and the open-sensors badge or cards.
 (() => {
   const { byId, esc, icon, round } = ui;
 
@@ -79,11 +77,7 @@
       (place ? `<span class="loc">${esc(place)}</span>` : "");
   }
 
-  // Hidden when everything is closed, otherwise shows what's open (styled per
-  // CONFIG.BADGE_STYLE), or a setup hint when there are no sensors at all.
-  // While hidden, the clock block moves to the vertical middle. Two or more
-  // open get a card each instead, newest first, in up to two rows; when the
-  // older ones don't fit, the last card gets the open count. The clock then shrinks.
+  // Two or more open get a card each, newest first, in up to two rows; the last card shows the count if some don't fit.
   function renderBadge() {
     const ids = entities.sensorIds().sort(entities.compareSensors);
     const openIds = ids.filter((id) => entities.isOpen(ha.states[id]));
@@ -147,8 +141,7 @@
     );
   }
 
-  // FLIP: the items keep their old place and size, then glide to where `change`
-  // put them. The badge and cards that go away fade out from where they were.
+  // FLIP: items glide from their old place to where `change` put them; removed ones fade out where they were.
   function animateLayout(change) {
     const cards = byId("openCards");
     const items = [...[...view.el.children].filter((el) => el !== cards), ...cards.children];

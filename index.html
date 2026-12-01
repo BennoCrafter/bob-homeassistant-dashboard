@@ -6,17 +6,11 @@
     <meta name="color-scheme" content="dark" />
     <title>Home</title>
     <script>
-      // Some embedded webviews (e.g. the Home Assistant iframe card) cache this
-      // document itself, so edits never show up without bumping a "?v=" by hand.
-      // Redirect once per load to a URL with a fresh timestamp - a guaranteed
-      // cache miss - so the page always fetches its latest version on its own.
-      // Keeps other parameters such as ?date= below.
+      // Some webviews (e.g. HA's iframe card) cache this document: redirect once to a fresh ?v= (keeps ?date=).
       if (!/[?&]v=/.test(location.search))
         location.replace(location.pathname + (location.search ? location.search + "&" : "?") + "v=" + Date.now());
 
-      // ?date=24-12-2026 previews another day (e.g. Christmas Eve): the clock
-      // and everything date-based run on that day, at the real time of day.
-      // "since …" times are off by the same amount while previewing.
+      // ?date=24-12-2026 previews another day at the real time of day ("since …" times are off by as much).
       const previewDate = new URLSearchParams(location.search).get("date")?.match(/^(\d{1,2})-(\d{1,2})-(\d{4})$/);
       if (previewDate) {
         const RealDate = Date;
@@ -71,9 +65,7 @@
     </div>
 
     <script>
-      // Every script, in load order: config, then core (each file only uses
-      // the ones above it at load time), then the views, which register
-      // themselves with dash.addView(). To add a view, add its file here.
+      // Load order matters: config, then core (each file only uses the ones above it), then the views.
       var SCRIPTS = [
         "config.js", // optional, like the next one (only there with server.py)
         "api/settings.js",

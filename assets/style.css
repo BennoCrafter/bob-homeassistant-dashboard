@@ -1,5 +1,4 @@
-/* Kiosk dashboard styles. Sections: tokens, base, layout, shared components,
-   then one block per view (views/*.js) in nav order, then overlays. */
+/* Kiosk dashboard styles: tokens, base, layout, shared components, then one block per view. */
 
 /* ---------- Tokens ---------- */
 :root {
@@ -194,8 +193,7 @@ nav a.active .mdi {
   color: #fff;
 }
 
-/* Status pill (demo / connection errors) */
-/* Top right of the content area, where panels keep free space; top left covered their titles. */
+/* Status pill: top right, where panels keep free space (top left covered their titles) */
 .status {
   position: fixed;
   right: calc(2vw + var(--nav-size) + 0.8vw + 2vw + 1.5vw);
@@ -1105,8 +1103,7 @@ nav a.active .mdi {
   --sand: #1a2536;
 }
 
-/* Night scene: the sun becomes the moon, the hills snow in moonlight. The ground stays dark:
-   lighter blues read as a pale bar on the Echo Show screen. */
+/* Night scene. The ground stays dark: lighter blues read as a pale bar on the Echo Show. */
 .winter .sky {
   fill: #172233;
 }
@@ -1125,11 +1122,7 @@ nav a.active .mdi {
   fill: #303f57;
 }
 
-/* Snow settling on the cards and nav buttons. Its growth is one clock on the
-   root (--snow, --frost: 0 -> 1), so a cap drawn later - a re-rendered tile,
-   the badge coming back - joins in at the current depth instead of regrowing.
-   The viewport gets room above
-   the panels, or its overflow clipping would cut the drifts off. */
+/* Snow caps grow on one root clock (--snow, --frost) so a late-drawn cap joins at the current depth; the viewport gets room above so drifts aren't clipped. */
 .winter .viewport {
   margin-top: -22px;
   padding-top: 22px;
@@ -1179,9 +1172,7 @@ nav a.active .mdi {
   pointer-events: none;
   z-index: 1;
 }
-/* Round nav buttons: a cap over the top of the circle, its lip hanging past
-   the sides. It grows outward from the circle (a clip circle around the
-   button's centre widening), so it sits on the button from the first frame. */
+/* Round nav buttons: the cap grows outward via a widening clip circle, so it sits on the button from the first frame */
 .winter nav a::before {
   content: "";
   position: absolute;
@@ -1192,8 +1183,7 @@ nav a.active .mdi {
   pointer-events: none;
 }
 
-/* Tiles (sensors, actions, forecast days): snow on top, frozen drips and an
-   icicle running down both side edges, a frosty sheen inside */
+/* Tiles (sensors, actions, forecast days) */
 .winter .tile {
   position: relative;
   border-color: rgba(210, 225, 245, 0.22);
@@ -1444,8 +1434,7 @@ body:not([data-view="home"]) .snowman-spot {
     opacity 0.15s ease-out;
 }
 
-/* Secret hold: he squishes and trembles harder as --charge (0..1) fills the
-   frosty ring at his feet; let go early and he shakes it off */
+/* Secret hold: squishes and trembles harder as --charge (0..1) fills */
 .snowman {
   -webkit-touch-callout: none;
   transform-origin: 50% 100%;
@@ -1645,9 +1634,7 @@ body:not([data-view="home"]) .snowman-spot {
     opacity 0.4s ease-out;
 }
 
-/* Fairy lights (views/winter.js builds the bulbs): along the top of each card,
-   down the sidebar and circling the clock. They pop on one after another,
-   then blink in the pattern [data-lights] on <html> names. */
+/* Fairy lights (bulbs built by views/winter.js); [data-lights] on <html> names the blink pattern */
 .winter nav,
 .winter .view[data-view="home"] {
   position: relative;

@@ -51,9 +51,7 @@ const demo = (() => {
     fakeSensors.forEach(([entityId, name, deviceClass, start], i) => {
       if (DEMO.OPEN != null) start = i < DEMO.OPEN ? "open" : "closed"; // ?open=N
       const now = Date.now();
-      // Fabricate a plausible 24h open/close history: starts closed, then
-      // alternates open/closed with random (but short) open stretches, until
-      // we're within the last 10 minutes - that becomes the sensor's current state.
+      // Starts closed, alternates with short open stretches; the state in the last 10 min becomes the current one.
       let timestamp = now - ha.HISTORY_MS;
       let state = "off";
       const entries = [{ s: state, t: timestamp }];
@@ -101,9 +99,7 @@ const demo = (() => {
       }, DEMO.FLIP_SECONDS * 1000);
   }
 
-  // Demo stand-in for ha.callService(): applies the services the dashboard
-  // uses to the fake state, so buttons still respond. Momentary domains
-  // (scripts, scenes, buttons) have no state to show.
+  // Stand-in for ha.callService() so buttons still respond; momentary domains have no state to show.
   function callService(service, id, data) {
     const { states } = ha;
     if (id === CONFIG.ALARM?.STOP && states["automation.alarm_ring"])

@@ -1,23 +1,7 @@
-"""Dashboard server: serves the page and stores what the settings panel saves.
+"""Dashboard server (stdlib only): serves the page and stores the settings panel's values in DATA.
 
-Python standard library only. Everything it writes goes to DATA (./data, a
-mounted volume in Docker):
-  settings.json    the panel's values, { "ALARM.TIME": "...", ... }
-  backgrounds/     uploaded background images
-
-Routes on top of the static files:
-  GET    /api/settings.js          the saved values as a script for the page (no auth)
-  GET    /api/version              changes on every save; the kiosk reloads when it does
-  GET    /api/settings             the saved values as JSON          (password)
-  POST   /api/settings             replace them                      (password)
-  POST   /api/backgrounds          upload an image, returns its url  (password)
-  DELETE /api/backgrounds/<name>   delete one                        (password)
-
-The password is the PANEL_PASSWORD setting (HTTP Basic, any user name);
-empty = no password. Writes also need the header X-Dashboard: 1, which a
-form on another site can't send.
-
-Run: python3 server.py [--port 8004] [--data ./data]
+Auth: PANEL_PASSWORD via HTTP Basic (empty = none). Writes also need the header
+X-Dashboard: 1, which a form on another site can't send (CSRF).
 """
 
 import argparse

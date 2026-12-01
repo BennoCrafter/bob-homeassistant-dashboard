@@ -1,5 +1,4 @@
-// English, and the fallback for any key another language lacks. Grouped as
-// shared texts first, then one block per view (read there as view.t).
+// English, and the fallback for any key another language lacks.
 var LANGS = LANGS || {};
 LANGS.en = {
   pageTitle: "Home",

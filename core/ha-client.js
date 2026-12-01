@@ -1,7 +1,5 @@
-// Data layer: keeps ha.states, ha.forecast and ha.history in sync with Home
-// Assistant over its websocket API - or, without a token, lets core/demo.js
-// fill the same shapes with fake data. Never touches the DOM: it reports
-// changes through the listeners passed to ha.start() (by core/dash.js).
+// Data layer: keeps ha.states/forecast/history in sync over HA's websocket API (or core/demo.js
+// without a token). No DOM: changes go to the listeners passed to ha.start().
 const ha = (() => {
   const states = {}; // entity_id -> HA state object
   let forecast = []; // daily weather forecast entries
@@ -30,8 +28,7 @@ const ha = (() => {
   }
 
   /* ---------- Commands ---------- */
-  // Calls a Home Assistant service on one entity, e.g.
-  // callService("input_select", "select_option", "input_select.x", { option: "Radio" }).
+  // e.g. callService("input_select", "select_option", "input_select.x", { option: "Radio" })
   function callService(domain, service, entityId, data = {}) {
     if (isDemo()) return demo.callService(service, entityId, data);
     if (!isConnected()) return; // ignored while reconnecting
@@ -51,8 +48,7 @@ const ha = (() => {
     }).catch(() => {});
   }
 
-  // Fetches the last 24h of one sensor into history[id] (an empty list on
-  // failure). Resolves once done; demo mode has its history already.
+  // history[id] is an empty list on failure; demo mode has its history already.
   function loadHistory(id) {
     if (!isConnected()) return Promise.resolve();
     return request({
@@ -81,15 +77,13 @@ const ha = (() => {
 
   const isConnected = () => ws && ws.readyState === WebSocket.OPEN;
 
-  // Sends a message and returns its id (for messages whose answers are matched
-  // by id in onmessage, e.g. subscriptions).
+  // For subscriptions, whose messages onmessage matches by id.
   function send(message) {
     message.id = msgId++;
     ws.send(JSON.stringify(message));
     return message.id;
   }
 
-  // Sends a message and resolves with its "result" reply.
   function request(message) {
     return new Promise((resolve, reject) => {
       pending[send(message)] = { resolve, reject };
@@ -101,41 +95,32 @@ const ha = (() => {
     msgId = 1;
     ws = new WebSocket(base + "/api/websocket");
 
-    // Handles every message HA's websocket can send us. There's no "type"-based
-    // router here on purpose - some messages need checking a second field too
-    // (e.g. which request a "result" answers), so it's a plain if/else chain,
-    // checked top to bottom, first match wins.
+    // A plain if/else chain, first match wins: some messages need a second field checked too.
     ws.onmessage = (event) => {
       const message = JSON.parse(event.data);
       if (message.type === "auth_required") {
-        // Step 1 of the HA auth handshake: send our token in reply.
         ws.send(JSON.stringify({ type: "auth", access_token: CONFIG.TOKEN }));
       } else if (message.type === "auth_ok") {
-        // Authenticated: kick off the requests we need for the whole session.
         listeners.onStatus("");
         listeners.onConnected();
         statesReqId = send({ type: "get_states" });
         send({ type: "subscribe_events", event_type: "state_changed" });
         forecastSubId = send({ type: "weather/subscribe_forecast", entity_id: CONFIG.WEATHER, forecast_type: "daily" });
       } else if (message.type === "auth_invalid") {
-        // Bad token: give up and show a message instead of retrying forever.
+        // Don't retry forever with a bad token.
         authFailed = true;
         listeners.onStatus(i18n.invalidToken, true);
       } else if (message.type === "result" && pending[message.id]) {
-        // Reply to a request() call (e.g. loadHistory).
         const { resolve, reject } = pending[message.id];
         delete pending[message.id];
         message.success ? resolve(message.result) : reject(message.error);
       } else if (message.type === "result" && message.id === statesReqId && message.success) {
-        // Reply to our initial get_states request: seed every entity's state.
         message.result.forEach((s) => (states[s.entity_id] = s));
         listeners.onStates();
       } else if (message.type === "event" && message.id === forecastSubId) {
-        // Push update from our weather/subscribe_forecast subscription.
         forecast = message.event?.forecast || [];
         listeners.onForecast();
       } else if (message.type === "event" && message.event?.event_type === "state_changed") {
-        // Push update from our subscribe_events subscription: one entity changed.
         const eventData = message.event.data;
         if (eventData.new_state) states[eventData.entity_id] = eventData.new_state;
         else delete states[eventData.entity_id]; // entity was removed from HA

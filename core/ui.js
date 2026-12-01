@@ -1,5 +1,4 @@
-// Shared UI helpers for the views: DOM and HTML helpers, icons, time
-// formatting and the status pill. Stateless - views keep their own state.
+// Stateless UI helpers for the views: DOM/HTML, icons, time formatting, the status pill.
 const ui = (() => {
   const byId = (id) => document.getElementById(id);
   const esc = (s) =>

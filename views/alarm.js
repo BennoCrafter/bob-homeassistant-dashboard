@@ -1,9 +1,5 @@
-// Alarm clock: tapping the clock opens a menu to set the time, switch the
-// alarm on/off and pick its sound. Everything lives in Home Assistant helpers
-// (CONFIG.ALARM), so the HA app or automations can change it too - and HA
-// does the actual ringing (homeassistant/alarm.yaml). This view only edits
-// those helpers, shows "Alarm 07:00" under the date while it's on, and a
-// full-screen ringing screen while HA's alarm automation is running.
+// Alarm clock menu, hint and ringing screen. The state lives in HA helpers (CONFIG.ALARM) and HA
+// does the ringing (homeassistant/alarm.yaml), so the HA app can change it too.
 (() => {
   const { byId, esc, icon } = ui;
 
@@ -21,8 +17,6 @@
   const view = dash.addView({
     name: "alarm",
 
-    // Overlays only: the menu opened from the home clock, and the full-screen
-    // "alarm is ringing" screen shown while HA's alarm automation runs.
     template: {
       overlay: `
         <div class="alarm-menu" id="alarmMenu" hidden>
@@ -69,7 +63,6 @@
       byId("ringIcon").innerHTML = icon("alarm");
       byId("ringStop").textContent = view.t.stop;
 
-      // Tapping the dimmed backdrop (outside the panel) closes the menu.
       byId("alarmMenu").addEventListener("click", (e) => {
         if (e.target === e.currentTarget) closeAlarmMenu();
       });
@@ -138,9 +131,7 @@
     onConnected: groupAlarmHelpers,
   });
 
-  // Files the three helpers under one category on HA's Settings → Helpers page
-  // (YAML can't set categories). Runs on every connect, idempotent; skipped
-  // silently if the token isn't an admin's.
+  // YAML can't set helper categories, so this does on every connect (idempotent; skipped without admin).
   function groupAlarmHelpers() {
     if (!alarmConfig) return;
     const scope = "helpers",
@@ -167,9 +158,7 @@
 
   const isAlarmOn = () => ha.states[alarmConfig.ON]?.state === "on";
 
-  // The alarm automation (homeassistant/alarm.yaml) keeps running for as long
-  // as the speaker plays, so "ringing" = it has a running instance. Found by
-  // its YAML id, so renaming the automation (and its entity_id) doesn't matter.
+  // "Ringing" = the alarm automation is still running; found by YAML id so renames don't matter.
   const RING_AUTOMATION_ID = "dashboard_alarm_ring";
   const isRinging = () =>
     Object.values(ha.states).some(
@@ -202,8 +191,7 @@
   }
 
   /* ---------- Time spinners ---------- */
-  // Taps edit a local draft that's shown at once and sent to HA after a short
-  // pause, so fast tapping doesn't race HA's state echo. Hold to auto-repeat.
+  // Taps edit a local draft sent after a short pause, so fast tapping doesn't race HA's state echo.
   let draftTime = null; // "HH:MM" not yet confirmed by HA, or null
   let sendTimer = null,
     repeatTimer = null;

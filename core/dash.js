@@ -1,22 +1,9 @@
-// View registry and navigation. Each views/*.js file registers itself with
-// dash.addView(); dash.start() - run once by index.html after every script
-// has loaded - builds the nav, wires swiping and the idle timer, initializes
-// every view and connects the data layer to them.
+// View registry and navigation; index.html calls dash.start() once every script has loaded.
 const dash = (() => {
   const { byId, esc, icon } = ui;
 
   /* ---------- View registry ---------- */
-  // A view is an object with:
-  //   name          - unique id; list it in CONFIG.NAV to make it a swipeable page
-  //   template      - optional { view?, overlay? } HTML: `view` fills the view's
-  //                   page (a <section>, see view.el), `overlay` is added to <body>
-  //                   for full-screen layers like dialogs
-  //   init()        - optional, once at startup: static texts, event listeners, timers
-  //   render()      - redraw from ha.states etc.; called on every change and every 30s
-  //   reset()       - optional, called on every view switch (e.g. close a sub-panel)
-  //   onConnected() - optional, called after every (re)connect to Home Assistant
-  // addView() returns the view with `t` set to its texts (lang/*.js, under its
-  // name) and `el` from dash.start() on, for helper functions outside the object.
+  // The view object's shape: see "Adding a view" in the README.
   const views = [];
 
   function addView(view) {
@@ -27,7 +14,6 @@ const dash = (() => {
 
   const getView = (name) => views.find((view) => view.name === name);
 
-  // Redraws every view.
   function render() {
     views.forEach((view) => view.render());
   }
@@ -54,11 +40,7 @@ const dash = (() => {
     document.querySelectorAll("nav a").forEach((a) => a.classList.toggle("active", a.dataset.view === name));
   }
 
-  // Creates every view's page and overlays from its template. Pages go into
-  // the track in CONFIG.NAV order (showView()'s transform math assumes DOM
-  // order == swipe order). Only views listed in NAV are swipeable; the others'
-  // pages are hidden, so an unconfigured view (e.g. "actions" with no ACTIONS
-  // set up) doesn't show up as a blank screen.
+  // DOM order must equal swipe order (showView()'s transform math); views not in NAV stay hidden.
   function mountViews() {
     const navViews = CONFIG.NAV.filter((n) => n.view).map((n) => n.view);
     const navIndex = (view) => (navViews.includes(view.name) ? navViews.indexOf(view.name) : Infinity);
@@ -78,8 +60,7 @@ const dash = (() => {
     viewOrder = navViews.filter((name) => views.some((view) => view.name === name && view.el));
   }
 
-  // Each CONFIG.NAV entry is either an in-page view (swipeable) or a plain
-  // link to another URL - render whichever kind it is.
+  // A NAV entry is either a view or a link to another URL.
   function navItemHtml(entry) {
     if (entry.view)
       return `<a href="#" class="glass" data-view="${esc(entry.view)}" aria-label="${esc(entry.label)}">${icon(entry.icon)}</a>`;
@@ -99,10 +80,7 @@ const dash = (() => {
     });
   }
 
-  // The track follows the finger; on release it moves on when dragged a fifth
-  // of the width or flicked, else springs back. It gives way at the first and
-  // last view. A drag also swallows the click that ends it, so swiping across
-  // a button (e.g. an action tile) doesn't press it.
+  // Moves on past a fifth of the width or a flick; a drag swallows its closing click so swiping over a button doesn't press it.
   function initSwipe() {
     const viewport = byId("viewport"),
       track = byId("track");
@@ -154,7 +132,6 @@ const dash = (() => {
     );
   }
 
-  // Return to the home view after CONFIG.RETURN_HOME_AFTER seconds without input.
   function initIdleReturn() {
     let idleTimer;
     const resetIdle = () => {

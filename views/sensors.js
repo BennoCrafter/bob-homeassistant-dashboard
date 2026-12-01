@@ -99,9 +99,7 @@
       });
   }
 
-  // Each open stretch in `history` as { leftPct, widthPct } of the window
-  // [start, end]. A stretch runs until the next recorded change, or `end` if
-  // it's still ongoing (i.e. it's the last entry).
+  // Open stretches as { leftPct, widthPct } of [start, end]; the last one runs until `end`.
   function openStretches(history, start, end) {
     const span = end - start;
     return history.flatMap((entry, i) => {
@@ -143,8 +141,7 @@
       timeline = `<div class="d-label">${esc(view.t.last24h)}</div><div class="bar">${bars}</div>
         <div class="ticks">${ticks.map((tick) => `<span>${esc(tick)}</span>`).join("")}</div>`;
 
-      // Most recent 6 open/close events, newest first (skip the first entry,
-      // which is just the state the sensor happened to be in 24h ago).
+      // Skip the first entry: it's just the state 24h ago, not a change.
       const changes = history
         .slice(1)
         .filter((entry) => entities.stateStatus(entry.s) !== "unavailable")

@@ -1,10 +1,5 @@
-// Settings panel: a form built from settings.SECTIONS, saved to server.py
-// whenever a field is left or a choice made. Only values that differ from
-// config.js / the defaults are saved, so config.js keeps working for the rest.
-//
-// A setting gets the control CONTROLS[typeOf(item)], a function
-// (item, value, onChange) -> element; a new meta.type is one more function.
-// Pages that aren't settings (e.g. the link builder) register in PAGES.
+// Settings panel: a form built from settings.SECTIONS, saved to server.py. Only values that
+// differ from config.js / the defaults are saved, so config.js keeps working for the rest.
 const panel = (() => {
   const items = settings.SECTIONS.flatMap((s) => s.items);
   const fileValues = {}; // config.js / defaults, in the form the panel edits

@@ -1,11 +1,5 @@
-// Christmas mode (CONFIG.WINTER): falling snow, snow settling on the cards, a
-// night scene with a moon, a sleigh with two reindeer flying past now and
-// then, and a snowman on the home view who does a trick when tapped. While
-// the weather entity reports real snow, the flakes turn into crystals and
-// drift with the real wind. Holding the snowman charges him up: at full
-// charge a Christmas show plays and the music (CONFIG.WINTER_MUSIC) starts;
-// holding again stops it. On 24 December a tree, fairy lights and a greeting
-// stay all day. Has no page of its own, only overlays.
+// Christmas mode (CONFIG.WINTER): snow, night scene, sleigh, and a snowman who does tricks
+// (hold him for the show and CONFIG.WINTER_MUSIC). Overlays only, no page of its own.
 (() => {
   const { byId, esc } = ui;
 
@@ -377,8 +371,7 @@
     }
   }
 
-  // ~45 s: the sleigh flies its usual route twice trailing
-  // sparkles, then the greeting appears out of a star shower.
+  // ~45 s: the sleigh flies twice trailing sparkles, then the greeting appears out of a star shower.
   let showTimers = [];
 
   function celebrate() {
@@ -422,8 +415,7 @@
     return el;
   }
 
-  // Through Home Assistant on CONFIG.WINTER_MUSIC.PLAYER; in demo mode or
-  // without a player, a Jingle Bells music box synthesized in the page.
+  // Via HA on CONFIG.WINTER_MUSIC.PLAYER; in demo mode or without one, a music box synthesized in the page.
   const music = (() => {
     const DEFAULTS = {
       PLAYER: "media_player.bedroom",
@@ -519,10 +511,7 @@
   })();
 
   /* ---------- Fairy lights ---------- */
-  // Strung along the top of every card and down the sidebar, and circling the
-  // clock, while the music plays and all day on 24 December. The strings are
-  // rebuilt only when a card's size changes; the blink pattern changes every
-  // few seconds (CSS, [data-lights] on <html>).
+  // Strings are rebuilt only when a card resizes; the blink pattern is CSS ([data-lights] on <html>).
   const lights = (() => {
     const COLORS = ["#ff5a5a", "#ffcc59", "#6fdc8c", "#6fa8ff", "#ff8fd0"];
     const SPACING = 44; // px, half a wave of the wire (assets/lights-wire.svg)

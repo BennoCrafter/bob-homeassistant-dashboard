@@ -1,7 +1,5 @@
-// What Home Assistant entities mean to this dashboard: which ones count as
-// door/window sensors, how they're named and sorted, and how each action
-// domain behaves when tapped. Pure functions over ha.states - no DOM, no
-// network - so the data layer and the views share one definition.
+// What Home Assistant entities mean to the dashboard (sensors, names, sort order, action domains).
+// Pure functions over ha.states, shared by the data layer and the views.
 const entities = (() => {
   const domainOf = (id) => id.split(".")[0];
 
@@ -91,7 +89,6 @@ const entities = (() => {
   /* ---------- Actions (CONFIG.ACTIONS buttons) ---------- */
   // Domains with no meaningful on/off state: tapping fires `service` once.
   // Every other domain (light, switch, fan, input_boolean, ...) is toggled.
-  // To support a new domain's own service name, add it here.
   const MOMENTARY_DOMAINS = new Map([
     ["script", "turn_on"],
     ["scene", "turn_on"],

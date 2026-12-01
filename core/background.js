@@ -1,7 +1,5 @@
-// Custom backgrounds (CONFIG.BACKGROUND), made in the settings panel. Drawn
-// by render() into any element: the kiosk's full-screen layer and the
-// panel's previews use the same code. Christmas mode keeps its own night
-// scene (style.css hides the custom layer under .winter).
+// Custom backgrounds (CONFIG.BACKGROUND), drawn into the kiosk layer and the panel's previews.
+// Christmas mode keeps its own scene (style.css hides this layer under .winter).
 //
 // A background: { id, name, base, gradient: { type, angle, stops: [colour] },
 //   blobs: [{ color, x, y, size }] (soft spots, in %), grain: 0-1,
@@ -43,7 +41,6 @@ const background = (() => {
         : "");
   }
 
-  // The kiosk: the chosen background over the painted scene
   function applyToPage() {
     const { selected, list = [] } = CONFIG.BACKGROUND || {};
     const bg = list.find((b) => b.id === selected);
