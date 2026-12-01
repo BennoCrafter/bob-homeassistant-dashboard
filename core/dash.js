@@ -181,7 +181,7 @@ const dash = (() => {
         );
         // Not mid-song: reloading would cut off the Christmas music; it reloads once that stops
         if (version !== SETTINGS_VERSION && !document.documentElement.classList.contains("music-on")) location.reload();
-      }, 10000);
+      }, 2000); // a few bytes each time, so a saved change shows within seconds
 
     ha.on("states", render);
     ha.on("forecast", render);

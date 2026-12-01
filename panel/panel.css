@@ -640,32 +640,6 @@ h1 {
   transform-origin: 0 0;
   pointer-events: none; /* a preview: taps mustn't switch real lights */
 }
-.live-label {
-  position: absolute;
-  top: 10px;
-  left: 10px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 3px 10px 3px 8px;
-  border-radius: 999px;
-  background: rgba(0, 0, 0, 0.55);
-  font-size: 0.75rem;
-  font-weight: 700;
-}
-.live-label::before {
-  content: "";
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #ff5e62;
-  animation: live 1.6s ease-in-out infinite;
-}
-@keyframes live {
-  50% {
-    opacity: 0.3;
-  }
-}
 @media (max-width: 1100px) {
   .home-editor {
     grid-template-columns: 1fr;

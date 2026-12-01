@@ -21,7 +21,7 @@ from urllib.parse import unquote
 
 from alarm import Alarm, read_config
 
-ROOT = Path(__file__).resolve().parent.parent  # the project: the page files and config.js
+ROOT = Path(__file__).resolve().parent.parent  # the project: the page files
 MAX_SETTINGS = 512 * 1024
 MAX_IMAGE = 10 * 1024 * 1024
 IMAGE_TYPES = {"image/webp": ".webp", "image/jpeg": ".jpg", "image/png": ".png"}
@@ -132,9 +132,10 @@ class Handler(SimpleHTTPRequestHandler):
             if not self.check_auth():
                 return
             self.path = "/settings.html"
-        # Only the page's own files: not the data folder (bar the images), the server or git
+        # Only the page's own files: not the data folder (bar the images), the server, git, or an old
+        # config.js left over from before the panel, which may still hold a token
         top = path.lstrip("/").split("/")[0]
-        if top in (".git", "server", "data") and not path.startswith("/data/backgrounds/"):
+        if top in (".git", "server", "data", "config.js") and not path.startswith("/data/backgrounds/"):
             return self.send_error(404)
         if path.startswith("/data/backgrounds/"):
             self.directory = str(self.store.data.parent)
@@ -205,7 +206,7 @@ class Handler(SimpleHTTPRequestHandler):
 
 def make_server(port: int, data: Path, alarm: Alarm | None = None) -> ThreadingHTTPServer:
     store = Store(data)
-    alarm = alarm or Alarm(data, lambda: read_config(ROOT, data))
+    alarm = alarm or Alarm(data, lambda: read_config(data))
     handler = type("BoundHandler", (Handler,), {"store": store, "alarm": alarm})
     httpd = ThreadingHTTPServer(("", port), partial(handler, directory=str(ROOT)))
     httpd.alarm = alarm

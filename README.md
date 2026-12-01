@@ -1,21 +1,31 @@
 # bob-homeassistant-dashboard
 
-Custom full-kiosk dashboard for Home Assistant. A single static page meant to
-be dropped into `/config/www` and shown full-screen on a wall tablet or
-Echo Show: a clock/weather home screen, a door/window sensor overview with
-24h history, and a grid of action buttons (lights, switches, scripts) —
-swipeable, no build step, no dependencies.
+Custom full-kiosk dashboard for Home Assistant, shown full-screen on a wall
+tablet or Echo Show: a clock/weather home screen, a door/window sensor overview
+with 24h history, and a grid of action buttons (lights, switches, scripts) —
+swipeable, no build step, no dependencies. A small server (`server/`, Python
+standard library) serves it, keeps its settings and runs the alarm clock.
 
 ## Setup
 
-1. Clone this repo into Home Assistant's `/config/www/`.
-2. Copy `config.example.js` to `config.js` and fill in:
-   - `TOKEN` — a long-lived access token (HA profile → Security). Leave empty
-     to run in **demo mode** with fake data, no Home Assistant needed.
-   - `WEATHER`, `SENSORS`, `ACTIONS`, `NAV`, `LOCALE`, `ALARM`, `WINTER`, `WINTER_MUSIC` — see comments in
-     `config.example.js` for what each does.
-3. Open `http://<home-assistant>/local/bob-homeassistant-dashboard/index.html`
-4. To view it in kiosk mode, install the [kiosk-mode integration](https://github.com/NemesisRE/kiosk-mode) and create a dashboard like this:
+1. `docker compose up -d --build`
+2. Open `http://<docker-host>:8004/settings`, set the Home Assistant URL
+   (e.g. `http://192.168.1.10:8123`) and a long-lived access token (HA profile
+   → Security) under *Verbindung*, and the rest, and save. Without a token the
+   dashboard runs in **demo mode** with fake data.
+3. Show `http://<docker-host>:8004/` on the tablet. It reloads by itself a
+   moment after the panel saves.
+
+Everything is set in the panel; it saves to `./data` (`settings.json`, the
+alarm and uploaded backgrounds), a mounted folder that survives rebuilds. Set a
+password under *Panel* to protect the panel. After a `git pull`, run
+`docker compose up -d --build` again. Anyone who can reach the port can read
+the token (the page needs it to talk to Home Assistant), so keep it on your LAN.
+
+Without Docker: `python3 server/server.py` (port 8004, data in `./data`).
+
+Inside Home Assistant, show it with an iframe card, e.g. in a dashboard with the
+[kiosk-mode integration](https://github.com/NemesisRE/kiosk-mode):
 
 ```yml
 kiosk_mode:
@@ -27,31 +37,8 @@ views:
     panel: true
     cards:
       - type: iframe
-        url: /local/bob-homeassistant-dashboard/index.html
+        url: http://<docker-host>:8004/
 ```
-
-### Alternative: own website (Docker), with a settings panel
-
-Instead of `/config/www`, serve it as a separate site with `server.py` (Python
-standard library, no dependencies). This adds a settings panel:
-
-1. `touch config.js` (it may stay empty: everything can be set in the panel),
-   then `docker compose up -d --build`.
-2. Open `http://<docker-host>:8004/settings`, set the Home Assistant URL
-   (e.g. `http://192.168.1.10:8123`), the token and the rest, and save. The
-   dashboard at `http://<docker-host>:8004/` reloads by itself within 10 s.
-
-The panel saves to `./data` (`settings.json` and uploaded backgrounds), a
-mounted folder that survives rebuilds. Its values win over `config.js`, which
-wins over the defaults. Set a password under *Panel* to protect the panel.
-After a `git pull`, run `docker compose up -d --build` again.
-Anyone who can reach the port can read the token (the page needs it to talk to
-Home Assistant), so keep it on your LAN.
-
-Without Docker: `python3 server/server.py` (port 8004, data in `./data`).
-
-Served as plain files (from `/config/www` above), the panel isn't available:
-configure everything in `config.js`.
 
 ### Alarm clock
 
@@ -60,8 +47,7 @@ sound. The server keeps the alarm (`data/alarm.json`) and rings it every day at
 that time (`TZ` in `compose.yml`, default Europe/Berlin): it plays the sound on
 the speaker chosen in the panel under *Alarm* through Home Assistant's REST API
 (needs `HA_URL` and `TOKEN`). Ringing ends with *Stop*, when the speaker stops
-by itself, or after 30 minutes; *Snooze* rings again in 9 minutes. Plain files
-(no server) have no alarm.
+by itself, or after 30 minutes; *Snooze* rings again in 9 minutes.
 
 ### Links with options
 
@@ -109,7 +95,6 @@ server/
   server.py         serves the page, stores the panel's settings and uploads in ./data
   alarm.py          the alarm clock: rings the speaker through HA's REST API, /api/alarm
   tests/            the server's tests
-config.example.js   documented settings; copy to config.js (git-ignored)
 lang/               every UI text, one file per language (en.js is the fallback)
 core/
   settings.js       settings.*  every setting, declared once; builds CONFIG
@@ -170,7 +155,7 @@ then calls `dash.start()`.
 2. Add its texts to each `lang/*.js` under its name (`plants: { title: "Plants" }`);
    the view reads them as `this.t` / `view.t`.
 3. Add `"views/<name>.js"` to `SCRIPTS` in `index.html`.
-4. Add a side button for it (panel: *Buttons*, or `NAV` in `config.js`). Only
+4. Add a side button for it (panel: *Knöpfe*). Only
    views with a button become pages.
 5. Add styles as a new view block in `assets/style.css`.
 
@@ -217,8 +202,7 @@ npm run format        # Prettier, pinned and run via npx
 npm run format:check
 ```
 
-Nothing gets installed into the repo, which matters because it sits in Home
-Assistant's web-served `www` folder.
+Nothing gets installed into the repo, which the server would otherwise serve.
 
 ### Testing
 

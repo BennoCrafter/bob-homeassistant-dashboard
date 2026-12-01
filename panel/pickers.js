@@ -93,13 +93,15 @@
     const chosen = new Map((value || []).map((s) => [s.entity, { ...s }]));
     const box = el("div.sensors");
     const emit = () => onChange([...chosen.values()]);
+    let order = []; // rows keep their place while sensors are switched on and off
 
     function draw() {
       const found = Object.keys(ha.states).filter(
         (id) =>
           domainOf(id) === "binary_sensor" && entities.OPENING_CLASSES.includes(ha.states[id].attributes?.device_class),
       );
-      const ids = [...new Set([...chosen.keys(), ...found.sort()])];
+      const ids = [...new Set([...order, ...chosen.keys(), ...found.sort()])];
+      if (found.length) order = ids; // fixed once the states are in
       box.replaceChildren(
         ...ids.map((id) => {
           const entry = chosen.get(id);

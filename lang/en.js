@@ -120,7 +120,7 @@ LANGS.en = {
     leaveUnsaved: "Changes aren't saved yet.",
     needsServer: "Needs the dashboard server",
     needsServerHelp:
-      "Settings are saved by server.py (the Docker setup). Served as plain files (e.g. from Home Assistant's /config/www), edit config.js instead.",
+      "Settings are saved by server.py (the Docker setup, see the README). Without it the dashboard only runs in demo mode.",
     add: "Add",
     up: "Up",
     down: "Down",

@@ -50,6 +50,7 @@ class ServerTest(unittest.TestCase):
         status, body = self.request("GET", "/api/alarm")
         self.assertEqual((status, json.loads(body)["on"], json.loads(body)["ringing"]), (200, True, False))
         self.assertEqual(self.request("GET", "/server/alarm.py")[0], 404)
+        self.assertEqual(self.request("GET", "/config.js")[0], 404)
 
     def test_save_and_load(self):
         self.assertEqual(self.save({"LOCATION": "Berlin"})[0], 200)

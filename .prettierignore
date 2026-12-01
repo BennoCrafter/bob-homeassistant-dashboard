@@ -2,5 +2,4 @@
 assets/vendor/
 assets/weather-icons.js
 # Local config holds your token and your own formatting
-config.js
 # Home Assistant packages: hand-formatted YAML (inline maps)

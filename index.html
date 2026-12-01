@@ -67,8 +67,7 @@
     <script>
       // Load order matters: config, then core (each file only uses the ones above it), then the views.
       var SCRIPTS = [
-        "config.js", // optional, like the next one (only there with server.py)
-        "api/settings.js",
+        "api/settings.js", // the saved settings, from server.py
         "core/settings.js",
         "lang/en.js",
         "lang/de.js",

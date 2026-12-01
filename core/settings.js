@@ -1,5 +1,5 @@
 // Every setting, declared once: the panel's form and CONFIG are both built from SECTIONS.
-// Texts: lang/*.js under panel.settings.<key>. Value: the panel's (api/settings.js), else config.js, else the default.
+// Texts: lang/*.js under panel.settings.<key>. Value: the panel's (data/settings.json, served as api/settings.js), else the default.
 //
 // setting(key, default, meta): "ALARM.TIME" sets CONFIG.ALARM.TIME. Control: meta.type, else the default's type.
 // meta.type: entity, entities, icon, color, range, regex, locale, cards, list (meta.fields), sensors, backgrounds.
@@ -227,23 +227,18 @@ const settings = (() => {
 
   const saved = typeof SAVED_SETTINGS === "undefined" ? null : SAVED_SETTINGS;
 
-  const getPath = (obj, key) => key.split(".").reduce((o, part) => o?.[part], obj);
   function setPath(obj, key, value) {
     const parts = key.split(".");
     const last = parts.pop();
     parts.reduce((o, part) => (o[part] ??= {}), obj)[last] = value;
   }
 
-  // Saved values and config.js over the defaults, into `config`
+  // Saved values over the defaults, into `config`
   function apply(config, values) {
-    const fromFile = { ...config };
     for (const { items } of SECTIONS)
-      for (const item of items) {
-        let value = values && item.key in values ? values[item.key] : getPath(fromFile, item.key);
-        if (value === undefined) value = item.default;
-        setPath(config, item.key, value);
-      }
-    // The panel saves SENSORS as [{ entity, name, icon }]; config.js has ids plus SENSOR_OPTIONS
+      for (const item of items)
+        setPath(config, item.key, values && item.key in values ? values[item.key] : item.default);
+    // The panel saves SENSORS as [{ entity, name, icon, type }]; the views want ids plus SENSOR_OPTIONS
     if (Array.isArray(config.SENSORS) && config.SENSORS.some((s) => typeof s === "object")) {
       config.SENSOR_OPTIONS = Object.fromEntries(config.SENSORS.map((s) => [s.entity, s]));
       config.SENSORS = config.SENSORS.map((s) => s.entity);
@@ -282,15 +277,7 @@ const settings = (() => {
     }
   }
 
-  // config.js is optional, and its `const CONFIG` can't be redeclared: fill it in place
-  if (typeof CONFIG === "undefined") globalThis.CONFIG = {};
-  // A /regex/ in config.js turns into words where it's only a list of them, else stays a regex
-  if (CONFIG.NAME_CLEAN_REGEX instanceof RegExp) {
-    const words = regexToWords(CONFIG.NAME_CLEAN_REGEX.source);
-    CONFIG.NAME_CLEAN_IS_REGEX ??= words === null;
-    CONFIG.NAME_CLEAN_REGEX = CONFIG.NAME_CLEAN_IS_REGEX ? CONFIG.NAME_CLEAN_REGEX.source : words;
-  }
-  const file = structuredClone(CONFIG);
+  globalThis.CONFIG = {};
   apply(CONFIG, saved);
   applyLink(CONFIG, new URLSearchParams(location.search));
 
@@ -323,5 +310,5 @@ const settings = (() => {
     }
   }
 
-  return { SECTIONS, file, saved, apply };
+  return { SECTIONS, saved, apply };
 })();

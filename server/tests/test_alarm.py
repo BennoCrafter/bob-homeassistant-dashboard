@@ -138,12 +138,10 @@ class AlarmTest(unittest.TestCase):
         self.assertEqual(json.loads((self.data / "alarm.json").read_text())["time"], "07:00")
 
     def test_read_config(self):
-        root = Path(tempfile.mkdtemp())
-        (root / "config.js").write_text('const CONFIG = {\n  HA_URL: "http://ha:8123",\n  TOKEN: "abc",\n  NAV: [{ x: "y" }],\n};\n')
-        (self.data / "settings.json").write_text(json.dumps({"TOKEN": "new", "ALARM.VOLUME": 0.5}))
-        config = alarm.read_config(root, self.data)
-        self.assertEqual((config["HA_URL"], config["TOKEN"], config["ALARM.VOLUME"]), ("http://ha:8123", "new", 0.5))
-        self.assertNotIn("x", config)
+        (self.data / "settings.json").write_text(json.dumps({"HA_URL": "http://ha:8123", "TOKEN": "t", "ALARM.VOLUME": 0.5}))
+        config = alarm.read_config(self.data)
+        self.assertEqual((config["HA_URL"], config["TOKEN"], config["ALARM.VOLUME"]), ("http://ha:8123", "t", 0.5))
+        self.assertEqual(config["ALARM.FALLBACK"], True)  # a default
 
 
 if __name__ == "__main__":

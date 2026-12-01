@@ -120,7 +120,7 @@ LANGS.de = {
     leaveUnsaved: "Änderungen sind noch nicht gespeichert.",
     needsServer: "Braucht den Dashboard-Server",
     needsServerHelp:
-      "Einstellungen speichert server.py (das Docker-Setup). Als reine Dateien (z. B. aus /config/www von Home Assistant) stattdessen config.js bearbeiten.",
+      "Die Einstellungen speichert server.py (das Docker-Setup, siehe README). Ohne ihn läuft das Dashboard nur im Demo-Modus.",
     add: "Hinzufügen",
     up: "Nach oben",
     down: "Nach unten",

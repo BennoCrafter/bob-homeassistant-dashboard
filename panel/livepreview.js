@@ -6,7 +6,7 @@
 
   panel.livePreview = ({ view = "home", extra: initial = "", config }) => {
     const frame = el("iframe.live-frame", { title: panel.texts().livePreview, tabindex: -1 });
-    const stage = el("div.live-stage", {}, frame, el("span.live-label", {}, panel.texts().livePreview));
+    const stage = el("div.live-stage", {}, frame);
     // `show`: switch the preview to that view too
     let shown = view;
     const send = (show = shown) => {

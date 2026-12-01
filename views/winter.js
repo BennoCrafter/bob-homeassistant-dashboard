@@ -420,7 +420,7 @@
 
   // Via HA on CONFIG.WINTER_MUSIC.PLAYER; in demo mode or without one, a music box synthesized in the page.
   const music = (() => {
-    // TYPE isn't in the panel (music suits links and streams) but config.js may still set it, e.g. for Alexa
+    // TYPE isn't in the panel: music suits links and streams
     const DEFAULTS = {
       PLAYER: "media_player.bedroom",
       TYPE: "music",

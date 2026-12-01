@@ -1,8 +1,8 @@
-// Settings panel: a form built from settings.SECTIONS, saved to server.py. Only values that
-// differ from config.js / the defaults are saved, so config.js keeps working for the rest.
+// Settings panel: a form built from settings.SECTIONS, saved to server.py (data/settings.json).
+// Only values that differ from the defaults are saved, so a changed default reaches the rest.
 const panel = (() => {
   const items = settings.SECTIONS.flatMap((s) => s.items);
-  const fileValues = {}; // config.js / defaults, in the form the panel edits
+  const defaults = Object.fromEntries(items.map((i) => [i.key, i.default]));
   let saved = {};
   let values = {};
   let lang;
@@ -166,7 +166,7 @@ const panel = (() => {
     locale: (item, value, onChange) => {
       const labels = Object.assign({}, ...Object.values(LANGS).map((l) => l.locales));
       const options = Object.keys(labels);
-      // An unlisted value (e.g. "de" from an older config.js) shows as its language's first locale
+      // An unlisted value (e.g. "de" from before the list) shows as its language's first locale
       const shown = options.includes(value) ? value : options.find((o) => langOf(o) === langOf(value));
       return CONTROLS.select({ ...item, options, labels }, shown, (v) => {
         onChange(v);
@@ -487,9 +487,9 @@ const panel = (() => {
   }
 
   /* ---------- Saving ---------- */
-  // The keys whose value differs from config.js / the default
+  // The keys whose value differs from the default
   const changes = () =>
-    Object.fromEntries(items.filter((i) => !same(values[i.key], fileValues[i.key])).map((i) => [i.key, values[i.key]]));
+    Object.fromEntries(items.filter((i) => !same(values[i.key], defaults[i.key])).map((i) => [i.key, values[i.key]]));
   const dirty = () => !same(changes(), saved);
 
   // The bottom bar with Discard / Save shows while something isn't saved
@@ -501,7 +501,7 @@ const panel = (() => {
   }
 
   function discard() {
-    values = { ...clone(fileValues), ...clone(saved) };
+    values = { ...clone(defaults), ...clone(saved) };
     if (langOf(values.LOCALE) !== lang) setLang(langOf(values.LOCALE));
     else render();
     updateSave();
@@ -532,21 +532,9 @@ const panel = (() => {
   }
 
   /* ---------- Start ---------- */
-  function readFileValues() {
-    const config = settings.apply(structuredClone(settings.file), null);
-    for (const item of items) {
-      let value = item.key.split(".").reduce((o, part) => o?.[part], config);
-      if (item.type === "regex") value = settings.file[item.key] ?? item.default; // as typed, not the built pattern
-      if (value instanceof RegExp) value = value.source;
-      fileValues[item.key] = clone(value ?? null);
-    }
-    fileValues.SENSORS = config.SENSORS.map((entity) => ({ entity, ...config.SENSOR_OPTIONS[entity] }));
-  }
-
   async function start() {
     lang = LANG; // CONFIG.LOCALE, which already has the saved settings
     T = i18nFor(lang).panel;
-    readFileValues();
     const res = await fetch("api/settings", { cache: "no-store" }).catch(() => null);
     if (!res?.ok) {
       document.getElementById("title").textContent = T.title;
@@ -556,7 +544,7 @@ const panel = (() => {
       return;
     }
     saved = await res.json();
-    values = { ...clone(fileValues), ...clone(saved) };
+    values = { ...clone(defaults), ...clone(saved) };
     render();
     addEventListener("hashchange", () => {
       const search = document.getElementById("search");

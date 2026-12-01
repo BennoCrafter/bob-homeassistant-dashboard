@@ -30,15 +30,9 @@ DEFAULTS = {
 }
 
 
-def read_config(root: Path, data: Path) -> dict:
-    """DEFAULTS, then config.js's top-level strings (HA_URL, TOKEN), then the panel's settings."""
+def read_config(data: Path) -> dict:
+    """DEFAULTS, then the panel's settings (HA_URL and TOKEN among them)."""
     config = dict(DEFAULTS)
-    try:
-        source = (root / "config.js").read_text("utf-8")
-        # shortcut: only plain "string" values of top-level keys; enough for HA_URL and TOKEN
-        config.update(re.findall(r'^  ([A-Z_]+): "([^"]*)"', source, re.M))
-    except FileNotFoundError:
-        pass
     try:
         saved = json.loads((data / "settings.json").read_text("utf-8"))
         config.update(saved if isinstance(saved, dict) else {})
