@@ -285,8 +285,8 @@ LANGS.de = {
       },
       "ALARM.SOUNDS.name": { label: "Name" },
       "ALARM.SOUNDS.icon": { label: "Icon" },
-      "ALARM.SOUNDS.type": { label: "Medientyp" },
-      "ALARM.SOUNDS.media": { label: "Medium (URL oder ID)" },
+      "ALARM.SOUNDS.media": { label: "Medium (Link oder URL)" },
+      "ALARM.SOUNDS.shuffle": { label: "Zufällig" },
       WINTER: {
         label: "Weihnachtsmodus",
         help: "Schnee, eine Nachtszene, ein Schlitten und ein Schneemann.",
@@ -296,10 +296,8 @@ LANGS.de = {
         label: "Musik-Lautsprecher",
         help: "Schneemann gedrückt halten, um die Musik zu starten.",
       },
-      "WINTER_MUSIC.TYPE": {
-        label: "Medientyp",
-        help: "music für eine Stream-URL, APPLE_MUSIC für Alexa Media Player. Music-Assistant-Player ignorieren ihn.",
-      },
+      "WINTER_MUSIC.VOLUME": { label: "Lautstärke", help: "Wird am Lautsprecher gesetzt, bevor die Musik startet." },
+      "WINTER_MUSIC.SHUFFLE": { label: "Zufällig", help: "Für Playlists und Alben." },
       "WINTER_MUSIC.ID": {
         label: "Medium",
         help: "Eine Radio-Stream-URL, oder mit einem Music-Assistant-Player z. B. ein Apple-Music-Playlist-Link.",

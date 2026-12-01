@@ -418,10 +418,13 @@
 
   // Via HA on CONFIG.WINTER_MUSIC.PLAYER; in demo mode or without one, a music box synthesized in the page.
   const music = (() => {
+    // TYPE isn't in the panel (music suits links and streams) but config.js may still set it, e.g. for Alexa
     const DEFAULTS = {
       PLAYER: "media_player.bedroom",
       TYPE: "music",
       ID: "https://s1-webradio.antenne.de/weihnachts-hits",
+      VOLUME: 0.3,
+      SHUFFLE: false,
     };
     const settings = () => ({ ...DEFAULTS, ...CONFIG.WINTER_MUSIC });
     const useSpeaker = () => !ha.isDemo() && !!settings().PLAYER;
@@ -429,20 +432,19 @@
     // Resolves once Home Assistant accepted the call, so a failure can be shown.
     function play() {
       if (!useSpeaker()) return musicBox.start();
-      const { PLAYER, TYPE, ID } = settings();
+      const { PLAYER, TYPE, ID, VOLUME, SHUFFLE } = settings();
       // A Music Assistant player takes its own play_media, which resolves e.g. Apple Music playlist links
       const viaMusicAssistant = "mass_player_type" in (ha.states[PLAYER]?.attributes || {});
-      return Promise.resolve()
+      const call = (domain, service, data) =>
+        ha.request({ type: "call_service", domain, service, service_data: data, target: { entity_id: PLAYER } });
+      // Not every speaker takes a volume or shuffle (a stream has nothing to shuffle): play anyway
+      return call("media_player", "volume_set", { volume_level: VOLUME })
+        .catch(() => {})
+        .then(() => call("media_player", "shuffle_set", { shuffle: !!SHUFFLE }).catch(() => {}))
         .then(() =>
-          ha.request({
-            type: "call_service",
-            domain: viaMusicAssistant ? "music_assistant" : "media_player",
-            service: "play_media",
-            service_data: viaMusicAssistant
-              ? { media_id: ID, enqueue: "replace" }
-              : { media_content_type: TYPE, media_content_id: ID },
-            target: { entity_id: PLAYER },
-          }),
+          viaMusicAssistant
+            ? call("music_assistant", "play_media", { media_id: ID, enqueue: "replace" })
+            : call("media_player", "play_media", { media_content_type: TYPE, media_content_id: ID }),
         )
         .catch((error) => {
           ha.logError(`Christmas music on ${PLAYER} failed: ${error?.message || error?.code || error}`);

@@ -25,7 +25,7 @@ DEFAULTS = {
     "ALARM.VOLUME": 0.3,
     "ALARM.FALLBACK": True,
     "ALARM.SOUNDS": [
-        {"name": "Radio", "icon": "radio", "type": "music", "media": "https://liveradio.swr.de/sw282p3/swr3/play.mp3"}
+        {"name": "Radio", "icon": "radio", "media": "https://liveradio.swr.de/sw282p3/swr3/play.mp3", "shuffle": False}
     ],
 }
 
@@ -137,6 +137,10 @@ class Alarm:
             ha.service("media_player", "volume_set", {"entity_id": player, "volume_level": config["ALARM.VOLUME"]})
         except Exception as error:  # not every speaker takes a volume; play anyway
             self.log(f"alarm: volume on {player} failed: {error}")
+        try:
+            ha.service("media_player", "shuffle_set", {"entity_id": player, "shuffle": bool(sound.get("shuffle"))})
+        except Exception as error:  # nor shuffle (a radio stream has nothing to shuffle)
+            self.log(f"alarm: shuffle on {player} failed: {error}")
         # A Music Assistant player takes its own play_media, which resolves e.g. Apple Music links
         if "mass_player_type" in (ha.state(player).get("attributes") or {}):
             ha.service("music_assistant", "play_media", {"entity_id": player, "media_id": sound["media"], "enqueue": "replace"})

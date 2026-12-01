@@ -12,7 +12,7 @@ import alarm  # noqa: E402
 
 SOUNDS = [
     {"name": "Radio", "type": "music", "media": "http://radio"},
-    {"name": "Waves", "type": "music", "media": "http://waves"},
+    {"name": "Waves", "media": "http://waves", "shuffle": True},
 ]
 
 
@@ -62,6 +62,12 @@ class AlarmTest(unittest.TestCase):
         self.assertFalse(self.alarm.status()["ringing"])
         self.at(24 * 3600)  # next day 07:00
         self.assertTrue(self.alarm.status()["ringing"])
+
+    def test_shuffle_per_sound(self):
+        self.at(60)
+        self.assertIn(("media_player", "shuffle_set", {"entity_id": "media_player.bed", "shuffle": True}), self.ha.calls)
+        self.at(alarm.START_TIMEOUT)  # fallback to Radio, which doesn't shuffle
+        self.assertEqual(self.ha.calls[-2][1:], ("shuffle_set", {"entity_id": "media_player.bed", "shuffle": False}))
 
     def test_off_never_rings(self):
         self.alarm.update({"on": False})

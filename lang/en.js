@@ -279,18 +279,16 @@ LANGS.en = {
       },
       "ALARM.SOUNDS.name": { label: "Name" },
       "ALARM.SOUNDS.icon": { label: "Icon" },
-      "ALARM.SOUNDS.type": { label: "Media type" },
-      "ALARM.SOUNDS.media": { label: "Media (URL or ID)" },
+      "ALARM.SOUNDS.media": { label: "Media (link or URL)" },
+      "ALARM.SOUNDS.shuffle": { label: "Shuffle" },
       WINTER: {
         label: "Christmas mode",
         help: "Snow, a night scene, a sleigh and a snowman.",
         options: { auto: "1 Dec – 6 Jan", true: "Always", false: "Never" },
       },
       "WINTER_MUSIC.PLAYER": { label: "Music speaker", help: "Hold the snowman to start the music." },
-      "WINTER_MUSIC.TYPE": {
-        label: "Media type",
-        help: "music for a stream URL, APPLE_MUSIC for Alexa Media Player. Ignored by Music Assistant players.",
-      },
+      "WINTER_MUSIC.VOLUME": { label: "Volume", help: "Set on the speaker before the music starts." },
+      "WINTER_MUSIC.SHUFFLE": { label: "Shuffle", help: "For playlists and albums." },
       "WINTER_MUSIC.ID": {
         label: "Media",
         help: "A radio stream URL, or with a Music Assistant player e.g. an Apple Music playlist link.",

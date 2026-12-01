@@ -77,14 +77,15 @@ const CONFIG = {
   WINTER: "auto",
 
   // Christmas music, toggled by holding the snowman until his ring is full.
-  // Passed to media_player.play_media as is, so a radio stream URL works on
-  // any speaker; an Echo with Apple Music linked (Alexa Media Player) takes
-  // e.g. TYPE: "APPLE_MUSIC", ID: "my Christmas playlist". Without TOKEN or
+  // ID is a radio stream URL (any speaker) or, with a Music Assistant player,
+  // e.g. an Apple Music playlist link. TYPE (default "music") is for other
+  // players, e.g. "APPLE_MUSIC" with Alexa Media Player. Without TOKEN or
   // PLAYER, a Jingle Bells music box plays in the page instead.
   WINTER_MUSIC: {
     PLAYER: "media_player.bedroom",
-    TYPE: "music",
     ID: "https://s1-webradio.antenne.de/weihnachts-hits",
+    VOLUME: 0.3,
+    SHUFFLE: false,
   },
 
   // Return to the home view after this many seconds without touch (0 = never)
