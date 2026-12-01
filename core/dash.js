@@ -166,12 +166,11 @@ const dash = (() => {
         if (version !== SETTINGS_VERSION && !document.documentElement.classList.contains("music-on")) location.reload();
       }, 10000);
 
-    ha.start({
-      onStates: render,
-      onForecast: render,
-      onStatus: ui.setStatus,
-      onConnected: () => views.forEach((view) => view.onConnected?.()),
-    });
+    ha.on("states", render);
+    ha.on("forecast", render);
+    ha.on("status", ui.setStatus);
+    ha.on("connected", () => views.forEach((view) => view.onConnected?.()));
+    ha.start();
   }
 
   return { addView, getView, showView, hasView, render, start };

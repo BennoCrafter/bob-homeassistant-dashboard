@@ -1,14 +1,13 @@
 // Demo mode (no token, or CONFIG.DEMO.FORCE): fake states, forecast and
 // history in the shapes Home Assistant sends, set up by CONFIG.DEMO.
 const demo = (() => {
-  let listeners;
+  let emit;
 
-  // `callbacks` are the listeners passed to ha.start(); the second argument
-  // writes the parts of ha that aren't plain shared objects.
-  function start(callbacks, { setForecast, recordChange }) {
-    listeners = callbacks;
+  // `emitEvent` is ha's emit(); the second argument writes the parts of ha that aren't plain shared objects.
+  function start(emitEvent, { setForecast, recordChange }) {
+    emit = emitEvent;
     const { states, history } = ha;
-    listeners.onStatus(i18n.demoMode);
+    emit("status", i18n.demoMode);
     const defineState = (id, state, attributes) => (states[id] = { entity_id: id, state, attributes });
     const { DEMO } = CONFIG;
     defineState(CONFIG.WEATHER, DEMO.WEATHER, {
@@ -85,7 +84,7 @@ const demo = (() => {
         current: 0,
       });
     }
-    listeners.onStates();
+    emit("states");
 
     // Something to react to: a random sensor opens or closes now and then
     if (DEMO.FLIP_SECONDS > 0)
@@ -95,7 +94,7 @@ const demo = (() => {
         if (!id) return; // CONFIG.SENSORS names no demo sensor
         flipState(id);
         recordChange(id, states[id]);
-        listeners.onStates();
+        emit("states");
       }, DEMO.FLIP_SECONDS * 1000);
   }
 
@@ -105,14 +104,14 @@ const demo = (() => {
     if (id === CONFIG.ALARM?.STOP && states["automation.alarm_ring"])
       states["automation.alarm_ring"].attributes.current = 0;
     const state = states[id];
-    if (!state || entities.isMomentary(id)) return listeners.onStates();
+    if (!state || entities.isMomentary(id)) return emit("states");
     if (service === "toggle") flipState(id);
     else if (service === "turn_on" || service === "turn_off") state.state = service === "turn_on" ? "on" : "off";
     else if (service === "set_datetime") state.state = data.time;
     else if (service === "select_option") state.state = data.option;
     else return;
     state.last_changed = new Date().toISOString();
-    listeners.onStates();
+    emit("states");
   }
 
   function flipState(id) {

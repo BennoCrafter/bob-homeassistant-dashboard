@@ -194,7 +194,7 @@ panel page that isn't settings goes into `panel.PAGES` (see `panel/link.js`).
   [MDI](https://pictogrammers.com/library/mdi/) name works as well.
 - **Live data** (another subscription, a service call): add it to
   `core/ha-client.js` (plus a fake in `core/demo.js`), expose it on `ha`, and
-  notify the views through the listeners passed to `ha.start()`.
+  notify the pages through an event of `ha.on()` (`states`, `forecast`, `status`, `connected`).
 - **A UI language**: copy `lang/en.js` to `lang/<code>.js`, translate it, and
   add it to `SCRIPTS` in `index.html` and to `settings.html`. Keys it lacks fall
   back to English. It's picked by `LOCALE` (e.g. `fr-FR`).

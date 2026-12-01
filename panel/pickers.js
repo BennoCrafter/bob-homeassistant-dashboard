@@ -174,17 +174,13 @@
   /* ---------- Live data ---------- */
   const redraws = new Set(); // sensor pickers, drawn again once the first states arrive
   let first = true;
-  ha.start({
-    onStates() {
-      lists.forEach(fill);
-      if (first && Object.keys(ha.states).length) {
-        first = false;
-        redraws.forEach((draw) => draw());
-        panel.updateWarnings(); // checks that look at entities, e.g. what a speaker can play
-      }
-    },
-    onForecast() {},
-    onStatus() {},
-    onConnected() {},
+  ha.on("states", () => {
+    lists.forEach(fill);
+    if (first && Object.keys(ha.states).length) {
+      first = false;
+      redraws.forEach((draw) => draw());
+      panel.updateWarnings(); // checks that look at entities, e.g. what a speaker can play
+    }
   });
+  ha.start();
 })();

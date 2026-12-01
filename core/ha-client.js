@@ -1,22 +1,22 @@
 // Data layer: keeps ha.states/forecast/history in sync over HA's websocket API (or core/demo.js
-// without a token). No DOM: changes go to the listeners passed to ha.start().
+// without a token). No DOM: pages subscribe with ha.on(event, fn), then call ha.start() once.
 const ha = (() => {
   const states = {}; // entity_id -> HA state object
   let forecast = []; // daily weather forecast entries
   const history = {}; // entity_id -> [{ s: state, t: ms }], oldest first, covering HISTORY_MS
   const HISTORY_MS = 864e5; // sensor history window: the last 24 hours
 
-  // Set by start(): onStates() after any entity changed, onForecast() after
-  // a new forecast, onStatus(text, isError) for the status pill, onConnected()
-  // after every (re)connect.
-  let listeners;
+  // Events: "states" after any entity changed, "forecast" after a new forecast,
+  // "status" (text, isError) for the status pill, "connected" after every (re)connect.
+  const listeners = { states: [], forecast: [], status: [], connected: [] };
+  const on = (event, fn) => listeners[event].push(fn);
+  const emit = (event, ...args) => listeners[event].forEach((fn) => fn(...args));
 
   const isDemo = () => !CONFIG.TOKEN || CONFIG.DEMO.FORCE;
 
-  function start(callbacks) {
-    listeners = callbacks;
+  function start() {
     if (!isDemo()) connect();
-    else demo.start(listeners, { setForecast: (entries) => (forecast = entries), recordChange });
+    else demo.start(emit, { setForecast: (entries) => (forecast = entries), recordChange });
   }
 
   function recordChange(id, state) {
@@ -101,37 +101,37 @@ const ha = (() => {
       if (message.type === "auth_required") {
         ws.send(JSON.stringify({ type: "auth", access_token: CONFIG.TOKEN }));
       } else if (message.type === "auth_ok") {
-        listeners.onStatus("");
-        listeners.onConnected();
+        emit("status", "");
+        emit("connected");
         statesReqId = send({ type: "get_states" });
         send({ type: "subscribe_events", event_type: "state_changed" });
         forecastSubId = send({ type: "weather/subscribe_forecast", entity_id: CONFIG.WEATHER, forecast_type: "daily" });
       } else if (message.type === "auth_invalid") {
         // Don't retry forever with a bad token.
         authFailed = true;
-        listeners.onStatus(i18n.invalidToken, true);
+        emit("status", i18n.invalidToken, true);
       } else if (message.type === "result" && pending[message.id]) {
         const { resolve, reject } = pending[message.id];
         delete pending[message.id];
         message.success ? resolve(message.result) : reject(message.error);
       } else if (message.type === "result" && message.id === statesReqId && message.success) {
         message.result.forEach((s) => (states[s.entity_id] = s));
-        listeners.onStates();
+        emit("states");
       } else if (message.type === "event" && message.id === forecastSubId) {
         forecast = message.event?.forecast || [];
-        listeners.onForecast();
+        emit("forecast");
       } else if (message.type === "event" && message.event?.event_type === "state_changed") {
         const eventData = message.event.data;
         if (eventData.new_state) states[eventData.entity_id] = eventData.new_state;
         else delete states[eventData.entity_id]; // entity was removed from HA
         recordChange(eventData.entity_id, eventData.new_state);
-        listeners.onStates();
+        emit("states");
       }
     };
 
     ws.onclose = () => {
       if (authFailed) return;
-      listeners.onStatus(i18n.disconnected, true);
+      emit("status", i18n.disconnected, true);
       setTimeout(connect, 5000);
     };
   }
@@ -149,6 +149,7 @@ const ha = (() => {
       return forecast;
     },
     isDemo,
+    on,
     start,
     callService,
     loadHistory,
