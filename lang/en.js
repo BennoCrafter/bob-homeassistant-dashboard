@@ -2,7 +2,7 @@
 var LANGS = LANGS || {};
 LANGS.en = {
   // The LOCALE values this language offers in the panel, with their names there.
-  locales: { "en-US": "English (US)", "en-GB": "English (UK)" },
+  locales: { "en-US": "English" },
   pageTitle: "Home",
   viewsLabel: "Views",
 

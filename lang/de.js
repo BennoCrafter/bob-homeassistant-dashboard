@@ -1,6 +1,6 @@
 var LANGS = LANGS || {};
 LANGS.de = {
-  locales: { "de-DE": "Deutsch (Deutschland)", "de-AT": "Deutsch (Österreich)", "de-CH": "Deutsch (Schweiz)" },
+  locales: { "de-DE": "Deutsch" },
   pageTitle: "Zuhause",
   viewsLabel: "Ansichten",
 
