@@ -8,9 +8,9 @@
   --open: #f0a64a;
   --closed: #7fc79a;
   --accent: #2aa7d6;
-  --glass-bg: rgba(16, 14, 12, 0.56);
+  /* No backdrop blur: re-blurring under moving glass made the Echo Show stutter */
+  --glass-bg: rgba(16, 14, 12, 0.68);
   --glass-border: rgba(255, 255, 255, 0.22);
-  --glass-blur: blur(20px) saturate(160%);
   --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 14px 40px rgba(0, 0, 0, 0.4);
   --nav-size: min(16vh, 9.3vw);
 
@@ -67,6 +67,25 @@ nav a:focus-visible {
 }
 [hidden] {
   display: none !important;
+}
+/* Until the first states are in (core/dash.js): a plain dark screen, then everything fades in */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: #14130c;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.4s,
+    visibility 0s 0.4s;
+}
+.loading body::after {
+  opacity: 1;
+  visibility: visible;
+  transition: none;
 }
 
 /* Background: painted scene (index.html) under a paper texture */
@@ -139,6 +158,7 @@ nav a:focus-visible {
   gap: 8vw;
   height: 100%;
   transition: transform 0.35s ease;
+  will-change: transform;
 }
 .view {
   flex: 0 0 100%;
@@ -218,8 +238,6 @@ nav a.active .mdi {
   background: var(--glass-bg);
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-shadow);
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
 }
 .tile {
   background: rgba(255, 255, 255, 0.1);
@@ -1691,7 +1709,9 @@ body:not([data-view="home"]) .snowman-spot {
     bulb-chase 1.2s steps(1) infinite;
 }
 [data-lights="alternate"] .lights i:nth-child(odd) {
-  animation-delay: calc(var(--i) * 45ms), -0.6s;
+  animation-delay:
+    calc(var(--i) * 45ms),
+    -0.6s;
 }
 [data-lights="wave"] .lights i {
   animation:

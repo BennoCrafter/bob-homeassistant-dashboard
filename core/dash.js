@@ -14,8 +14,20 @@ const dash = (() => {
 
   const getView = (name) => views.find((view) => view.name === name);
 
+  // HA sends state changes in bursts: one redraw per frame at most, and none mid-swipe (one follows the release)
+  let renderQueued = false,
+    renderPending = false,
+    dragging = false;
   function render() {
-    views.forEach((view) => view.render());
+    renderPending = true;
+    if (renderQueued || dragging) return;
+    renderQueued = true;
+    requestAnimationFrame(() => {
+      renderQueued = false;
+      if (dragging || !renderPending) return;
+      renderPending = false;
+      views.forEach((view) => view.render());
+    });
   }
 
   /* ---------- Navigation ---------- */
@@ -101,6 +113,7 @@ const dash = (() => {
         if (!drag.horizontal) return (drag = null); // vertical: let the panel scroll
         viewport.setPointerCapture(e.pointerId);
         track.style.transition = "none";
+        dragging = true;
       }
       const pastEnd = (dx > 0 && currentIndex === 0) || (dx < 0 && currentIndex === viewOrder.length - 1);
       drag.dx = pastEnd ? dx / 4 : dx;
@@ -111,9 +124,12 @@ const dash = (() => {
       const { dx, horizontal, time } = drag;
       drag = null;
       if (!horizontal) return;
+      dragging = false;
+      if (renderPending) render();
       swallowClick = true;
       const flicked = Math.abs(dx) > 30 && Math.abs(dx) / (e.timeStamp - time) > 0.5; // px/ms
-      const moved = e.type === "pointerup" && (flicked || Math.abs(dx) > viewport.clientWidth / 5);
+      // pointercancel counts too: Android WebViews (Echo Show) cancel some swipes midway
+      const moved = flicked || Math.abs(dx) > viewport.clientWidth / 5;
       const direction = dx < 0 ? 1 : -1; // swipe left -> next view, swipe right -> previous
       const nextIndex = moved ? Math.min(viewOrder.length - 1, Math.max(0, currentIndex + direction)) : currentIndex;
       showView(viewOrder[nextIndex]);
@@ -168,6 +184,10 @@ const dash = (() => {
 
     ha.on("states", render);
     ha.on("forecast", render);
+    // Shown once the first states are in (or after 5 s, then with the status pill saying why)
+    const ready = () => document.documentElement.classList.remove("loading");
+    ha.on("states", ready);
+    setTimeout(ready, 5000);
     ha.on("status", ui.setStatus);
     ha.on("connected", () => views.forEach((view) => view.onConnected?.()));
     ha.start();
