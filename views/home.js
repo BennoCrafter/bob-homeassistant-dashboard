@@ -96,8 +96,8 @@
   // Hidden when everything is closed, otherwise shows what's open (styled per
   // CONFIG.BADGE_STYLE), or a setup hint when there are no sensors at all.
   // While hidden, the clock block moves to the vertical middle. Two or more
-  // open get a card each instead, newest first; when the older ones don't fit
-  // in one row, the last card gets the open count. The clock then shrinks.
+  // open get a card each instead, newest first, in up to two rows; when the
+  // older ones don't fit, the last card gets the open count. The clock then shrinks.
   function renderBadge() {
     const ids = entities.sensorIds().sort(entities.compareSensors);
     const openIds = ids.filter((id) => entities.isOpen(ha.states[id]));
@@ -127,12 +127,13 @@
     const useCards = newest.length > 1;
     animateLayout(() => {
       cards.hidden = !useCards;
-      // Cards shrink to fit; drop the oldest while a name gets cut off, but always keep two
+      // Drop the oldest while they need a third row or a name gets cut off, but always keep two
       let shown = newest.length;
       while (useCards) {
-        cards.innerHTML = newest.slice(0, shown).map(openCard).join("");
+        setCards(newest.slice(0, shown));
+        const rows = new Set([...cards.children].map((card) => card.offsetTop)).size;
         const cut = [...cards.querySelectorAll(".name")].some((name) => name.scrollWidth > name.clientWidth + 1); // +1: subpixel rounding
-        if (shown === 2 || !cut) break;
+        if (shown === 2 || (rows <= 2 && !cut)) break;
         shown--;
       }
       // Like the compact badge: the number of open sensors, on the last card
@@ -144,21 +145,38 @@
     });
   }
 
-  function openCard(id) {
-    return `<button type="button" class="open-card glass tile" data-id="${esc(id)}">
-      <span class="icon">${icon(entities.sensorIcon(id))}</span><span class="name">${esc(entities.nameOf(id))}</span></button>`;
+  // One card per id, reusing the ones already there (so they can glide, and
+  // only new ones rise in); the order follows `ids`.
+  function setCards(ids) {
+    const cards = byId("openCards");
+    const existing = new Map([...cards.children].map((card) => [card.dataset.id, card]));
+    cards.replaceChildren(
+      ...ids.map((id) => {
+        const card = existing.get(id) || Object.assign(document.createElement("button"), { type: "button" });
+        card.className = "open-card glass tile";
+        card.dataset.id = id;
+        card.innerHTML = `<span class="icon">${icon(entities.sensorIcon(id))}</span><span class="name">${esc(entities.nameOf(id))}</span>`;
+        return card;
+      }),
+    );
   }
 
-  // FLIP: the items keep their old place and size, then glide to where `change` put them.
+  // FLIP: the items keep their old place and size, then glide to where `change`
+  // put them. The badge and cards that go away fade out from where they were.
   function animateLayout(change) {
-    const items = [...view.el.children];
+    const cards = byId("openCards");
+    const items = [...[...view.el.children].filter((el) => el !== cards), ...cards.children];
     const before = items.map((el) => el.getBoundingClientRect());
+    const leaving = [byId("badge"), ...cards.children].map((el) => [el, el.getBoundingClientRect(), el.cloneNode(true)]);
     change();
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    leaving.forEach(([el, rect, ghost]) => {
+      if (rect.height && (!el.isConnected || !el.getBoundingClientRect().height)) fadeOut(ghost, rect);
+    });
     items.forEach((el, i) => {
       const from = before[i],
         to = el.getBoundingClientRect();
-      if (!from.height || !to.height) return; // appearing or leaving: their CSS fades them
+      if (!from.height || !to.height) return; // appearing (their CSS fades them in) or leaving (fadeOut)
       const dx = from.left + from.width / 2 - (to.left + to.width / 2),
         dy = from.top - to.top,
         scale = from.height / to.height;
@@ -171,5 +189,29 @@
         { duration: 600, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" },
       );
     });
+  }
+
+  // A copy of a removed or hidden element, fading and sinking away where it was
+  function fadeOut(ghost, rect) {
+    ghost.removeAttribute("id");
+    ghost.querySelectorAll("[id]").forEach((el) => el.removeAttribute("id"));
+    ghost.setAttribute("aria-hidden", "true");
+    Object.assign(ghost.style, {
+      position: "fixed",
+      left: `${rect.left}px`,
+      top: `${rect.top}px`,
+      width: `${rect.width}px`,
+      height: `${rect.height}px`,
+      margin: 0,
+      zIndex: 1,
+      pointerEvents: "none",
+    });
+    document.body.append(ghost);
+    ghost
+      .animate(
+        [{ opacity: 1 }, { opacity: 0, transform: "translateY(3vh) scale(0.92)" }],
+        { duration: 400, easing: "cubic-bezier(0.4, 0, 1, 1)", fill: "forwards" },
+      )
+      .finished.then(() => ghost.remove());
   }
 })();

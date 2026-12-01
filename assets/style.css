@@ -421,15 +421,17 @@ nav a.active .mdi {
 .badge.is-open .title {
   color: var(--open);
 }
-/* Two or more open: a card each, side by side (views/home.js falls back to the badge when they don't fit) */
+/* Two or more open: a card each, in up to two rows (views/home.js puts the count on the last one when more are open) */
 .open-cards {
   margin-top: auto;
   max-width: 100%;
   display: flex;
-  gap: 1.6vw;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.6vh 1.6vw;
 }
 .badge,
-.open-cards {
+.open-card {
   animation: rise-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 @keyframes rise-in {
@@ -478,7 +480,7 @@ nav a.active .mdi {
 }
 @media (prefers-reduced-motion: reduce) {
   .badge,
-  .open-cards {
+  .open-card {
     animation: none;
   }
 }
