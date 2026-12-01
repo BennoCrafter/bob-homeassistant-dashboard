@@ -1,7 +1,8 @@
-"""Dashboard server (stdlib only): serves the page and stores the settings panel's values in DATA.
+"""Dashboard server (stdlib only): serves the page, stores the settings panel's values in DATA and
+runs the alarm clock (alarm.py).
 
-Auth: PANEL_PASSWORD via HTTP Basic (empty = none). Writes also need the header
-X-Dashboard: 1, which a form on another site can't send (CSRF).
+Auth: PANEL_PASSWORD via HTTP Basic (empty = none); /api/alarm is open, the kiosk sets it. Writes
+also need the header X-Dashboard: 1, which a form on another site can't send (CSRF).
 """
 
 import argparse
@@ -12,10 +13,13 @@ import os
 import posixpath
 import re
 import secrets
+import threading
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote
+
+from alarm import Alarm, read_config
 
 ROOT = Path(__file__).resolve().parent
 MAX_SETTINGS = 512 * 1024
@@ -69,6 +73,7 @@ def authorized(header: str | None, password: str) -> bool:
 
 class Handler(SimpleHTTPRequestHandler):
     store: Store
+    alarm: Alarm
 
     # ---------- helpers ----------
     def send_json(self, value, status=200):
@@ -116,6 +121,8 @@ class Handler(SimpleHTTPRequestHandler):
             return self.send_body(self.store.version().encode(), "text/plain")
         if path == "/api/settings":
             return self.check_auth() and self.send_json(self.store.load())
+        if path == "/api/alarm":
+            return self.send_json(self.alarm.status())
         if self.path.split("?")[0] == "/settings/":  # its relative links need /settings
             self.send_response(301)
             self.send_header("Location", "/settings")
@@ -127,7 +134,7 @@ class Handler(SimpleHTTPRequestHandler):
             self.path = "/settings.html"
         # Only the page's own files: not the data folder (bar the images), the server or git
         top = path.lstrip("/").split("/")[0]
-        if top in (".git", "server.py", "tests", "data") and not path.startswith("/data/backgrounds/"):
+        if top in (".git", "server.py", "alarm.py", "tests", "data") and not path.startswith("/data/backgrounds/"):
             return self.send_error(404)
         if path.startswith("/data/backgrounds/"):
             self.directory = str(self.store.data.parent)
@@ -150,6 +157,23 @@ class Handler(SimpleHTTPRequestHandler):
                 return self.send_json({"error": "expected an object"}, 400)
             self.store.save(values)
             return self.send_json({"version": self.store.version()})
+        if path in ("/api/alarm", "/api/alarm/stop", "/api/alarm/snooze"):
+            if self.headers.get("X-Dashboard") != "1":
+                return self.send_json({"error": "missing X-Dashboard header"}, 403)
+            if path.endswith("/stop"):
+                return self.send_json(self.alarm.stop())
+            if path.endswith("/snooze"):
+                return self.send_json(self.alarm.snooze())
+            body = self.read_body(4096)
+            if body is None:
+                return
+            try:
+                changes = json.loads(body)
+                if not isinstance(changes, dict):
+                    raise ValueError("expected an object")
+                return self.send_json(self.alarm.update(changes))
+            except ValueError as error:
+                return self.send_json({"error": str(error)}, 400)
         if path == "/api/backgrounds":
             if not self.check_write():
                 return
@@ -179,9 +203,13 @@ class Handler(SimpleHTTPRequestHandler):
         pass  # quiet: the kiosk polls /api/version every 10s
 
 
-def make_server(port: int, data: Path) -> ThreadingHTTPServer:
-    handler = type("BoundHandler", (Handler,), {"store": Store(data)})
-    return ThreadingHTTPServer(("", port), partial(handler, directory=str(ROOT)))
+def make_server(port: int, data: Path, alarm: Alarm | None = None) -> ThreadingHTTPServer:
+    store = Store(data)
+    alarm = alarm or Alarm(data, lambda: read_config(ROOT, data))
+    handler = type("BoundHandler", (Handler,), {"store": store, "alarm": alarm})
+    httpd = ThreadingHTTPServer(("", port), partial(handler, directory=str(ROOT)))
+    httpd.alarm = alarm
+    return httpd
 
 
 if __name__ == "__main__":
@@ -190,4 +218,6 @@ if __name__ == "__main__":
     parser.add_argument("--data", type=Path, default=ROOT / "data")
     args = parser.parse_args()
     print(f"Dashboard on http://localhost:{args.port}/ (settings: /settings)")
-    make_server(args.port, args.data).serve_forever()
+    httpd = make_server(args.port, args.data)
+    threading.Thread(target=httpd.alarm.run_forever, daemon=True).start()
+    httpd.serve_forever()

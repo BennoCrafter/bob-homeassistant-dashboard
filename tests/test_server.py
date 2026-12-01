@@ -41,6 +41,16 @@ class ServerTest(unittest.TestCase):
     def save(self, values, password=None):
         return self.request("POST", "/api/settings", json.dumps(values).encode(), password=password)
 
+    def test_alarm_is_open_but_needs_the_header(self):
+        self.request("POST", "/api/settings", json.dumps({"PANEL_PASSWORD": "pw"}).encode(), password="")
+        status, body = self.request("POST", "/api/alarm", json.dumps({"time": "06:30", "on": True}).encode())
+        self.assertEqual((status, json.loads(body)["time"]), (200, "06:30"))
+        self.assertEqual(self.request("POST", "/api/alarm", b"{}", headers={"X-Dashboard": ""})[0], 403)
+        self.assertEqual(self.request("POST", "/api/alarm", json.dumps({"time": "6"}).encode())[0], 400)
+        status, body = self.request("GET", "/api/alarm")
+        self.assertEqual((status, json.loads(body)["on"], json.loads(body)["ringing"]), (200, True, False))
+        self.assertEqual(self.request("GET", "/alarm.py")[0], 404)
+
     def test_save_and_load(self):
         self.assertEqual(self.save({"LOCATION": "Berlin"})[0], 200)
         status, body = self.request("GET", "/api/settings")

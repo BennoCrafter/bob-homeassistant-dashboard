@@ -2,6 +2,8 @@ services:
   dashboard:
     build: .
     restart: unless-stopped
+    environment:
+      - TZ=${TZ:-Europe/Berlin} # the alarm rings at this local time
     ports:
       - "8004:80"
     volumes:
