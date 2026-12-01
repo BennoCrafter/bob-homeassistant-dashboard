@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -8 100 108" preserveAspectRatio="none">
-  <!-- Snow on a round button: the base follows the circle's top (centre 50,50, r 50). -->
-  <path fill="#d1e0f5" d="M13 16.5 A50 50 0 0 1 87 16.5 C82 7 72 -1 61 -2 C54 -4.5 45 -4.5 38 -2 C27 -1 18 7 13 16.5 Z"/>
-  <path fill="#fff" d="M15.5 13.5 C21 5.5 29 -1.5 38 -3.2 C45 -5.8 54 -5.8 61 -3.2 C71 -1.5 79 5.5 84.5 13.5 C70 3.5 30 3.5 15.5 13.5 Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -12 100 112" preserveAspectRatio="none">
+  <!-- Snow on a round button (circle centre 50,50, r 50): it lies over the top and its lip hangs past the sides. -->
+  <path fill="#d1e0f5" d="M5 27 C1 23 2 16 8 10 C16 1 27 -6 39 -8 C45 -11 55 -11 61 -8 C73 -6 84 1 92 10 C98 16 99 23 95 27 C93 29 90 28 88 25 A44 44 0 0 0 12 25 C10 28 7 29 5 27 Z M89.5 26 C89.5 32 92.5 33 92.5 27 Z M14 24 C14 29 17 29 17 24 Z"/>
+  <path fill="#fff" d="M7 24.5 C4 21 5 15.5 10 10.5 C18 2 28 -4.5 39 -6.5 C45 -9.5 55 -9.5 61 -6.5 C72 -4.5 82 2 90 10.5 C95 15.5 96 21 93 24.5 C80 12 20 12 7 24.5 Z"/>
 </svg>

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 70">
+  <!-- Frozen snow on a tile's top-right corner (mirrored) (tile edges at x 2 / y 3, corner radius 14): a long drip down the edge and two icicles. -->
+  <defs><path id="d" d="M18 0 C8 0 0.3 7 0.3 17 L0.3 28 C0.3 31 1.6 31.5 1.6 34 L1.6 50 C1.6 54 2.2 57 3.4 57 C4.6 57 5.2 54 5.2 50 L5.2 36 C5.2 33 6.4 32 6.4 29 L6.4 26 C6.4 25 7.2 25 7.2 26 L7.2 33 C7.2 36 9.4 36 9.4 33 L9.4 23 C9.4 21 10.2 21 10.2 23 L10.2 25.5 C10.2 27.5 11.8 27.5 11.8 25.5 L11.8 18 C11.8 12.5 14 9 18 8.5 Z"/></defs>
+  <use href="#d" fill="#d1e0f5" transform="translate(17.3 0.9) scale(-1 1)"/>
+  <use href="#d" fill="#fff" transform="translate(18 0) scale(-1 1)"/>
+</svg>
