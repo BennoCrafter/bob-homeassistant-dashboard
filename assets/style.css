@@ -983,7 +983,8 @@ nav a.active .mdi {
   --sand: #1a2536;
 }
 
-/* Night scene: the sun becomes the moon, the hills snow in moonlight */
+/* Night scene: the sun becomes the moon, the hills snow in moonlight. The ground stays dark:
+   lighter blues read as a pale bar on the Echo Show screen. */
 .winter .sky {
   fill: #172233;
 }
@@ -996,10 +997,10 @@ nav a.active .mdi {
   opacity: 0.6;
 }
 .winter .hill-back {
-  fill: #4f6079;
+  fill: #27344a;
 }
 .winter .hill-front {
-  fill: #6c7f99;
+  fill: #303f57;
 }
 
 /* Snow settling on the cards and nav buttons. The viewport gets room above
