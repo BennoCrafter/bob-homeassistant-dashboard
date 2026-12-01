@@ -264,7 +264,7 @@
                     try {
                       bg.image = { url: await upload(file), blur: 0, dim: 0.25, tint: 0 };
                     } catch (error) {
-                      alert(T().uploadFailed(error.message));
+                      panel.modal(T().uploadFailed(error.message));
                     }
                     redraw();
                     box.dispatchEvent(new Event("change", { bubbles: true })); // like any finished edit
@@ -298,12 +298,17 @@
             "button.btn",
             {
               type: "button",
-              onclick: () => {
-                if (!confirm(T().confirmDelete(bg.name))) return;
+              onclick: async () => {
+                const sure = await panel.modal(T().confirmDelete(bg.name), {
+                  ok: T().delete,
+                  cancel: panel.texts().cancel,
+                });
+                if (!sure) return;
                 removeFile(bg.image?.url);
                 state.list = state.list.filter((b) => b !== bg);
                 state.selected = "";
                 redraw();
+                box.dispatchEvent(new Event("change", { bubbles: true })); // after the click's own check
               },
             },
             mdi("delete"),

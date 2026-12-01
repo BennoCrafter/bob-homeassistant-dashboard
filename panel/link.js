@@ -94,5 +94,5 @@
     return page;
   }
 
-  panel.PAGES.push({ id: "link", label: () => T().title, render });
+  panel.PAGES.push({ id: "link", icon: "link-variant", label: () => T().title, render });
 })();

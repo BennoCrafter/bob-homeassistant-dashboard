@@ -92,16 +92,73 @@ const panel = (() => {
         el("span"),
       ),
 
-    // Option values may be booleans, so the <option>s carry indexes
+    // A styled list instead of the browser's <select>; option values may be booleans
     select: (item, value, onChange) => {
       const labels = item.labels || text(item.textKey || item.key).options || {};
-      return el(
-        "select.input",
-        { onchange: (e) => onChange(item.options[e.target.value]) },
-        item.options.map((option, i) =>
-          el("option", { value: i, selected: same(option, value) }, labels[String(option)] ?? String(option)),
+      const labelOf = (option) => labels[String(option)] ?? String(option);
+      let current = item.options.find((option) => same(option, value)) ?? item.options[0];
+      const label = el("span", {}, labelOf(current));
+      // mousedown keeps the focus inside: Safari doesn't focus clicked buttons, so focusout would close it first
+      const list = el("div.dropdown-list", { role: "listbox", hidden: true, onmousedown: (e) => e.preventDefault() });
+      const box = el(
+        "div.dropdown",
+        {},
+        el(
+          "button.input.dropdown-button",
+          {
+            type: "button",
+            "aria-haspopup": "listbox",
+            onclick: () => (list.hidden ? open() : close()),
+          },
+          label,
+          mdi("chevron-down"),
         ),
+        list,
       );
+      const choices = () => [...list.children];
+      function open() {
+        list.replaceChildren(
+          ...item.options.map((option) =>
+            el(
+              "button.dropdown-option",
+              {
+                type: "button",
+                role: "option",
+                "aria-selected": same(option, current),
+                onclick: () => {
+                  current = option;
+                  label.textContent = labelOf(option);
+                  close();
+                  onChange(option);
+                  box.dispatchEvent(new Event("change", { bubbles: true }));
+                },
+              },
+              labelOf(option),
+              same(option, current) && mdi("check"),
+            ),
+          ),
+        );
+        list.hidden = false;
+        box.classList.add("open");
+        (choices().find((c) => c.getAttribute("aria-selected") === "true") || choices()[0])?.focus();
+      }
+      function close() {
+        list.hidden = true;
+        box.classList.remove("open");
+      }
+      box.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && !list.hidden) {
+          e.stopPropagation();
+          close();
+          box.firstChild.focus();
+        }
+        if (list.hidden || !["ArrowDown", "ArrowUp"].includes(e.key)) return;
+        e.preventDefault();
+        const i = choices().indexOf(document.activeElement) + (e.key === "ArrowDown" ? 1 : -1);
+        choices()[Math.max(0, Math.min(choices().length - 1, i))].focus();
+      });
+      box.addEventListener("focusout", (e) => !box.contains(e.relatedTarget) && close());
+      return box;
     },
 
     // The locales the lang/*.js files list; switches the panel's language right away
@@ -197,14 +254,14 @@ const panel = (() => {
     }
   }
 
-  function renderSettings(section) {
-    checks = section.items.filter((item) => item.check).map((item) => [item, el("p.warn", { hidden: true })]);
+  function renderSettings(section, shown = section.items) {
+    checks.push(...shown.filter((item) => item.check).map((item) => [item, el("p.warn", { hidden: true })]));
     const warningOf = (item) => checks.find(([checked]) => checked === item)?.[1];
     return el(
       "section.page",
       {},
       el("h2", {}, T.sections[section.id]),
-      section.items.map((item) =>
+      shown.map((item) =>
         el(
           "div.row",
           { className: `row row-${typeOf(item)}` },
@@ -225,12 +282,41 @@ const panel = (() => {
     );
   }
 
+  // Every setting whose label, help or key contains the query, grouped by section
+  function renderSearch(query) {
+    const q = query.toLowerCase();
+    const matches = (item) =>
+      [item.key, text(item.key).label, text(item.key).help].some((s) => s?.toLowerCase().includes(q));
+    const found = settings.SECTIONS.map((s) => [s, s.items.filter(matches)]).filter(([, shown]) => shown.length);
+    if (!found.length) return el("section.page", {}, el("p.help", {}, T.noResults(query)));
+    return el("div.results", {}, ...found.map(([s, shown]) => renderSettings(s, shown)));
+  }
+
+  const SECTION_ICONS = {
+    connection: "lan-connect",
+    sensors: "door",
+    home: "home",
+    nav: "gesture-tap-button",
+    alarm: "alarm",
+    winter: "pine-tree",
+    demo: "flask-outline",
+    panel: "lock-outline",
+  };
+
   function render() {
     const pages = [
-      ...settings.SECTIONS.map((s) => ({ id: s.id, label: () => T.sections[s.id], render: () => renderSettings(s) })),
+      ...settings.SECTIONS.map((s) => ({
+        id: s.id,
+        icon: SECTION_ICONS[s.id],
+        label: () => T.sections[s.id],
+        render: () => renderSettings(s),
+      })),
       ...PAGES,
     ];
-    const current = pages.find((p) => p.id === location.hash.slice(1)) || pages[0];
+    const search = document.getElementById("search");
+    const query = search.value.trim();
+    const current = query ? null : pages.find((p) => p.id === location.hash.slice(1)) || pages[0];
+    checks = [];
     document.documentElement.lang = lang;
     document.getElementById("title").textContent = T.title;
     document.getElementById("openDashboard").textContent = T.openDashboard;
@@ -238,9 +324,12 @@ const panel = (() => {
     document
       .getElementById("side")
       .replaceChildren(
-        ...pages.map((p) => el("a", { href: `#${p.id}`, className: p === current ? "active" : "" }, p.label())),
+        ...pages.map((p) =>
+          el("a", { href: `#${p.id}`, className: p === current ? "active" : "" }, p.icon && mdi(p.icon), p.label()),
+        ),
       );
-    document.getElementById("form").replaceChildren(current.render());
+    search.placeholder = T.search;
+    document.getElementById("form").replaceChildren(current ? current.render() : renderSearch(query));
     updateWarnings();
   }
 
@@ -248,6 +337,31 @@ const panel = (() => {
     lang = code;
     T = i18nFor(code).panel;
     render();
+  }
+
+  /* ---------- Modal ---------- */
+  // modal(text) shows a message; with `cancel` it asks, resolving true on OK. Esc or a click beside it cancels.
+  function modal(message, { ok = T.ok, cancel } = {}) {
+    return new Promise((resolve) => {
+      const dialog = el(
+        "dialog.modal",
+        {},
+        el("p", {}, message),
+        el(
+          "div.modal-buttons",
+          {},
+          cancel && el("button.btn", { type: "button", onclick: () => dialog.close("") }, cancel),
+          el("button.btn.primary", { type: "button", onclick: () => dialog.close("ok") }, ok),
+        ),
+      );
+      dialog.addEventListener("click", (e) => e.target === dialog && dialog.close(""));
+      dialog.addEventListener("close", () => {
+        dialog.remove();
+        resolve(dialog.returnValue === "ok");
+      });
+      document.body.append(dialog);
+      dialog.showModal();
+    });
   }
 
   /* ---------- Saving ---------- */
@@ -312,7 +426,23 @@ const panel = (() => {
     saved = await res.json();
     values = { ...clone(fileValues), ...clone(saved) };
     render();
-    addEventListener("hashchange", render);
+    addEventListener("hashchange", () => {
+      document.getElementById("search").value = ""; // picking a section leaves the search
+      render();
+    });
+    const search = document.getElementById("search");
+    search.addEventListener("input", render);
+    // The section already in the hash doesn't fire hashchange
+    document.getElementById("side").addEventListener("click", () => {
+      if (!search.value) return;
+      search.value = "";
+      render();
+    });
+    search.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      search.value = "";
+      render();
+    });
     // Saved only by the Save button or Cmd/Ctrl+S; any edit (typing, a choice, a list button) enables it
     const form = document.getElementById("form");
     form.addEventListener("input", () => {
@@ -335,6 +465,7 @@ const panel = (() => {
     PAGES,
     el,
     mdi,
+    modal,
     control,
     start,
     updateWarnings,
