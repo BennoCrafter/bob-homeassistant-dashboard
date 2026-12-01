@@ -41,7 +41,7 @@ html {
 }
 body {
   font-family:
-    "Figtree",
+    "Nunito",
     system-ui,
     -apple-system,
     "Segoe UI",
@@ -1432,9 +1432,9 @@ body:not([data-view="home"]) .snowman-spot {
 .christmas-eve .eve-greeting {
   display: block;
   margin-top: 0.4vh;
-  font-family: "Dancing Script", "Figtree", cursive;
-  font-size: min(6.4vh, 3.8vw);
-  font-weight: 700;
+  font-family: "Berkshire Swash", "Nunito", serif;
+  font-size: min(5.4vh, 3.2vw);
+  font-weight: 400;
   color: #ffcc59;
   text-shadow: 0 0 18px rgba(255, 204, 89, 0.45);
 }
@@ -1487,9 +1487,9 @@ body:not([data-view="home"]) .snowman-spot {
   padding: 0.1em 0.7em 0.2em;
   border-radius: 28px;
   border-color: rgba(255, 204, 89, 0.45);
-  font-family: "Dancing Script", "Figtree", cursive;
-  font-size: min(14vh, 8.5vw);
-  font-weight: 700;
+  font-family: "Berkshire Swash", "Nunito", serif;
+  font-size: min(12vh, 7.5vw);
+  font-weight: 400;
   transform: translate(-50%, -50%) scale(0.6);
   opacity: 0;
   visibility: hidden;
