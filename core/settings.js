@@ -2,7 +2,7 @@
 // Texts: lang/*.js under panel.settings.<key>. Value: the panel's (api/settings.js), else config.js, else the default.
 //
 // setting(key, default, meta): "ALARM.TIME" sets CONFIG.ALARM.TIME. Control: meta.type, else the default's type.
-// meta.type: entity, entities, icon, color, range, regex, locale, list (meta.fields), sensors, backgrounds.
+// meta.type: entity, entities, icon, color, range, regex, locale, cards, list (meta.fields), sensors, backgrounds.
 // Other meta: min, max, step, unit, placeholder, options: [value, ...], secret, domain,
 // check(values, states) -> a key of panel.warnings in lang/*.js, shown under the setting.
 const settings = (() => {
@@ -27,8 +27,8 @@ const settings = (() => {
         setting("NAME_CLEAN_REGEX", "sensor", { type: "regex" }),
       ]),
       group("look", [
-        setting("SENSOR_LAYOUT", "wide", { options: ["wide", "grid", "flow"] }),
-        setting("BADGE_STYLE", "list", { options: ["list", "compact"] }),
+        setting("SENSOR_LAYOUT", "wide", { type: "cards", options: ["wide", "grid", "flow"] }),
+        setting("BADGE_STYLE", "list", { type: "cards", options: ["list", "compact"] }),
         setting("BADGE_TARGET", "sensors"),
       ]),
     ]),

@@ -214,7 +214,8 @@ h1 {
 }
 .row-list,
 .row-sensors,
-.row-backgrounds {
+.row-backgrounds,
+.row-cards {
   grid-template-columns: 1fr;
 }
 .row-text label {
@@ -391,6 +392,42 @@ h1 {
 .dropdown-option[aria-selected="true"] {
   color: var(--accent);
   font-weight: 700;
+}
+
+/* ---------- Option cards (panel/previews.js) ---------- */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--field-bg);
+  font-size: 0.85rem;
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    transform 0.15s;
+}
+.card svg {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.25);
+}
+.card:hover {
+  border-color: rgba(255, 255, 255, 0.25);
+}
+.card.selected {
+  border-color: #fff;
+  box-shadow: 0 0 0 1px #fff;
 }
 
 /* ---------- Unsaved changes bar ---------- */
