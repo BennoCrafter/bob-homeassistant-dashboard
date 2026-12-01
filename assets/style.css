@@ -263,8 +263,13 @@ nav a.active .mdi {
   font-variant-numeric: tabular-nums;
   text-shadow: 0 2px 24px rgba(0, 0, 0, 0.18);
   white-space: nowrap;
+  position: relative;
 }
+/* Hangs off the right of the time, so the digits stay centred under the date */
 .clock .ampm {
+  position: absolute;
+  left: 100%;
+  bottom: 0.55em;
   margin-left: 0.25em;
   font-size: 0.3em;
   font-weight: 700;
@@ -430,6 +435,13 @@ nav a.active .mdi {
 }
 .open-card .icon .mdi {
   font-size: 1.05em;
+}
+.open-card.more {
+  padding-inline: 1.6vw;
+}
+/* Clear of the snowman in the bottom-left corner, on both sides to stay centred */
+.winter .open-cards {
+  max-width: calc(100% - 26vh);
 }
 @media (prefers-reduced-motion: reduce) {
   .badge,

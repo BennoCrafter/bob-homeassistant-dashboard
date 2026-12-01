@@ -1,5 +1,5 @@
 // Home view: clock, date, weather button, and the open-sensors badge (or,
-// with two or more open, one card per open sensor).
+// with two or more open, one card per open sensor and "+N" for those that don't fit).
 // (The alarm hint under the date belongs to views/alarm.js.)
 (() => {
   const { byId, esc, icon, round } = ui;
@@ -44,8 +44,8 @@
       byId("weatherBtn").addEventListener("click", () => dash.showView("weather"));
       byId("badge").addEventListener("click", () => openTarget());
       byId("openCards").addEventListener("click", (e) => {
-        const card = e.target.closest("[data-id]");
-        if (card) openTarget(card.dataset.id);
+        const card = e.target.closest(".open-card");
+        if (card) openTarget(card.dataset.id); // "+N" has none: the list
       });
       addEventListener("resize", renderBadge); // whether the cards fit in one row
       tickClock();
@@ -96,7 +96,8 @@
   // Hidden when everything is closed, otherwise shows what's open (styled per
   // CONFIG.BADGE_STYLE), or a setup hint when there are no sensors at all.
   // While hidden, the clock block moves to the vertical middle. Two or more
-  // open get a card each instead, if they fit in one row; the clock then shrinks.
+  // open get a card each instead, newest first, with "+N" for the older ones
+  // that don't fit in one row; the clock then shrinks.
   function renderBadge() {
     const ids = entities.sensorIds().sort(entities.compareSensors);
     const openIds = ids.filter((id) => entities.isOpen(ha.states[id]));
@@ -120,11 +121,19 @@
     }
     const hidden = ids.length > 0 && !anyOpen;
     const cards = byId("openCards");
-    cards.innerHTML = openIds.length > 1 ? openIds.map(openCard).join("") : "";
+    const newest = [...openIds].sort(
+      (a, b) => Date.parse(ha.states[b].last_changed) - Date.parse(ha.states[a].last_changed),
+    );
+    const useCards = newest.length > 1;
     animateLayout(() => {
-      cards.hidden = !cards.innerHTML;
-      const useCards = !cards.hidden && cards.scrollWidth <= cards.clientWidth + 1; // +1: subpixel rounding
       cards.hidden = !useCards;
+      for (let shown = newest.length; useCards && shown > 0; shown--) {
+        const rest = newest.length - shown;
+        cards.innerHTML =
+          newest.slice(0, shown).map(openCard).join("") +
+          (rest ? `<button type="button" class="open-card glass tile more">+${rest}</button>` : "");
+        if (cards.scrollWidth <= cards.clientWidth + 1) break; // +1: subpixel rounding
+      }
       byId("badge").hidden = hidden || useCards;
       view.el.classList.toggle("is-centered", hidden);
       view.el.classList.toggle("has-cards", useCards);
