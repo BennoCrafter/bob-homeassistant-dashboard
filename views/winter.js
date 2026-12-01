@@ -154,34 +154,6 @@
         <div class="greeting glass" id="greeting" aria-hidden="true"></div>`,
     },
 
-    strings: {
-      en: {
-        snowman: "Snowman",
-        hohoho: "Ho ho ho!",
-        daysLeft: (n) => (n === 1 ? "Christmas Eve is tomorrow!" : `${n} days until Christmas Eve!`),
-        merry: "Merry Christmas!",
-        newYear: "Happy New Year!",
-        goodSlide: "Have a great New Year's Eve!",
-        chat: ["Nice and cold today!", "Have you seen my carrot?", "I'll stay right here. Promise."],
-        realSnow: "Real snow, finally!",
-        musicOn: "Let's dance!",
-        musicOff: "See you next time!",
-        musicFailed: "The speaker isn't answering.",
-      },
-      de: {
-        snowman: "Schneemann",
-        hohoho: "Ho ho ho!",
-        daysLeft: (n) => (n === 1 ? "Morgen ist Heiligabend!" : `Noch ${n} Tage bis Heiligabend!`),
-        merry: "Frohe Weihnachten!",
-        newYear: "Frohes neues Jahr!",
-        goodSlide: "Guten Rutsch!",
-        chat: ["Schön kalt heute!", "Hast du meine Karotte gesehen?", "Ich bleib hier stehen. Versprochen."],
-        realSnow: "Endlich echter Schnee!",
-        musicOn: "Jetzt wird getanzt!",
-        musicOff: "Bis zum nächsten Mal!",
-        musicFailed: "Der Lautsprecher antwortet nicht.",
-      },
-    },
 
     init() {
       byId("snowman").setAttribute("aria-label", this.t.snowman);

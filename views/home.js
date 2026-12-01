@@ -24,20 +24,6 @@
         <div class="open-cards" id="openCards" hidden></div>`,
     },
 
-    strings: {
-      en: {
-        weatherLabel: "Show weather",
-        noSensors: "No sensors",
-        noSensorsHint: "Add entity IDs under SENSORS",
-        openCount: (n) => `${n} open`,
-      },
-      de: {
-        weatherLabel: "Wetter anzeigen",
-        noSensors: "Keine Sensoren",
-        noSensorsHint: "Entity-IDs unter SENSORS eintragen",
-        openCount: (n) => `${n} offen`,
-      },
-    },
 
     init() {
       byId("weatherBtn").setAttribute("aria-label", this.t.weatherLabel);

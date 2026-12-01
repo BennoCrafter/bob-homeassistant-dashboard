@@ -18,39 +18,6 @@
         <div class="panel glass detail" id="detail" hidden></div>`,
     },
 
-    strings: {
-      en: {
-        title: "Doors & Windows",
-        backLabel: "Back",
-        noSensorsFound: "No door or window sensors found. Add their entity IDs under SENSORS in the config.",
-        summaryOpen: (open, total) => `${open} of ${total} open`,
-        summaryClosed: (total) => `All ${total} closed`,
-        at: (hm) => `(${hm})`,
-        last24h: "Last 24 hours",
-        lastChanges: "Recent changes",
-        members: "Contacts",
-        noChanges24h: "No change in the last 24 hours",
-        historyLoading: "Loading history …",
-        eventOpened: "Opened",
-        eventClosed: "Closed",
-      },
-      de: {
-        title: "Türen & Fenster",
-        backLabel: "Zurück",
-        noSensorsFound:
-          "Keine Tür- oder Fenstersensoren gefunden. Trag die Entity-IDs unter SENSORS in der Konfiguration ein.",
-        summaryOpen: (open, total) => `${open} von ${total} offen`,
-        summaryClosed: (total) => `Alle ${total} geschlossen`,
-        at: (hm) => `(${hm} Uhr)`,
-        last24h: "Letzte 24 Stunden",
-        lastChanges: "Letzte Änderungen",
-        members: "Kontakte",
-        noChanges24h: "Keine Änderung in den letzten 24 Stunden",
-        historyLoading: "Verlauf wird geladen …",
-        eventOpened: "Geöffnet",
-        eventClosed: "Geschlossen",
-      },
-    },
 
     init() {
       byId("sensorsTitle").textContent = this.t.title;

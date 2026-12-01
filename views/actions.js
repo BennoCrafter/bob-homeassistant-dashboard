@@ -13,16 +13,6 @@
         </div>`,
     },
 
-    strings: {
-      en: {
-        title: "Actions",
-        noActions: "No actions configured. Add entity IDs under ACTIONS in the config.",
-      },
-      de: {
-        title: "Aktionen",
-        noActions: "Keine Aktionen konfiguriert. Trag Entity-IDs unter ACTIONS in der Konfiguration ein.",
-      },
-    },
 
     init() {
       byId("actionsTitle").textContent = this.t.title;

@@ -52,32 +52,6 @@
         </div>`,
     },
 
-    strings: {
-      en: {
-        title: "Alarm",
-        openLabel: "Set alarm",
-        closeLabel: "Close",
-        on: "Alarm on",
-        sound: "Sound",
-        hours: "Hours",
-        minutes: "Minutes",
-        stop: "Stop alarm",
-        at: (time) => `Alarm ${time}`,
-        missing: "Alarm helpers not found in Home Assistant. See homeassistant/alarm.yaml.",
-      },
-      de: {
-        title: "Wecker",
-        openLabel: "Wecker einstellen",
-        closeLabel: "Schließen",
-        on: "Wecker an",
-        sound: "Weckton",
-        hours: "Stunden",
-        minutes: "Minuten",
-        stop: "Wecker stoppen",
-        at: (time) => `Wecker ${time}`,
-        missing: "Wecker-Helfer nicht in Home Assistant gefunden. Siehe homeassistant/alarm.yaml.",
-      },
-    },
 
     init() {
       if (!alarmConfig) return;

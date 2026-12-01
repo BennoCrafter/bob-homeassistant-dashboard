@@ -14,18 +14,6 @@
         </div>`,
     },
 
-    strings: {
-      en: {
-        feelsLike: (t, u) => `Feels like ${t} ${u}`,
-        humidity: (h) => `Humidity ${h} %`,
-        wind: (s, u) => `Wind ${s} ${u}`,
-      },
-      de: {
-        feelsLike: (t, u) => `Gefühlt ${t} ${u}`,
-        humidity: (h) => `Luftfeuchte ${h} %`,
-        wind: (s, u) => `Wind ${s} ${u}`,
-      },
-    },
 
     render() {
       const weather = ha.states[CONFIG.WEATHER];

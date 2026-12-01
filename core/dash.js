@@ -11,18 +11,16 @@ const dash = (() => {
   //   template      - optional { view?, overlay? } HTML: `view` fills the view's
   //                   page (a <section>, see view.el), `overlay` is added to <body>
   //                   for full-screen layers like dialogs
-  //   strings       - optional { en: {...}, de: {...} } UI texts, read as view.t
-  //                   (English fills in keys a language lacks)
   //   init()        - optional, once at startup: static texts, event listeners, timers
   //   render()      - redraw from ha.states etc.; called on every change and every 30s
   //   reset()       - optional, called on every view switch (e.g. close a sub-panel)
   //   onConnected() - optional, called after every (re)connect to Home Assistant
-  // addView() returns the view with `t` set (and `el`, from dash.start() on),
-  // so helper functions outside the object can use them too.
+  // addView() returns the view with `t` set to its texts (lang/*.js, under its
+  // name) and `el` from dash.start() on, for helper functions outside the object.
   const views = [];
 
   function addView(view) {
-    view.t = { ...view.strings?.en, ...view.strings?.[LANG] };
+    view.t = i18n[view.name] || {};
     views.push(view);
     return view;
   }
