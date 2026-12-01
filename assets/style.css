@@ -518,6 +518,13 @@ nav a.active .mdi {
   flex-direction: column;
   gap: 2.4vh;
 }
+/* Detail and list rise in when they swap (they're hidden, not re-created, so it plays once per swap) */
+@media (prefers-reduced-motion: no-preference) {
+  .detail,
+  #sensorList {
+    animation: rise-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+}
 .detail > * {
   flex: none;
   min-width: 0;
