@@ -880,7 +880,10 @@ nav a.active .mdi {
   display: grid;
   place-items: center;
   padding: 3vh 4vw;
-  background: rgba(0, 0, 0, 0.45);
+  background: rgba(0, 0, 0, 0.6);
+}
+.alarm-panel.glass {
+  background: rgba(20, 18, 16, 0.97); /* no backdrop blur any more: the home screen mustn't show through */
 }
 .alarm-panel {
   height: auto;
@@ -1056,9 +1059,14 @@ nav a.active .mdi {
   font-weight: 600;
   color: var(--muted);
 }
-.ring-stop {
+.ring-buttons {
+  display: flex;
+  gap: 2vw;
   margin-top: 2vh;
-  width: min(70vw, 720px);
+  width: min(80vw, 860px);
+}
+.ring-stop {
+  flex: 2;
   padding: 3.4vh 0;
   border-radius: 999px;
   background: var(--open);
@@ -1066,6 +1074,13 @@ nav a.active .mdi {
   font-size: min(7vh, 4.4vw);
   font-weight: 700;
   box-shadow: 0 12px 40px rgba(240, 166, 74, 0.45);
+}
+.ring-snooze {
+  flex: 1;
+  padding-inline: 2vw;
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  box-shadow: none;
 }
 .ring-stop:active {
   transform: scale(0.97);

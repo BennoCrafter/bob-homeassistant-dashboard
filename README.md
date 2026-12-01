@@ -14,8 +14,6 @@ swipeable, no build step, no dependencies.
      to run in **demo mode** with fake data, no Home Assistant needed.
    - `WEATHER`, `SENSORS`, `ACTIONS`, `NAV`, `LOCALE`, `ALARM`, `WINTER`, `WINTER_MUSIC` — see comments in
      `config.example.js` for what each does.
-   - For the alarm clock (tap the clock), install `homeassistant/alarm.yaml`
-     as a package and set your speaker + sound URLs in it.
 3. Open `http://<home-assistant>/local/bob-homeassistant-dashboard/index.html`
 4. To view it in kiosk mode, install the [kiosk-mode integration](https://github.com/NemesisRE/kiosk-mode) and create a dashboard like this:
 
@@ -54,6 +52,16 @@ Without Docker: `python3 server.py` (port 8004, data in `./data`).
 
 Served as plain files (from `/config/www` above), the panel isn't available:
 configure everything in `config.js`.
+
+### Alarm clock
+
+Tap the clock on the home screen to set the time, switch it on and pick a
+sound. The server keeps the alarm (`data/alarm.json`) and rings it every day at
+that time (`TZ` in `compose.yml`, default Europe/Berlin): it plays the sound on
+the speaker chosen in the panel under *Alarm* through Home Assistant's REST API
+(needs `HA_URL` and `TOKEN`). Ringing ends with *Stop*, when the speaker stops
+by itself, or after 30 minutes; *Snooze* rings again in 9 minutes. Plain files
+(no server) have no alarm.
 
 ### Links with options
 
@@ -98,6 +106,7 @@ file and reload the page.
 index.html          page shell + SCRIPTS (the script load order)
 settings.html       settings panel page (needs server.py)
 server.py           serves the page, stores the panel's settings and uploads in ./data
+alarm.py            the alarm clock: rings the speaker through HA's REST API, /api/alarm
 config.example.js   documented settings; copy to config.js (git-ignored)
 lang/               every UI text, one file per language (en.js is the fallback)
 core/
@@ -112,7 +121,6 @@ core/
 panel/              the settings panel: form builder, pickers, background editor, link builder
 views/              one self-contained file per view: home, weather, sensors, actions, alarm, winter
 assets/             style.css, icon tables, weather icons, vendored MDI font
-homeassistant/      HA packages (alarm.yaml)
 ```
 
 Every file is a classic script that exposes one namespace (`ui`, `entities`,

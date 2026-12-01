@@ -1,18 +1,29 @@
-// Alarm clock menu, hint and ringing screen. The state lives in HA helpers (CONFIG.ALARM) and HA
-// does the ringing (homeassistant/alarm.yaml), so the HA app can change it too.
+// Alarm clock menu, hint and ringing screen. server.py keeps the alarm and rings the speaker
+// (alarm.py); this page reads it from /api/alarm every few seconds and sets it there.
 (() => {
   const { byId, esc, icon } = ui;
 
-  const alarmConfig = CONFIG.ALARM?.ENABLED ? CONFIG.ALARM : null;
+  // Needs server.py, which is what defines SETTINGS_VERSION
+  const alarmConfig = CONFIG.ALARM?.ENABLED && typeof SETTINGS_VERSION !== "undefined" ? CONFIG.ALARM : null;
+  let alarm = null; // the last /api/alarm answer: { time, on, sound, ringing, ringing_sound, snoozed_until }
 
-  // Icon per sound option, guessed from its name (options come from HA).
-  // ponytail: name heuristic; options that match nothing get a music note.
-  const SOUND_ICONS = [
-    [/radio/i, "radio"],
-    [/apple|music|musik/i, "music"],
-    [/wave|welle|meer|ocean|sea/i, "waves"],
-  ];
-  const soundIcon = (option) => SOUND_ICONS.find(([pattern]) => pattern.test(option))?.[1] || "music-note";
+  function post(path, body) {
+    return fetch(`api/alarm${path}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Dashboard": "1" },
+      body: JSON.stringify(body || {}),
+    })
+      .then((res) => res.json())
+      .then(received, () => {});
+  }
+  function received(state) {
+    if (state && !state.error) alarm = state;
+    view.render();
+  }
+  const poll = () =>
+    fetch("api/alarm", { cache: "no-store" })
+      .then((res) => res.json())
+      .then(received, () => {});
 
   const view = dash.addView({
     name: "alarm",
@@ -42,10 +53,12 @@
           <div class="ring-pulse" id="ringIcon"></div>
           <div class="ring-time" id="ringTime"></div>
           <div class="ring-label" id="ringLabel"></div>
-          <button type="button" class="ring-stop" id="ringStop"></button>
+          <div class="ring-buttons">
+            <button type="button" class="ring-stop ring-snooze" id="ringSnooze"></button>
+            <button type="button" class="ring-stop" id="ringStop"></button>
+          </div>
         </div>`,
     },
-
 
     init() {
       if (!alarmConfig) return;
@@ -62,6 +75,7 @@
       byId("alarmMissing").textContent = view.t.missing;
       byId("ringIcon").innerHTML = icon("alarm");
       byId("ringStop").textContent = view.t.stop;
+      byId("ringSnooze").textContent = view.t.snooze;
 
       byId("alarmMenu").addEventListener("click", (e) => {
         if (e.target === e.currentTarget) closeAlarmMenu();
@@ -77,14 +91,15 @@
           );
         });
       initTimeSpinners();
-      byId("alarmToggle").addEventListener("click", () => {
-        ha.callService("input_boolean", isAlarmOn() ? "turn_off" : "turn_on", alarmConfig.ON);
-      });
+      byId("alarmToggle").addEventListener("click", () => post("", { on: !isAlarmOn() }));
       byId("alarmSounds").addEventListener("click", (e) => {
         const tile = e.target.closest("[data-option]");
-        if (tile) ha.callService("input_select", "select_option", alarmConfig.SOUND, { option: tile.dataset.option });
+        if (tile) post("", { sound: tile.dataset.option });
       });
-      byId("ringStop").addEventListener("click", () => ha.callService("script", "turn_on", alarmConfig.STOP));
+      byId("ringStop").addEventListener("click", () => post("/stop"));
+      byId("ringSnooze").addEventListener("click", () => post("/snooze"));
+      poll();
+      setInterval(poll, 3000);
       setInterval(() => {
         if (!byId("alarmRing").hidden) byId("ringTime").textContent = ui.timeOfDay(new Date());
       }, 1000);
@@ -101,8 +116,8 @@
       if (isOn && time)
         byId("alarmHint").innerHTML = `${icon("alarm")}<span>${esc(view.t.at(ui.timeOfDay(time.date)))}</span>`;
 
-      byId("alarmMissing").hidden = !!(ha.states[alarmConfig.TIME] && ha.states[alarmConfig.ON]);
-      if (draftTime && !sendTimer && time?.hhmm === draftTime) draftTime = null; // HA caught up
+      byId("alarmMissing").hidden = !!alarmConfig.PLAYER;
+      if (draftTime && !sendTimer && time?.hhmm === draftTime) draftTime = null; // the server caught up
       renderTimeDigits();
       byId("alarmToggle").classList.toggle("is-on", isOn);
       byId("alarmToggle").setAttribute("aria-pressed", String(isOn));
@@ -114,64 +129,27 @@
       }
       byId("alarmRing").hidden = !ringing;
 
-      const sound = ha.states[alarmConfig.SOUND];
-      const options = sound?.attributes?.options || [];
-      byId("alarmSoundLabel").hidden = !options.length;
-      byId("ringLabel").textContent = sound ? `${view.t.title} · ${sound.state}` : view.t.title;
-      byId("alarmSounds").innerHTML = options
+      const sounds = alarmConfig.SOUNDS || [];
+      const selected = sounds.some((s) => s.name === alarm?.sound) ? alarm.sound : sounds[0]?.name;
+      byId("alarmSoundLabel").hidden = !sounds.length;
+      byId("ringLabel").textContent = alarm?.ringing_sound ? `${view.t.title} · ${alarm.ringing_sound}` : view.t.title;
+      byId("alarmSounds").innerHTML = sounds
         .map(
-          (option) =>
-            `<button type="button" class="sound tile ${option === sound.state ? "is-on" : ""}" data-option="${esc(option)}" aria-pressed="${option === sound.state}">
-          ${icon(soundIcon(option))}<span>${esc(option)}</span></button>`,
+          (s) =>
+            `<button type="button" class="sound tile ${s.name === selected ? "is-on" : ""}" data-option="${esc(s.name)}" aria-pressed="${s.name === selected}">
+          ${icon(s.icon || "music-note")}<span>${esc(s.name)}</span></button>`,
         )
         .join("");
     },
-
     reset: closeAlarmMenu,
-    onConnected: groupAlarmHelpers,
   });
 
-  // YAML can't set helper categories, so this does on every connect (idempotent; skipped without admin).
-  function groupAlarmHelpers() {
-    if (!alarmConfig) return;
-    const scope = "helpers",
-      name = view.t.title;
-    ha.request({ type: "config/category_registry/list", scope })
-      .then(
-        (categories) =>
-          categories.find((c) => c.name === name) ||
-          ha.request({ type: "config/category_registry/create", scope, name, icon: "mdi:alarm" }),
-      )
-      .then((category) =>
-        Promise.all(
-          [alarmConfig.TIME, alarmConfig.ON, alarmConfig.SOUND].map((entity_id) =>
-            ha.request({
-              type: "config/entity_registry/update",
-              entity_id,
-              categories: { helpers: category.category_id },
-            }),
-          ),
-        ),
-      )
-      .catch((error) => console.warn("Grouping alarm helpers failed:", error));
-  }
+  const isAlarmOn = () => !!alarm?.on;
+  const isRinging = () => !!alarm?.ringing;
 
-  const isAlarmOn = () => ha.states[alarmConfig.ON]?.state === "on";
-
-  // "Ringing" = the alarm automation is still running; found by YAML id so renames don't matter.
-  const RING_AUTOMATION_ID = "dashboard_alarm_ring";
-  const isRinging = () =>
-    Object.values(ha.states).some(
-      (s) =>
-        s.attributes?.id === RING_AUTOMATION_ID &&
-        entities.domainOf(s.entity_id) === "automation" &&
-        s.attributes.current > 0,
-    );
-
-  // The input_datetime's time ("07:00:00") as { hhmm: "07:00", date }, or
-  // null while it's unknown/unavailable.
+  // The alarm's time ("07:00") as { hhmm: "07:00", date }, or null until the server answered.
   function alarmTime() {
-    const match = /^(\d\d):(\d\d)/.exec(ha.states[alarmConfig.TIME]?.state || "");
+    const match = /^(\d\d):(\d\d)/.exec(alarm?.time || "");
     if (!match) return null;
     const date = new Date();
     date.setHours(+match[1], +match[2], 0, 0);
@@ -191,11 +169,11 @@
   }
 
   /* ---------- Time spinners ---------- */
-  // Taps edit a local draft sent after a short pause, so fast tapping doesn't race HA's state echo.
-  let draftTime = null; // "HH:MM" not yet confirmed by HA, or null
+  // Taps edit a local draft sent after a short pause, so fast tapping doesn't race the poll.
+  let draftTime = null; // "HH:MM" not yet confirmed by the server, or null
   let sendTimer = null,
     repeatTimer = null;
-  const MINUTE_STEP = 5; // ponytail: 5-min grid; odd times (06:52) can still be set from the HA app
+  const MINUTE_STEP = 5; // shortcut: 5-min grid; odd times (06:52) only via POST /api/alarm
 
   function renderTimeDigits() {
     const [hh, mm] = (draftTime || alarmTime()?.hhmm || "--:--").split(":");
@@ -216,8 +194,7 @@
   // Setting a time means you want to be woken: switch the alarm on too.
   function sendDraftTime() {
     sendTimer = null;
-    ha.callService("input_datetime", "set_datetime", alarmConfig.TIME, { time: `${draftTime}:00` });
-    if (!isAlarmOn()) ha.callService("input_boolean", "turn_on", alarmConfig.ON);
+    post("", { time: draftTime, on: true });
   }
 
   function initTimeSpinners() {

@@ -1,6 +1,5 @@
 .git
 config.js
-homeassistant
 node_modules
 Dockerfile
 compose.yml

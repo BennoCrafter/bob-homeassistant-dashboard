@@ -64,16 +64,11 @@ const CONFIG = {
     { icon: "cloud", view: "weather", label: "Weather" },
   ],
 
-  // Alarm clock: tap the clock to set time, on/off and sound. All three are
-  // HA helpers (create them with homeassistant/alarm.yaml), so the Home
-  // Assistant app can change them too; HA's automation does the ringing.
-  // STOP = script the ringing screen's Stop button runs.
+  // Alarm clock: tap the clock to set time, on/off and sound. server.py keeps
+  // it and rings PLAYER through Home Assistant, so it needs the Docker setup;
+  // set it up in the panel under Alarm (speaker, volume, sounds).
   ALARM: {
     ENABLED: true,
-    TIME: "input_datetime.alarm_time",
-    ON: "input_boolean.alarm_on",
-    SOUND: "input_select.alarm_sound",
-    STOP: "script.alarm_stop",
   },
 
   // Christmas mode: snow, a night scene, a sleigh and a snowman to tap.

@@ -76,11 +76,28 @@ const settings = (() => {
       }),
     ]),
     section("alarm", [
-      setting("ALARM.ENABLED", true),
-      setting("ALARM.TIME", "input_datetime.alarm_time", entity("input_datetime")),
-      setting("ALARM.ON", "input_boolean.alarm_on", entity("input_boolean")),
-      setting("ALARM.SOUND", "input_select.alarm_sound", entity("input_select")),
-      setting("ALARM.STOP", "script.alarm_stop", entity("script")),
+      // Defaults also in alarm.py's DEFAULTS: the server rings with them
+      group("speaker", [
+        setting("ALARM.ENABLED", true),
+        setting("ALARM.PLAYER", "", entity("media_player")),
+        setting("ALARM.VOLUME", 0.3, { type: "range", min: 0, max: 1, step: 0.05 }),
+        setting("ALARM.FALLBACK", true),
+      ]),
+      group("sounds", [
+        setting(
+          "ALARM.SOUNDS",
+          [{ name: "Radio", icon: "radio", type: "music", media: "https://liveradio.swr.de/sw282p3/swr3/play.mp3" }],
+          {
+            type: "list",
+            fields: [
+              setting("name", ""),
+              setting("icon", "", { type: "icon" }),
+              setting("type", "music"),
+              setting("media", ""),
+            ],
+          },
+        ),
+      ]),
     ]),
     section("winter", [
       group("mode", [setting("WINTER", "auto", { options: ["auto", true, false] })]),

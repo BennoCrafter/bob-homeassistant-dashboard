@@ -73,17 +73,6 @@ const demo = (() => {
     (CONFIG.ACTIONS || []).forEach((action) => {
       if (!states[action.entity]) defineState(action.entity, "off", { friendly_name: action.label || action.entity });
     });
-    if (CONFIG.ALARM?.ENABLED) {
-      const { TIME, ON, SOUND } = CONFIG.ALARM;
-      defineState(TIME, "07:00:00", { friendly_name: "Alarm time", has_date: false, has_time: true });
-      defineState(ON, "off", { friendly_name: "Alarm" });
-      defineState(SOUND, "Radio", { friendly_name: "Alarm sound", options: ["Radio", "Apple Music", "Waves"] });
-      defineState("automation.alarm_ring", "on", {
-        friendly_name: "Alarm ring",
-        id: "dashboard_alarm_ring",
-        current: 0,
-      });
-    }
     emit("states");
 
     // Something to react to: a random sensor opens or closes now and then
@@ -99,16 +88,12 @@ const demo = (() => {
   }
 
   // Stand-in for ha.callService() so buttons still respond; momentary domains have no state to show.
-  function callService(service, id, data) {
+  function callService(service, id) {
     const { states } = ha;
-    if (id === CONFIG.ALARM?.STOP && states["automation.alarm_ring"])
-      states["automation.alarm_ring"].attributes.current = 0;
     const state = states[id];
     if (!state || entities.isMomentary(id)) return emit("states");
     if (service === "toggle") flipState(id);
     else if (service === "turn_on" || service === "turn_off") state.state = service === "turn_on" ? "on" : "off";
-    else if (service === "set_datetime") state.state = data.time;
-    else if (service === "select_option") state.state = data.option;
     else return;
     state.last_changed = new Date().toISOString();
     emit("states");
