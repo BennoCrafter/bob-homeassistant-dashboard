@@ -167,7 +167,11 @@
     const cards = byId("openCards");
     const items = [...[...view.el.children].filter((el) => el !== cards), ...cards.children];
     const before = items.map((el) => el.getBoundingClientRect());
-    const leaving = [byId("badge"), ...cards.children].map((el) => [el, el.getBoundingClientRect(), el.cloneNode(true)]);
+    const leaving = [byId("badge"), ...cards.children].map((el) => [
+      el,
+      el.getBoundingClientRect(),
+      el.cloneNode(true),
+    ]);
     change();
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     leaving.forEach(([el, rect, ghost]) => {
@@ -208,10 +212,11 @@
     });
     document.body.append(ghost);
     ghost
-      .animate(
-        [{ opacity: 1 }, { opacity: 0, transform: "translateY(3vh) scale(0.92)" }],
-        { duration: 400, easing: "cubic-bezier(0.4, 0, 1, 1)", fill: "forwards" },
-      )
+      .animate([{ opacity: 1 }, { opacity: 0, transform: "translateY(3vh) scale(0.92)" }], {
+        duration: 400,
+        easing: "cubic-bezier(0.4, 0, 1, 1)",
+        fill: "forwards",
+      })
       .finished.then(() => ghost.remove());
   }
 })();
