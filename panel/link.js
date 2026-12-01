@@ -3,7 +3,7 @@
 (() => {
   const { el, mdi, CONTROLS } = panel;
   const T = () => panel.texts().link;
-  const options = { view: "home", date: "", demo: false, sensors: "", open: "" };
+  const options = { view: "home", date: "", demo: false, sensors: "", open: "", alarm: false, ring: false };
 
   function url() {
     const params = new URLSearchParams();
@@ -13,6 +13,8 @@
       params.set("demo", "1");
       if (options.sensors !== "") params.set("sensors", options.sensors);
       if (options.open !== "") params.set("open", options.open);
+      if (options.alarm) params.set("alarm", "07:30");
+      if (options.ring) params.set("ring", "1");
     }
     const query = params.toString();
     return new URL(`./${query ? `?${query}` : ""}`, location.href).href;
@@ -74,6 +76,8 @@
         row("demo", CONTROLS.toggle({}, options.demo, set("demo", true))),
         options.demo && row("sensors", number("sensors")),
         options.demo && row("open", number("open")),
+        options.demo && row("alarm", CONTROLS.toggle({}, options.alarm, set("alarm"))),
+        options.demo && row("ring", CONTROLS.toggle({}, options.ring, set("ring"))),
         el(
           "div.link-out",
           {},

@@ -18,6 +18,10 @@
         <div class="panel glass detail" id="detail" hidden></div>`,
     },
 
+    onPreview() {
+      byId("grid").dataset.layout = CONFIG.SENSOR_LAYOUT || "wide";
+    },
+
     init() {
       byId("sensorsTitle").textContent = this.t.title;
       byId("grid").dataset.layout = CONFIG.SENSOR_LAYOUT || "wide";

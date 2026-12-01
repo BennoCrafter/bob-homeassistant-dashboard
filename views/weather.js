@@ -14,7 +14,6 @@
         </div>`,
     },
 
-
     render() {
       const weather = ha.states[CONFIG.WEATHER];
       if (!weather) return;

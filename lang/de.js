@@ -182,6 +182,10 @@ LANGS.de = {
       demoHelp: "Unechte Daten auf diesem Link, auch mit Token.",
       sensors: "Demo-Sensoren",
       sensorsHelp: "Wie viele. Leer = wie unter Demo eingestellt.",
+      alarm: "Beispiel-Wecker",
+      alarmHelp: "Ein gestellter Wecker um 07:30.",
+      ring: "Wecker klingelt",
+      ringHelp: "Zeigt den Weck-Bildschirm.",
       open: "Davon offen",
       openHelp: "Genau so viele offen, und keiner öffnet oder schließt sich von selbst. Leer = zufällig.",
       copy: "Kopieren",
@@ -313,6 +317,11 @@ LANGS.de = {
         label: "Medium",
         help: "Eine Radio-Stream-URL, oder mit einem Music-Assistant-Player z. B. ein Apple-Music-Playlist-Link.",
       },
+      "DEMO.ALARM": {
+        label: "Beispiel-Wecker",
+        help: "Eine Uhrzeit (z. B. 07:30) zeigt im Demo-Modus einen gestellten Wecker. Leer = keiner.",
+      },
+      "DEMO.RINGING": { label: "Beispiel: Wecker klingelt", help: "Zeigt im Demo-Modus den Weck-Bildschirm." },
       "DEMO.FORCE": {
         label: "Demo-Modus erzwingen",
         help: "Unechte Daten auch mit Token. Ohne Token ist er immer an.",

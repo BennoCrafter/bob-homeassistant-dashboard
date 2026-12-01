@@ -13,7 +13,6 @@
         </div>`,
     },
 
-
     init() {
       byId("actionsTitle").textContent = this.t.title;
       byId("actionsGrid").addEventListener("click", (e) => {

@@ -106,7 +106,10 @@ const background = (() => {
 
   const find = (id, list = []) => PRESETS.find((p) => p.id === id) || list.find((b) => b.id === id);
 
+  // Again on every preview message: replaces the layer drawn before
   function applyToPage() {
+    document.querySelector(".page-bg")?.remove();
+    document.documentElement.classList.remove("has-custom-bg");
     const { selected, list = [] } = CONFIG.BACKGROUND || {};
     const bg = find(selected, list);
     if (!bg) return;

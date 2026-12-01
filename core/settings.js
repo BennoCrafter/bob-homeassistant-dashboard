@@ -194,6 +194,8 @@ const settings = (() => {
         ],
       }),
       setting("DEMO.TEMPERATURE", 17, { unit: "°C", min: -30, max: 45 }),
+      setting("DEMO.ALARM", "", { placeholder: "07:30" }),
+      setting("DEMO.RINGING", false),
     ]),
     section("panel", [setting("PANEL_PASSWORD", "", { secret: true })]),
   ];
@@ -251,6 +253,9 @@ const settings = (() => {
   function applyLink(config, params) {
     if (params.get("view")) config.START_VIEW = params.get("view");
     if (params.get("demo") === "1") config.DEMO.FORCE = true;
+    // A sample alarm, shown in demo mode
+    if (/^\d\d:\d\d$/.test(params.get("alarm") || "")) config.DEMO.ALARM = params.get("alarm");
+    if (params.get("ring") === "1") config.DEMO.RINGING = true;
     const count = parseInt(params.get("sensors"));
     if (count >= 0) {
       config.SENSORS = [];

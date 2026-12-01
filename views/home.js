@@ -11,7 +11,7 @@
         <div class="date" id="date"></div>
         <div class="alarm-hint" id="alarmHint" hidden></div>
         <button class="weather-btn" id="weatherBtn" type="button"></button>
-        <button class="badge glass" id="badge" type="button">
+        <button class="badge glass" id="badge" type="button" hidden>
           <span class="count" id="badgeCount" hidden></span>
           <span class="head">
             <span class="icon" id="badgeIcon"></span>
@@ -32,15 +32,14 @@
       });
       addEventListener("resize", renderBadge); // whether the cards fit in one row
       applyLayout(CONFIG.HOME_LAYOUT);
-      // The panel's start screen editor shows this page with ?preview=1 and sends its unsaved layout
-      if (new URLSearchParams(location.search).has("preview"))
-        addEventListener("message", (e) => {
-          if (e.origin !== location.origin || e.data?.type !== "home-layout") return;
-          applyLayout(e.data.layout);
-          renderBadge();
-        });
       tickClock();
       setInterval(tickClock, 1000);
+    },
+
+    // The panel's live preview changed CONFIG (core/dash.js)
+    onPreview() {
+      applyLayout(CONFIG.HOME_LAYOUT);
+      lastBadge = null;
     },
 
     render() {
@@ -119,6 +118,7 @@
       ids.map((id) => [id, ha.states[id].state, ha.states[id].last_changed]),
       innerWidth,
       innerHeight,
+      CONFIG.BADGE_STYLE,
     ]);
     if (key === lastBadge) return;
     lastBadge = key;
@@ -144,7 +144,8 @@
         byId("badgeCount").hidden = false;
       }
     }
-    const hidden = ids.length > 0 && !anyOpen;
+    // Nothing open, or no states yet (else "no sensors found" flashes up on every load)
+    const hidden = !anyOpen && (ids.length > 0 || !Object.keys(ha.states).length);
     const cards = byId("openCards");
     const useCards = newest.length > 1;
     animateLayout(() => {

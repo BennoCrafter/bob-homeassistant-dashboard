@@ -101,7 +101,8 @@ const dash = (() => {
 
     viewport.addEventListener("pointerdown", (e) => {
       swallowClick = false;
-      if (e.isPrimary) drag = { id: e.pointerId, x: e.clientX, y: e.clientY, time: e.timeStamp, dx: 0, horizontal: null };
+      if (e.isPrimary)
+        drag = { id: e.pointerId, x: e.clientX, y: e.clientY, time: e.timeStamp, dx: 0, horizontal: null };
     });
     viewport.addEventListener("pointermove", (e) => {
       if (!drag || e.pointerId !== drag.id) return;
@@ -185,11 +186,21 @@ const dash = (() => {
     ha.on("states", render);
     ha.on("forecast", render);
     // Shown once the first states are in (or after 5 s, then with the status pill saying why)
-    const ready = () => document.documentElement.classList.remove("loading");
+    // In a frame, so the first render (queued for the next frame too) is on screen before the fade
+    const ready = () => requestAnimationFrame(() => document.documentElement.classList.remove("loading"));
     ha.on("states", ready);
     setTimeout(ready, 5000);
     ha.on("status", ui.setStatus);
     ha.on("connected", () => views.forEach((view) => view.onConnected?.()));
+    // ?preview=1: the panel's live previews send unsaved settings to show (views' onPreview applies them)
+    if (new URLSearchParams(location.search).has("preview"))
+      addEventListener("message", (e) => {
+        if (e.origin !== location.origin || e.data?.type !== "preview") return;
+        Object.assign(CONFIG, e.data.config);
+        background.applyToPage();
+        views.forEach((view) => view.onPreview?.());
+        render();
+      });
     ha.start();
   }
 

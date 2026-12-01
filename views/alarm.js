@@ -3,11 +3,19 @@
 (() => {
   const { byId, esc, icon } = ui;
 
-  // Needs server.py, which is what defines SETTINGS_VERSION
-  const alarmConfig = CONFIG.ALARM?.ENABLED && typeof SETTINGS_VERSION !== "undefined" ? CONFIG.ALARM : null;
+  // In demo mode a sample alarm (DEMO.ALARM, DEMO.RINGING; links: ?alarm=07:30, ?ring=1) lives in the
+  // page only. Otherwise it needs server.py, which is what defines SETTINGS_VERSION.
+  const sample = ha.isDemo() && !!(CONFIG.DEMO.ALARM || CONFIG.DEMO.RINGING);
+  const alarmConfig =
+    CONFIG.ALARM?.ENABLED && (sample || typeof SETTINGS_VERSION !== "undefined") ? CONFIG.ALARM : null;
   let alarm = null; // the last /api/alarm answer: { time, on, sound, ringing, ringing_sound, snoozed_until }
 
   function post(path, body) {
+    if (sample) {
+      if (path) alarm = { ...alarm, ringing: false };
+      else alarm = { ...alarm, ...body };
+      return Promise.resolve(view.render());
+    }
     return fetch(`api/alarm${path}`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "X-Dashboard": "1" },
@@ -98,8 +106,20 @@
       });
       byId("ringStop").addEventListener("click", () => post("/stop"));
       byId("ringSnooze").addEventListener("click", () => post("/snooze"));
-      poll();
-      setInterval(poll, 3000);
+      if (sample) {
+        const sound = alarmConfig.SOUNDS?.[0]?.name || "";
+        alarm = {
+          time: CONFIG.DEMO.ALARM || "07:00",
+          on: true,
+          sound,
+          ringing: !!CONFIG.DEMO.RINGING,
+          ringing_sound: sound,
+        };
+        view.render();
+      } else {
+        poll();
+        setInterval(poll, 3000);
+      }
       setInterval(() => {
         if (!byId("alarmRing").hidden) byId("ringTime").textContent = ui.timeOfDay(new Date());
       }, 1000);

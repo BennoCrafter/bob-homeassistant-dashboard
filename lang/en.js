@@ -182,6 +182,10 @@ LANGS.en = {
       demoHelp: "Fake data on this link, even with a token.",
       sensors: "Demo sensors",
       sensorsHelp: "How many. Empty = as set under Demo.",
+      alarm: "Sample alarm",
+      alarmHelp: "An alarm set for 07:30.",
+      ring: "Alarm ringing",
+      ringHelp: "Shows the ringing screen.",
       open: "Of those open",
       openHelp: "Exactly this many open, and none opening or closing by themselves. Empty = random.",
       copy: "Copy",
@@ -304,6 +308,11 @@ LANGS.en = {
         label: "Media",
         help: "A radio stream URL, or with a Music Assistant player e.g. an Apple Music playlist link.",
       },
+      "DEMO.ALARM": {
+        label: "Sample alarm",
+        help: "A time (e.g. 07:30) shows a set alarm in demo mode. Empty = none.",
+      },
+      "DEMO.RINGING": { label: "Sample: alarm ringing", help: "Shows the ringing screen in demo mode." },
       "DEMO.FORCE": {
         label: "Force demo mode",
         help: "Fake data even with a token set. Without a token it's always on.",
