@@ -6,7 +6,8 @@ const CONFIG = {
   TOKEN: "",
 
   WEATHER: "weather.forecast_home",
-  // Empty = the weather entity's name from Home Assistant.
+  // Shown next to the weather on the home screen when set. On the weather
+  // view, empty = the weather entity's name from Home Assistant.
   LOCATION: "",
   FORECAST_DAYS: 6,
 

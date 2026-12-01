@@ -86,7 +86,7 @@
     const weather = ha.states[CONFIG.WEATHER];
     if (!weather) return;
     const attrs = weather.attributes;
-    const place = CONFIG.LOCATION || attrs.friendly_name || "";
+    const place = CONFIG.LOCATION; // not the entity's name: that's usually just "Home"
     byId("weatherBtn").innerHTML =
       `${ui.weatherIcon(weather.state, entities.isNight())}${round(attrs.temperature)} ${esc(attrs.temperature_unit || "°C")}` +
       `<span class="cond">${esc(ui.weatherLabel(weather.state))}</span>` +
