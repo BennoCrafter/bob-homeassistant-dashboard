@@ -27,12 +27,22 @@ const entities = (() => {
     door: ["door-open", "door-closed"],
     garage_door: ["garage-open", "garage"],
   };
+  // door, window or garage_door: set per sensor, else the first SENSOR_RULES match in its name or id,
+  // else HA's device_class, else door
+  function sensorType(id) {
+    const own = CONFIG.SENSOR_OPTIONS?.[id]?.type;
+    if (own) return own;
+    const attrs = ha.states[id]?.attributes || {};
+    const haystack = `${attrs.friendly_name || ""} ${id}`.toLowerCase();
+    const rule = (CONFIG.SENSOR_RULES || []).find((r) => r.match && haystack.includes(r.match.toLowerCase()));
+    if (rule) return rule.type;
+    return CLASS_ICONS[attrs.device_class] ? attrs.device_class : "door";
+  }
   function sensorIcon(id) {
-    const state = ha.states[id];
     const custom = CONFIG.SENSOR_OPTIONS?.[id]?.icon;
     if (custom) return custom;
-    const [open, closed] = CLASS_ICONS[state?.attributes?.device_class] || CLASS_ICONS.door;
-    return isOpen(state) ? open : closed;
+    const [open, closed] = CLASS_ICONS[sensorType(id)];
+    return isOpen(ha.states[id]) ? open : closed;
   }
 
   // Display text for a raw state: translated open/closed/unavailable, except a
@@ -108,6 +118,8 @@ const entities = (() => {
     sensorStatus,
     isOpen,
     sensorIcon,
+    sensorType,
+    CLASS_ICONS,
     stateText,
     nameOf,
     membersOf,

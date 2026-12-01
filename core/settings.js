@@ -25,11 +25,29 @@ const settings = (() => {
       group("list", [
         setting("SENSORS", [], { type: "sensors" }),
         setting("NAME_CLEAN_REGEX", "sensor", { type: "regex" }),
+        setting("NAME_CLEAN_IS_REGEX", false),
       ]),
       group("look", [
         setting("SENSOR_LAYOUT", "wide", { type: "cards", options: ["wide", "grid", "flow"] }),
         setting("BADGE_STYLE", "list", { type: "cards", options: ["list", "compact"] }),
         setting("BADGE_TARGET", "sensors"),
+      ]),
+      // A sensor's type: its own (SENSORS[].type), else the first rule its name or id contains, else HA's device_class
+      group("advanced", [
+        setting(
+          "SENSOR_RULES",
+          [
+            { match: "fenster", type: "window" },
+            { match: "window", type: "window" },
+            { match: "garage", type: "garage_door" },
+            { match: "tür", type: "door" },
+            { match: "door", type: "door" },
+          ],
+          {
+            type: "list",
+            fields: [setting("match", ""), setting("type", "door", { options: ["door", "window", "garage_door"] })],
+          },
+        ),
       ]),
     ]),
     section("home", [
@@ -176,11 +194,12 @@ const settings = (() => {
   // Saved values and config.js over the defaults, into `config`
   function apply(config, values) {
     const fromFile = { ...config };
+    // A /regex/ in config.js means regex mode unless the panel says otherwise
+    if (fromFile.NAME_CLEAN_REGEX instanceof RegExp) fromFile.NAME_CLEAN_IS_REGEX ??= true;
     for (const { items } of SECTIONS)
       for (const item of items) {
         let value = values && item.key in values ? values[item.key] : getPath(fromFile, item.key);
         if (value === undefined) value = item.default;
-        if (item.type === "regex" && typeof value === "string") value = value ? new RegExp(value, "gi") : null;
         setPath(config, item.key, value);
       }
     // The panel saves SENSORS as [{ entity, name, icon }]; config.js has ids plus SENSOR_OPTIONS
@@ -189,7 +208,20 @@ const settings = (() => {
       config.SENSORS = config.SENSORS.map((s) => s.entity);
     }
     config.SENSOR_OPTIONS ??= {};
+    if (typeof config.NAME_CLEAN_REGEX === "string")
+      config.NAME_CLEAN_REGEX = namePattern(config.NAME_CLEAN_REGEX, config.NAME_CLEAN_IS_REGEX);
     return config;
+  }
+
+  // "sensor, kontakt" -> /sensor|kontakt/gi; with isRegex the text is the regex. Null if empty or invalid.
+  function namePattern(text, isRegex) {
+    const words = text.split(",").map((w) => w.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+    try {
+      const source = isRegex ? text : words.filter(Boolean).join("|");
+      return source ? new RegExp(source, "gi") : null;
+    } catch {
+      return null; // a half-typed regex shouldn't break the page
+    }
   }
 
   // config.js is optional, and its `const CONFIG` can't be redeclared: fill it in place

@@ -38,7 +38,7 @@ const CONFIG = {
 
   // Stripped out of sensor names wherever they're displayed (friendly_name).
   // e.g. "Bathroom window sensor" -> "Bathroom window". Set to null to disable.
-  NAME_CLEAN_REGEX: /sensor/gi,
+  NAME_CLEAN_REGEX: "sensor, contact", // comma-separated words, or a /regex/
 
   // Doors & windows list:
   // "wide" -> equal columns, open sensors side by side above them, as wide as needed

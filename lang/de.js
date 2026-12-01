@@ -104,6 +104,7 @@ LANGS.de = {
     title: "Einstellungen",
     openDashboard: "Dashboard öffnen",
     save: "Speichern",
+    typeAuto: "Automatisch",
     discard: "Verwerfen",
     unsaved: "Ungespeicherte Änderungen",
     confirmRemove: (name) => (name ? `„${name}“ löschen?` : "Diesen Eintrag löschen?"),
@@ -195,6 +196,7 @@ LANGS.de = {
     groups: {
       "sensors.list": "Sensoren",
       "sensors.look": "Darstellung",
+      "sensors.advanced": "Erweitert",
       "home.weather": "Wetter",
       "home.background": "Hintergrund",
       "home.behavior": "Verhalten",
@@ -217,7 +219,17 @@ LANGS.de = {
         label: "Sensoren",
         help: "Die anzuzeigenden einschalten, je mit Icon und Name. Keiner = alle Tür-/Fenster-/Öffnungssensoren.",
       },
-      NAME_CLEAN_REGEX: { label: "Aus Namen entfernen", help: "Regulärer Ausdruck, ohne Groß-/Kleinschreibung." },
+      NAME_CLEAN_REGEX: {
+        label: "Aus Namen entfernen",
+        help: "Wörter mit Komma getrennt, z. B. sensor, kontakt. Egal ob groß oder klein.",
+      },
+      NAME_CLEAN_IS_REGEX: { label: "Regulärer Ausdruck", help: "Das Feld oben als regulären Ausdruck lesen." },
+      SENSOR_RULES: {
+        label: "Typ-Regeln",
+        help: "Welcher Typ ein Sensor ist: zuerst sein eigener (Sensoren), dann die erste Regel, deren Text in seinem Namen oder seiner ID steht, dann der Typ aus Home Assistant, sonst Tür.",
+      },
+      "SENSOR_RULES.match": { label: "Name enthält" },
+      "SENSOR_RULES.type": { label: "Typ", options: { door: "Tür", window: "Fenster", garage_door: "Garagentor" } },
       SENSOR_LAYOUT: {
         label: "Listen-Layout",
         options: {

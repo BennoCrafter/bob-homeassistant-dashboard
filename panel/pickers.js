@@ -44,7 +44,8 @@
     .then((css) => (iconNames = [...new Set([...css.matchAll(/\.mdi-([a-z0-9-]+)::?before/g)].map((m) => m[1]))]));
 
   CONTROLS.icon = (item, value, onChange) => {
-    const preview = el("span.icon-preview", {}, mdi(value || "help"));
+    // item.fallback: what the dashboard shows while no icon is set
+    const preview = el("span.icon-preview", {}, mdi(value || item.fallback || "help"));
     // mousedown keeps the focus in the input: Safari doesn't focus clicked buttons, so focusout would hide the grid first
     const grid = el("div.icon-grid", { hidden: true, onmousedown: (e) => e.preventDefault() });
     const input = el("input.input", {
@@ -60,7 +61,7 @@
       onfocus: show,
     });
     function pick(name, close = true) {
-      preview.replaceChildren(mdi(name || "help"));
+      preview.replaceChildren(mdi(name || item.fallback || "help"));
       onChange(name);
       if (close) {
         input.value = name;
@@ -86,7 +87,7 @@
 
   /* ---------- Door/window sensors ---------- */
   // Every opening sensor in HA plus the ones already chosen (e.g. a sensor.*).
-  // Value: [{ entity, name, icon }].
+  // Value: [{ entity, name, icon, type }].
   CONTROLS.sensors = (item, value, onChange) => {
     const chosen = new Map((value || []).map((s) => [s.entity, { ...s }]));
     const box = el("div.sensors");
@@ -130,16 +131,33 @@
               el(
                 "div.sensor-edit",
                 {},
-                CONTROLS.icon({ placeholder: T().iconByType }, entry.icon, (icon) => {
-                  if (icon) entry.icon = icon;
-                  else delete entry.icon;
-                  emit();
-                }),
+                CONTROLS.icon(
+                  { placeholder: T().iconByType, fallback: entities.sensorIcon(id) },
+                  entry.icon,
+                  (icon) => {
+                    if (icon) entry.icon = icon;
+                    else delete entry.icon;
+                    emit();
+                  },
+                ),
                 CONTROLS.text({ placeholder: nameOf(id) }, entry.name, (name) => {
                   if (name) entry.name = name;
                   else delete entry.name;
                   emit();
                 }),
+                // "" = by the type rules (Advanced)
+                CONTROLS.select(
+                  {
+                    options: ["", "door", "window", "garage_door"],
+                    labels: { "": T().typeAuto, ...T().settings["SENSOR_RULES.type"].options },
+                  },
+                  entry.type || "",
+                  (type) => {
+                    if (type) entry.type = type;
+                    else delete entry.type;
+                    emit();
+                  },
+                ),
               ),
           );
         }),

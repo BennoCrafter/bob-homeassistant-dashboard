@@ -104,6 +104,7 @@ LANGS.en = {
     title: "Settings",
     openDashboard: "Open dashboard",
     save: "Save",
+    typeAuto: "Auto type",
     discard: "Discard",
     unsaved: "Unsaved changes",
     confirmRemove: (name) => (name ? `Delete "${name}"?` : "Delete this entry?"),
@@ -195,6 +196,7 @@ LANGS.en = {
     groups: {
       "sensors.list": "Sensors",
       "sensors.look": "Appearance",
+      "sensors.advanced": "Advanced",
       "home.weather": "Weather",
       "home.background": "Background",
       "home.behavior": "Behaviour",
@@ -214,7 +216,14 @@ LANGS.en = {
         label: "Sensors",
         help: "Switch on the ones to show, each with an icon and name. None = every door/window/opening sensor.",
       },
-      NAME_CLEAN_REGEX: { label: "Strip from names", help: "Regular expression, case-insensitive." },
+      NAME_CLEAN_REGEX: { label: "Strip from names", help: "Comma-separated words, e.g. sensor, contact. Any case." },
+      NAME_CLEAN_IS_REGEX: { label: "Regular expression", help: "Read the field above as a regular expression." },
+      SENSOR_RULES: {
+        label: "Type rules",
+        help: "A sensor's type: its own (Sensors) first, then the first rule whose text is in its name or id, then Home Assistant's, else door.",
+      },
+      "SENSOR_RULES.match": { label: "Name contains" },
+      "SENSOR_RULES.type": { label: "Type", options: { door: "Door", window: "Window", garage_door: "Garage door" } },
       SENSOR_LAYOUT: {
         label: "List layout",
         options: {

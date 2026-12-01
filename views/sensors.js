@@ -18,7 +18,6 @@
         <div class="panel glass detail" id="detail" hidden></div>`,
     },
 
-
     init() {
       byId("sensorsTitle").textContent = this.t.title;
       byId("grid").dataset.layout = CONFIG.SENSOR_LAYOUT || "wide";
@@ -122,7 +121,7 @@
     if (!state) return closeDetail();
     const open = entities.isOpen(state);
     const changedAt = Date.parse(state.last_changed);
-    const kind = i18n.kinds[state.attributes?.device_class] || "";
+    const kind = i18n.kinds[entities.sensorType(detailId)] || "";
 
     // Undefined while ha.loadHistory()'s request is in flight.
     const history = ha.history[detailId];

@@ -465,6 +465,7 @@ const panel = (() => {
     const config = settings.apply(structuredClone(settings.file), null);
     for (const item of items) {
       let value = item.key.split(".").reduce((o, part) => o?.[part], config);
+      if (item.type === "regex") value = settings.file[item.key] ?? item.default; // as typed, not the built pattern
       if (value instanceof RegExp) value = value.source;
       fileValues[item.key] = clone(value ?? null);
     }
