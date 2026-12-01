@@ -1,6 +1,5 @@
 // The start screen editor (meta.type "home"): the home view's items in a list to drag into order,
-// each with show/hide, size and alignment, beside a live preview of the dashboard that gets every
-// change by postMessage (views/home.js), saved or not.
+// each with show/hide, size and alignment, beside a live preview that shows every change at once.
 (() => {
   const { CONTROLS, el, mdi } = panel;
   const T = () => panel.texts().home;
@@ -21,7 +20,7 @@
     return { position: layout?.position || "auto", items };
   }
 
-  // A row of icon buttons that picks one value
+  // A row of buttons that picks one value
   const segmented = (options, value, onPick) =>
     el(
       "div.segmented",
@@ -43,69 +42,122 @@
     );
 
   CONTROLS.home = (item, value, onChange) => {
-    const layout = normalize(clone(value));
-    const frame = el("iframe.home-frame", { src: "./?view=home&preview=1", title: T().preview, tabindex: -1 });
-    const send = () => frame.contentWindow?.postMessage({ type: "home-layout", layout }, location.origin);
-    frame.addEventListener("load", () => setTimeout(send, 300)); // after dash.start() has run
-    const stage = el("div.home-stage", {}, frame);
-    // The frame is a 1280×800 screen scaled to the stage's width
-    new ResizeObserver(() => stage.style.setProperty("--scale", stage.clientWidth / 1280)).observe(stage);
-
+    let layout = normalize(clone(value));
+    const preview = panel.livePreview({ config: () => ({ HOME_LAYOUT: layout }) });
+    // Sample data for the preview only: open sensors and a set alarm (both need demo mode)
+    const sample = { open: "real", alarm: false };
+    const reload = () => {
+      const demo = sample.open !== "real" || sample.alarm;
+      preview.load(
+        (demo ? "&demo=1" : "") +
+          (sample.open !== "real" ? `&sensors=4&open=${sample.open}` : "") +
+          (sample.alarm ? "&alarm=07:30" : ""),
+      );
+    };
+    const samples = el("div.live-samples");
     const list = el("div.home-items");
+    const position = el("div.home-position");
     const box = el(
       "div.home-editor",
       {},
-      el("div.home-controls", {}, el("span.field-label", {}, T().position), el("div.home-position"), list),
-      stage,
+      el(
+        "div.home-controls",
+        {},
+        el("span.field-label", {}, T().position),
+        position,
+        list,
+        el(
+          "button.btn.home-reset",
+          {
+            type: "button",
+            onclick: async () => {
+              if (!(await panel.modal(T().confirmReset, { ok: T().reset, cancel: panel.texts().cancel }))) return;
+              layout = normalize(clone(item.default));
+              update();
+            },
+          },
+          mdi("restore"),
+          T().reset,
+        ),
+      ),
+      el("div.home-preview", {}, samples, preview.el),
     );
     const update = () => {
       onChange(clone(layout));
-      send();
+      preview.send();
       box.dispatchEvent(new Event("change", { bubbles: true }));
       draw();
     };
 
-    let dragged = null; // index of the row being dragged
+    // Drag by the handle: the row follows the pointer, the others glide aside, the drop reorders
+    function startDrag(e, index) {
+      e.preventDefault();
+      const rows = [...list.children];
+      const row = rows[index];
+      const step = row.offsetHeight + parseFloat(getComputedStyle(list).rowGap || 6);
+      const startY = e.clientY;
+      let target = index;
+      row.classList.add("lifted");
+      row.setPointerCapture(e.pointerId);
+      const move = (ev) => {
+        const dy = ev.clientY - startY;
+        row.style.transform = `translateY(${dy}px)`;
+        target = Math.max(0, Math.min(rows.length - 1, index + Math.round(dy / step)));
+        rows.forEach((other, i) => {
+          if (other === row) return;
+          const shift = i > index && i <= target ? -step : i < index && i >= target ? step : 0;
+          other.style.transform = shift ? `translateY(${shift}px)` : "";
+        });
+      };
+      const drop = () => {
+        row.removeEventListener("pointermove", move);
+        row.removeEventListener("pointerup", drop);
+        row.removeEventListener("pointercancel", drop);
+        if (target !== index) layout.items.splice(target, 0, layout.items.splice(index, 1)[0]);
+        update();
+      };
+      row.addEventListener("pointermove", move);
+      row.addEventListener("pointerup", drop);
+      row.addEventListener("pointercancel", drop);
+    }
+
     function draw() {
-      box.querySelector(".home-position").replaceChildren(
+      position.replaceChildren(
         segmented(
           ["auto", "top", "center", "bottom"].map((p) => [p, null, T().positions[p]]),
           layout.position,
           (p) => ((layout.position = p), update()),
         ),
       );
+      samples.replaceChildren(
+        el("span.field-label", {}, T().sampleSensors),
+        segmented(
+          ["real", "0", "1", "3"].map((n) => [n, null, T().samples[n]]),
+          sample.open,
+          (n) => ((sample.open = n), reload(), draw()),
+        ),
+        el(
+          "label.switch-label",
+          {},
+          el(
+            "span.switch",
+            {},
+            el("input", {
+              type: "checkbox",
+              checked: sample.alarm,
+              onchange: (e) => ((sample.alarm = e.target.checked), reload()),
+            }),
+            el("span"),
+          ),
+          T().sampleAlarm,
+        ),
+      );
       list.replaceChildren(
-        ...layout.items.map((entry, i) => {
-          const row = el(
+        ...layout.items.map((entry, i) =>
+          el(
             "div.home-item",
-            {
-              className: `home-item${entry.show ? "" : " off"}`,
-              ondragstart: (e) => {
-                dragged = i;
-                e.dataTransfer.effectAllowed = "move";
-                row.classList.add("dragging");
-              },
-              ondragend: () => {
-                row.draggable = false;
-                dragged = null;
-                update();
-              },
-              ondragover: (e) => {
-                if (dragged === null || dragged === i) return;
-                e.preventDefault();
-                // Live reorder while dragging over another row
-                layout.items.splice(i, 0, layout.items.splice(dragged, 1)[0]);
-                dragged = i;
-                draw();
-                list.children[i].classList.add("dragging");
-              },
-            },
-            // Only the handle starts a drag, so the size slider still slides
-            el(
-              "span.home-handle",
-              { title: T().drag, onpointerdown: () => (row.draggable = true) },
-              mdi("drag-vertical"),
-            ),
+            { className: `home-item${entry.show ? "" : " off"}` },
+            el("span.home-handle", { title: T().drag, onpointerdown: (e) => startDrag(e, i) }, mdi("drag-vertical")),
             el("span.home-name", {}, mdi(ICONS[entry.id]), T().items[entry.id]),
             el(
               "label.switch",
@@ -123,7 +175,7 @@
               CONTROLS.range({ min: 0.5, max: 1.6, step: 0.05, unit: "×" }, entry.size, (v) => {
                 entry.size = v;
                 onChange(clone(layout));
-                send(); // just the preview: the slider keeps its place
+                preview.send(); // the slider stays as it is: no redraw under the mouse
               }),
             ),
             segmented(
@@ -135,9 +187,8 @@
               entry.align,
               (a) => ((entry.align = a), update()),
             ),
-          );
-          return row;
-        }),
+          ),
+        ),
       );
     }
     draw();
