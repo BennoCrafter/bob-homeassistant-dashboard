@@ -161,6 +161,9 @@
       snow.init(byId("snowfall"));
       apply();
       setInterval(apply, 10 * 60 * 1000); // the kiosk runs for weeks: switch on/off on 1 Dec and 7 Jan
+      // Demo visitors don't know the secret: he tells them (not in the panel's previews)
+      if (ha.isDemo() && isOn() && !new URLSearchParams(location.search).has("preview"))
+        setTimeout(() => say(this.t.holdTip), 2000);
     },
 
     onPreview: () => apply(), // the panel's background preview turns Christmas mode off

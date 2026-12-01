@@ -110,6 +110,7 @@ LANGS.de = {
     goodSlide: "Guten Rutsch!",
     chat: ["Schön kalt heute!", "Hast du meine Karotte gesehen?", "Ich bleib hier stehen. Versprochen."],
     realSnow: "Endlich echter Schnee!",
+    holdTip: "Halt mich länger als eine Sekunde!",
     musicOn: "Jetzt wird getanzt!",
     musicOff: "Bis zum nächsten Mal!",
     musicFailed: "Der Lautsprecher antwortet nicht.",

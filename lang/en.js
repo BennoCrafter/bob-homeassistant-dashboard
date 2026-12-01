@@ -104,6 +104,7 @@ LANGS.en = {
     goodSlide: "Have a great New Year's Eve!",
     chat: ["Nice and cold today!", "Have you seen my carrot?", "I'll stay right here. Promise."],
     realSnow: "Real snow, finally!",
+    holdTip: "Hold me for more than a second!",
     musicOn: "Let's dance!",
     musicOff: "See you next time!",
     musicFailed: "The speaker isn't answering.",
