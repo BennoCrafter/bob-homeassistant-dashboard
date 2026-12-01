@@ -24,10 +24,17 @@
   </head>
   <body>
     <svg class="bg" viewBox="0 0 960 480" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <rect width="960" height="480" fill="#14130c" />
-      <circle cx="860" cy="30" r="170" fill="#b65b33" />
-      <path d="M0,430 C160,410 320,446 480,428 C640,411 780,448 960,421 L960,480 L0,480 Z" fill="#20291a" />
-      <path d="M0,465 C220,452 540,476 960,458 L960,480 L0,480 Z" fill="#283420" />
+      <rect class="sky" width="960" height="480" fill="#14130c" />
+      <g id="stars" class="winter-only" fill="#fff"></g>
+      <circle class="sun" cx="860" cy="30" r="170" fill="#b65b33" />
+      <g class="winter-only craters">
+        <circle cx="790" cy="120" r="22" />
+        <circle cx="895" cy="160" r="13" />
+        <circle cx="745" cy="55" r="11" />
+        <circle cx="860" cy="95" r="8" />
+      </g>
+      <path class="hill-back" d="M0,430 C160,410 320,446 480,428 C640,411 780,448 960,421 L960,480 L0,480 Z" fill="#20291a" />
+      <path class="hill-front" d="M0,465 C220,452 540,476 960,458 L960,480 L0,480 Z" fill="#283420" />
     </svg>
     <div class="grain" aria-hidden="true"></div>
 
@@ -60,6 +67,7 @@
         "views/sensors.js",
         "views/actions.js",
         "views/alarm.js",
+        "views/winter.js",
       ];
       SCRIPTS.forEach(function (src) {
         document.write('<script src="' + src + "?v=" + ASSET_V + '"><\/script>');

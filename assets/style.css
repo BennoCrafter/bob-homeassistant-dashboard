@@ -18,9 +18,10 @@
   /* Stacking order of the fixed layers, bottom to top */
   --z-scene: 0; /* painted background and paper grain */
   --z-app: 1; /* views and nav */
-  --z-status: 2;
-  --z-menu: 3; /* alarm menu */
-  --z-ring: 4; /* ringing alarm */
+  --z-snow: 2; /* falling snow and the snowman (views/winter.js) */
+  --z-status: 3;
+  --z-menu: 4; /* alarm menu */
+  --z-ring: 5; /* ringing alarm */
 }
 
 /* ---------- Base ---------- */
@@ -963,5 +964,252 @@ nav a.active .mdi {
   .ring-pulse::before,
   .ring-pulse::after {
     animation: none;
+  }
+}
+
+/* ---------- Christmas mode (views/winter.js) ---------- */
+.winter-only,
+.sleigh,
+.snowfall,
+.snowman-spot {
+  display: none;
+}
+.winter .winter-only {
+  display: inline;
+}
+.winter {
+  --glass-bg: rgba(14, 20, 32, 0.56);
+  --sand: #1a2536;
+}
+
+/* Night scene: the sun becomes the moon, the hills snow in moonlight */
+.winter .sky {
+  fill: #172233;
+}
+.winter .sun {
+  fill: #cfd8e6;
+  filter: drop-shadow(0 0 30px rgba(200, 215, 255, 0.35));
+}
+.winter .craters {
+  fill: #bcc7d8;
+  opacity: 0.6;
+}
+.winter .hill-back {
+  fill: #4f6079;
+}
+.winter .hill-front {
+  fill: #6c7f99;
+}
+
+/* Snow settling on the cards and nav buttons. The viewport gets room above
+   the panels, or its overflow clipping would cut the drifts off. */
+.winter .viewport {
+  margin-top: -14px;
+  padding-top: 14px;
+}
+.winter .view:not([data-view="home"]),
+.winter .badge {
+  position: relative;
+}
+.winter .view:not([data-view="home"])::before,
+.winter .badge::before,
+.winter nav a::before {
+  content: "";
+  position: absolute;
+  top: -9px;
+  left: 12px;
+  right: 12px;
+  height: 18px;
+  background: url("snowcap.svg") repeat-x;
+  background-size: 160px 100%;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 14px), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 14px), transparent);
+  transform-origin: bottom;
+  animation: snow-settle 120s ease-out both;
+  transition: height 20s ease;
+  pointer-events: none;
+  z-index: 1;
+}
+.winter nav a::before {
+  top: -6px;
+  left: 20%;
+  right: 20%;
+  height: 12px;
+  background-size: 60px 100%;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent);
+}
+/* Real snow outside: deeper drifts */
+.winter.real-snow .view:not([data-view="home"])::before,
+.winter.real-snow .badge::before {
+  top: -13px;
+  height: 26px;
+}
+@keyframes snow-settle {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+.winter .snowfall {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-snow);
+  pointer-events: none;
+}
+
+/* Sleigh: flies right to left behind the glass now and then */
+.winter .sleigh {
+  display: block;
+  position: fixed;
+  top: 9vh;
+  left: 0;
+  width: 22vw;
+  z-index: var(--z-scene);
+  visibility: hidden;
+  pointer-events: none;
+}
+.sleigh svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.sleigh.flying {
+  visibility: visible;
+  animation: sleigh-fly 16s linear both;
+}
+@keyframes sleigh-fly {
+  from {
+    transform: translate(105vw, 6vh);
+  }
+  50% {
+    transform: translate(40vw, -2vh);
+  }
+  to {
+    transform: translate(-30vw, 4vh);
+  }
+}
+.sleigh .deer {
+  animation: deer-bob 0.8s ease-in-out infinite alternate;
+}
+.sleigh .legs {
+  transform-box: fill-box;
+  transform-origin: top;
+  animation: deer-gallop 0.4s ease-in-out infinite alternate;
+}
+.sleigh .nose-glow {
+  animation: nose-glow 1.2s ease-in-out infinite alternate;
+}
+@keyframes deer-bob {
+  to {
+    transform: translateY(-1.5px);
+  }
+}
+@keyframes deer-gallop {
+  from {
+    transform: skewX(-18deg);
+  }
+  to {
+    transform: skewX(18deg);
+  }
+}
+@keyframes nose-glow {
+  to {
+    opacity: 0.6;
+  }
+}
+
+/* Snowman: on the front hill of the home view only */
+.winter .snowman-spot {
+  display: block;
+  position: fixed;
+  left: 4vw;
+  bottom: 1.5vh;
+  z-index: var(--z-snow);
+  transition: opacity 0.3s ease;
+}
+body:not([data-view="home"]) .snowman-spot {
+  opacity: 0;
+  visibility: hidden;
+}
+.snowman {
+  display: block;
+  height: 19vh;
+  aspect-ratio: 26 / 42;
+}
+.snowman svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 1px 2px rgba(51, 77, 115, 0.35));
+}
+.snowman .hat-tilt {
+  transform: rotate(-10deg);
+  transform-box: fill-box;
+  transform-origin: bottom;
+}
+.snowman .hat {
+  transform-box: fill-box;
+  transform-origin: bottom;
+}
+.snowman.hop svg {
+  animation: snowman-hop 0.6s ease-out;
+}
+.snowman.tip-hat .hat {
+  animation: snowman-tip-hat 1.2s ease-in-out;
+}
+.snowman.toss-hat .hat {
+  animation: snowman-toss-hat 1.4s ease-in-out;
+}
+@keyframes snowman-hop {
+  30% {
+    transform: translateY(-22%) scaleY(1.04);
+  }
+  60% {
+    transform: translateY(0) scaleY(0.94);
+  }
+}
+@keyframes snowman-tip-hat {
+  30%,
+  70% {
+    transform: translateY(-2px) rotate(-28deg);
+  }
+}
+@keyframes snowman-toss-hat {
+  45% {
+    transform: translateY(-34px) rotate(360deg);
+  }
+  80% {
+    transform: translateY(0) rotate(720deg);
+  }
+  90% {
+    transform: translateY(1px) rotate(720deg) scaleY(0.9);
+  }
+  to {
+    transform: rotate(720deg);
+  }
+}
+.snow-bubble {
+  position: absolute;
+  bottom: calc(100% + 1vh);
+  left: 2vw;
+  width: max-content;
+  max-width: 40vw;
+  padding: 0.5em 0.9em;
+  border-radius: 18px 18px 18px 4px;
+  font-size: min(3.6vh, 2.2vw);
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .winter .view::before,
+  .winter .badge::before,
+  .winter nav a::before,
+  .snowman svg,
+  .snowman .hat,
+  .sleigh * {
+    animation: none !important;
   }
 }
