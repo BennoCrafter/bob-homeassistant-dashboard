@@ -382,7 +382,8 @@ nav a.active .mdi {
 /* CONFIG.SENSOR_LAYOUT: "wide" / "grid" = equal columns ("wide": open ones side by side above, sized to content), "flow" = sized to content */
 #grid:not([data-layout="flow"]) {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(36vw, 340px), 1fr));
+  /* Scales with the screen like the tile font (vh), or big screens squeeze the names out */
+  grid-template-columns: repeat(auto-fill, minmax(min(36vw, 62vh), 1fr));
 }
 #grid .open-row {
   grid-column: 1 / -1;
