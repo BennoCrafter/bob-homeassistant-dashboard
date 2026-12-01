@@ -45,7 +45,7 @@
       byId("badge").addEventListener("click", () => openTarget());
       byId("openCards").addEventListener("click", (e) => {
         const card = e.target.closest("[data-id]");
-        if (card) openTarget(card.dataset.id);
+        if (card) openTarget(card.querySelector(".count") ? undefined : card.dataset.id); // with the count: the list
       });
       addEventListener("resize", renderBadge); // whether the cards fit in one row
       tickClock();
