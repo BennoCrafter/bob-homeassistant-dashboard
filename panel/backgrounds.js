@@ -1,9 +1,8 @@
-// The "backgrounds" control of the settings panel: a gallery to pick, add
-// and delete backgrounds, and an editor with a live preview for the chosen
-// one (gradient, soft blobs, grain, an uploaded image). Value:
-// { selected: id or "" (the painted scene), list: [background] }, see core/background.js.
+// The panel's background gallery and editor. Value: { selected: id or ""
+// (the painted scene), list: [background] }, see core/background.js.
 (() => {
   const { CONTROLS, el, mdi } = panel;
+  const T = () => panel.texts().bg;
   const clone = (value) => JSON.parse(JSON.stringify(value));
 
   // Starting points for "New": a base colour, two gradient stops, three blobs
@@ -17,7 +16,7 @@
     const [base, from, to, spots] = PALETTES[n % PALETTES.length];
     return {
       id: Math.random().toString(36).slice(2, 10),
-      name: `Background ${n + 1}`,
+      name: T().newName(n + 1),
       base,
       gradient: { type: "linear", angle: 160, stops: [from, to] },
       blobs: spots.map((color, i) => ({ color, x: [20, 80, 45][i], y: [25, 30, 85][i], size: 45 })),
@@ -27,7 +26,7 @@
     };
   }
 
-  // Scaled to fit 2560 px and re-encoded (WebP where the browser can), then uploaded
+  // Scaled to fit 2560 px and re-encoded, WebP where the browser can
   async function upload(file) {
     const bitmap = await createImageBitmap(file);
     const scale = Math.min(1, 2560 / Math.max(bitmap.width, bitmap.height));
@@ -43,7 +42,7 @@
       headers: { "Content-Type": blob.type, "X-Dashboard": "1" },
       body: blob,
     });
-    if (!res.ok) throw new Error(`upload failed (${res.status})`);
+    if (!res.ok) throw new Error(res.status);
     return (await res.json()).url;
   }
   // shortcut: an image uploaded but never saved stays in data/backgrounds; sweep on save if it piles up
@@ -71,7 +70,7 @@
           },
         },
         thumb,
-        el("span", {}, bg ? bg.name : "Painted scene (default)"),
+        el("span", {}, bg ? bg.name : T().scene),
       );
     }
 
@@ -96,7 +95,7 @@
               },
             },
             el("div.bg-thumb.bg-new", {}, mdi("plus")),
-            el("span", {}, "New"),
+            el("span", {}, T().new),
           ),
         ),
         bg ? editor(bg) : "",
@@ -131,33 +130,28 @@
         "div.bg-fields",
         {},
         field(
-          "Name",
+          T().name,
           CONTROLS.text({}, bg.name, (v) => ((bg.name = v), emit())),
         ),
         field(
-          "Base colour",
+          T().base,
           color(bg.base, (v) => (bg.base = v)),
         ),
         field(
-          "Gradient",
+          T().gradient,
           CONTROLS.select(
-            {
-              options: [
-                ["linear", "Linear"],
-                ["radial", "Radial"],
-              ],
-            },
+            { options: ["linear", "radial"], labels: { linear: T().linear, radial: T().radial } },
             g.type,
             (v) => ((g.type = v), redraw()),
           ),
         ),
         g.type === "linear" &&
           field(
-            "Angle",
+            T().angle,
             range(0, 360, 1, "°", g.angle, (v) => (g.angle = v)),
           ),
         field(
-          "Colours",
+          T().colours,
           el(
             "div.stops",
             {},
@@ -169,7 +163,7 @@
                 g.stops.length > 2 &&
                   el(
                     "button.icon-btn",
-                    { type: "button", title: "Remove colour", onclick: () => (g.stops.splice(i, 1), redraw()) },
+                    { type: "button", title: T().removeColour, onclick: () => (g.stops.splice(i, 1), redraw()) },
                     mdi("close"),
                   ),
               ),
@@ -177,13 +171,13 @@
             g.stops.length < 5 &&
               el(
                 "button.icon-btn",
-                { type: "button", title: "Add colour", onclick: () => (g.stops.push(g.stops.at(-1)), redraw()) },
+                { type: "button", title: T().addColour, onclick: () => (g.stops.push(g.stops.at(-1)), redraw()) },
                 mdi("plus"),
               ),
           ),
         ),
         field(
-          "Soft spots (mesh look)",
+          T().spots,
           ...bg.blobs.map((b, i) =>
             el(
               "div.blob",
@@ -198,7 +192,7 @@
               ),
               el(
                 "button.icon-btn",
-                { type: "button", title: "Remove spot", onclick: () => (bg.blobs.splice(i, 1), redraw()) },
+                { type: "button", title: T().removeSpot, onclick: () => (bg.blobs.splice(i, 1), redraw()) },
                 mdi("delete"),
               ),
             ),
@@ -218,47 +212,47 @@
               },
             },
             mdi("plus"),
-            "Add spot",
+            T().addSpot,
           ),
         ),
         field(
-          "Grain",
+          T().grain,
           range(0, 1, 0.01, "", bg.grain, (v) => (bg.grain = v)),
         ),
         field(
-          "Grain size",
+          T().grainSize,
           range(0.5, 4, 0.1, "px", bg.grainSize, (v) => (bg.grainSize = v)),
         ),
         field(
-          "Image",
+          T().image,
           bg.image
             ? el(
                 "div.bg-fields",
                 {},
                 field(
-                  "Blur",
+                  T().blur,
                   range(0, 40, 1, "px", bg.image.blur, (v) => (bg.image.blur = v)),
                 ),
                 field(
-                  "Darken",
+                  T().darken,
                   range(0, 0.9, 0.01, "", bg.image.dim, (v) => (bg.image.dim = v)),
                 ),
                 field(
-                  "Colours over image",
+                  T().tint,
                   range(0, 1, 0.01, "", bg.image.tint ?? 0, (v) => (bg.image.tint = v)),
                 ),
                 el(
                   "button.btn",
                   { type: "button", onclick: () => (removeFile(bg.image.url), (bg.image = null), redraw()) },
                   mdi("image-remove"),
-                  "Remove image",
+                  T().removeImage,
                 ),
               )
             : el(
                 "label.btn",
                 {},
                 mdi("image-plus"),
-                "Upload image",
+                T().upload,
                 el("input", {
                   type: "file",
                   accept: "image/*",
@@ -270,9 +264,10 @@
                     try {
                       bg.image = { url: await upload(file), blur: 0, dim: 0.25, tint: 0 };
                     } catch (error) {
-                      alert(`Upload failed: ${error.message}`);
+                      alert(T().uploadFailed(error.message));
                     }
                     redraw();
+                    box.dispatchEvent(new Event("change", { bubbles: true })); // saves, like any finished edit
                   },
                 }),
               ),
@@ -288,7 +283,7 @@
                 const copy = {
                   ...clone(bg),
                   id: Math.random().toString(36).slice(2, 10),
-                  name: `${bg.name} copy`,
+                  name: T().copyName(bg.name),
                   image: null,
                 };
                 state.list.push(copy);
@@ -297,14 +292,14 @@
               },
             },
             mdi("content-copy"),
-            "Duplicate",
+            T().duplicate,
           ),
           el(
             "button.btn",
             {
               type: "button",
               onclick: () => {
-                if (!confirm(`Delete "${bg.name}"?`)) return;
+                if (!confirm(T().confirmDelete(bg.name))) return;
                 removeFile(bg.image?.url);
                 state.list = state.list.filter((b) => b !== bg);
                 state.selected = "";
@@ -312,11 +307,11 @@
               },
             },
             mdi("delete"),
-            "Delete",
+            T().delete,
           ),
         ),
       );
-      return el("div.bg-editor.glass", {}, preview, fields);
+      return el("div.bg-editor", {}, preview, fields);
     }
 
     draw();

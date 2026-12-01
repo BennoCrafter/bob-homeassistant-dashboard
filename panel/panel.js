@@ -1,17 +1,19 @@
-// Settings panel (settings.html): a form built from settings.SECTIONS
-// (core/settings.js), saved to server.py. Only values that differ from
+// Settings panel: a form built from settings.SECTIONS, saved to server.py
+// whenever a field is left or a choice made. Only values that differ from
 // config.js / the defaults are saved, so config.js keeps working for the rest.
 //
-// Each setting gets the control CONTROLS[typeOf(item)]: a function
-// (item, value, onChange) -> element. To support a new meta.type, add one.
-(() => {
-  /* ---------- State ---------- */
+// A setting gets the control CONTROLS[typeOf(item)], a function
+// (item, value, onChange) -> element; a new meta.type is one more function.
+// Pages that aren't settings (e.g. the link builder) register in PAGES.
+const panel = (() => {
   const items = settings.SECTIONS.flatMap((s) => s.items);
-  const fileValues = {}; // config.js / defaults, per key, in the form the panel edits
-  let saved = {}; // what the server has
-  let values = {}; // what the form shows
+  const fileValues = {}; // config.js / defaults, in the form the panel edits
+  let saved = {};
+  let values = {};
+  let lang;
+  let T; // i18n.panel in the panel's language
 
-  /* ---------- DOM helper ---------- */
+  /* ---------- Helpers ---------- */
   // el("div.row", { onclick }, child, "text", ...)
   function el(tag, props = {}, ...children) {
     const [name, ...classes] = tag.split(".");
@@ -22,13 +24,14 @@
       else if (key in node && key !== "list") node[key] = value;
       else node.setAttribute(key, value);
     }
-    node.append(...children.flat().filter((c) => c != null && c !== false));
+    node.append(...children.flat().filter((c) => c != null && c !== false && c !== ""));
     return node;
   }
   const mdi = (name) =>
     el(`i.mdi.mdi-${(ICONS[name] || String(name).replace(/^mdi:/, "")).replace(/[^a-z0-9-]/g, "")}`);
   const clone = (value) => (value === undefined ? undefined : JSON.parse(JSON.stringify(value)));
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const text = (key) => T.settings[key] || {};
 
   /* ---------- Controls ---------- */
   function typeOf(item) {
@@ -49,7 +52,7 @@
         oninput: (e) => onChange(e.target.value),
       }),
 
-    regex: (item, value, onChange) => CONTROLS.text({ ...item, placeholder: "e.g. sensor|sensor" }, value, onChange),
+    regex: (item, value, onChange) => CONTROLS.text(item, value, onChange),
 
     number: (item, value, onChange) =>
       el(
@@ -94,38 +97,21 @@
         el("span"),
       ),
 
-    // options: [[value, label], ...]; values may be booleans, so the <option>s carry indexes
-    select: (item, value, onChange) =>
-      el(
+    // Option values may be booleans, so the <option>s carry indexes
+    select: (item, value, onChange) => {
+      const labels = item.labels || text(item.textKey || item.key).options || {};
+      return el(
         "select.input",
-        { onchange: (e) => onChange(item.options[e.target.value][0]) },
-        item.options.map(([optionValue, label], i) =>
-          el("option", { value: i, selected: same(optionValue, value) }, label),
+        { onchange: (e) => onChange(item.options[e.target.value]) },
+        item.options.map((option, i) =>
+          el("option", { value: i, selected: same(option, value) }, labels[String(option)] ?? String(option)),
         ),
-      ),
+      );
+    },
 
     color: (item, value, onChange) =>
       el("input.color", { type: "color", value: value || "#000000", oninput: (e) => onChange(e.target.value) }),
 
-    // Upgraded to a live Home Assistant picker in panel/pickers.js
-    entity: (item, value, onChange) =>
-      CONTROLS.text({ ...item, placeholder: item.domain ? `${[].concat(item.domain)[0]}.…` : "" }, value, onChange),
-    entities: (item, value, onChange) =>
-      CONTROLS.text(item, (value || []).join(", "), (text) => onChange(text.split(/[\s,]+/).filter(Boolean))),
-    icon: (item, value, onChange) => {
-      const preview = el("span.icon-preview", {}, mdi(value || "help"));
-      return el(
-        "span.with-unit",
-        {},
-        preview,
-        CONTROLS.text({ ...item, placeholder: "mdi name, e.g. lightbulb" }, value, (name) => {
-          preview.replaceChildren(mdi(name || "help"));
-          onChange(name);
-        }),
-      );
-    },
-
-    // Rows of meta.fields; add, remove, move up/down
     list: (item, value, onChange) => {
       const box = el("div.list");
       const rows = clone(value) || [];
@@ -133,55 +119,40 @@
         onChange(clone(rows));
         draw();
       };
+      const move = (from, to) => {
+        rows.splice(to, 0, rows.splice(from, 1)[0]);
+        update();
+      };
+      const tool = (icon, title, onclick, disabled = false) =>
+        el("button.icon-btn", { type: "button", title, disabled, onclick }, mdi(icon));
       function draw() {
         box.replaceChildren(
           ...rows.map((row, i) =>
             el(
-              "div.list-row.glass",
+              "div.list-row",
               {},
               el(
                 "div.list-fields",
                 {},
-                item.fields.map((field) =>
-                  el(
+                item.fields.map((f) => {
+                  const textKey = `${item.key}.${f.key}`;
+                  return el(
                     "label.field",
                     {},
-                    el("span.field-label", {}, field.label),
-                    control(field, row[field.key], (v) => {
-                      row[field.key] = v;
+                    el("span.field-label", {}, text(textKey).label || f.key),
+                    control({ ...f, textKey }, row[f.key], (v) => {
+                      row[f.key] = v;
                       onChange(clone(rows));
                     }),
-                  ),
-                ),
+                  );
+                }),
               ),
               el(
                 "div.list-tools",
                 {},
-                el(
-                  "button.icon-btn",
-                  {
-                    type: "button",
-                    title: "Up",
-                    disabled: i === 0,
-                    onclick: () => (rows.splice(i - 1, 0, rows.splice(i, 1)[0]), update()),
-                  },
-                  mdi("up"),
-                ),
-                el(
-                  "button.icon-btn",
-                  {
-                    type: "button",
-                    title: "Down",
-                    disabled: i === rows.length - 1,
-                    onclick: () => (rows.splice(i + 1, 0, rows.splice(i, 1)[0]), update()),
-                  },
-                  mdi("down"),
-                ),
-                el(
-                  "button.icon-btn",
-                  { type: "button", title: "Remove", onclick: () => (rows.splice(i, 1), update()) },
-                  mdi("delete"),
-                ),
+                tool("up", T.up, () => move(i, i - 1), i === 0),
+                tool("down", T.down, () => move(i, i + 1), i === rows.length - 1),
+                tool("delete", T.remove, () => (rows.splice(i, 1), update())),
               ),
             ),
           ),
@@ -195,7 +166,7 @@
               },
             },
             mdi("plus"),
-            "Add",
+            T.add,
           ),
         );
       }
@@ -206,71 +177,107 @@
 
   const control = (item, value, onChange) => (CONTROLS[typeOf(item)] || CONTROLS.text)(item, value, onChange);
 
-  /* ---------- Form ---------- */
-  function renderForm() {
-    const tabs = document.getElementById("tabs");
-    const form = document.getElementById("form");
-    const current = location.hash.slice(1) || settings.SECTIONS[0].id;
-    tabs.replaceChildren(
-      ...settings.SECTIONS.map((s) =>
-        el("a.tab", { href: `#${s.id}`, className: `tab${s.id === current ? " active" : ""}` }, s.label),
-      ),
-    );
-    const section = settings.SECTIONS.find((s) => s.id === current) || settings.SECTIONS[0];
-    form.replaceChildren(
-      el(
-        "section.panel.glass",
-        {},
-        el("h2", {}, section.label),
-        section.items.map((item) =>
+  /* ---------- Pages ---------- */
+  const PAGES = []; // { id, label: () => text, render: () => element }, listed after the settings sections
+
+  function renderSettings(section) {
+    return el(
+      "section.page",
+      {},
+      el("h2", {}, T.sections[section.id]),
+      section.items.map((item) =>
+        el(
+          "div.row",
+          { className: `row row-${typeOf(item)}` },
           el(
-            "div.row",
-            { className: `row row-${typeOf(item)}` },
-            el("div.row-text", {}, el("label", {}, item.label), item.help && el("p.help", {}, item.help)),
-            el(
-              "div.row-control",
-              {},
-              control(item, values[item.key], (v) => setValue(item.key, v)),
-            ),
+            "div.row-text",
+            {},
+            el("label", {}, text(item.key).label || item.key),
+            text(item.key).help && el("p.help", {}, text(item.key).help),
+          ),
+          el(
+            "div.row-control",
+            {},
+            control(item, values[item.key], (v) => (values[item.key] = v)),
           ),
         ),
       ),
     );
   }
 
-  function setValue(key, value) {
-    values[key] = value;
-    updateSavebar();
+  function render() {
+    const pages = [
+      ...settings.SECTIONS.map((s) => ({ id: s.id, label: () => T.sections[s.id], render: () => renderSettings(s) })),
+      ...PAGES,
+    ];
+    const current = pages.find((p) => p.id === location.hash.slice(1)) || pages[0];
+    document.documentElement.lang = lang;
+    document.getElementById("title").textContent = T.title;
+    document.getElementById("openDashboard").textContent = T.openDashboard;
+    document
+      .getElementById("side")
+      .replaceChildren(
+        ...pages.map((p) => el("a", { href: `#${p.id}`, className: p === current ? "active" : "" }, p.label())),
+      );
+    document
+      .getElementById("langSwitch")
+      .replaceChildren(
+        ...Object.keys(LANGS).map((code) =>
+          el(
+            "button",
+            {
+              type: "button",
+              className: code === lang ? "active" : "",
+              title: T.language,
+              onclick: () => setLang(code),
+            },
+            code.toUpperCase(),
+          ),
+        ),
+      );
+    document.getElementById("form").replaceChildren(current.render());
   }
 
-  // What gets saved: the keys whose value differs from config.js / the default
-  function changes() {
-    return Object.fromEntries(
-      items.filter((i) => !same(values[i.key], fileValues[i.key])).map((i) => [i.key, values[i.key]]),
-    );
+  function setLang(code) {
+    lang = code;
+    T = i18nFor(code).panel;
+    try {
+      localStorage.setItem("panelLang", code);
+    } catch {}
+    setStatus("", "");
+    render();
   }
 
-  function updateSavebar(text) {
-    const dirty = !same(changes(), saved);
-    document.getElementById("savebar").hidden = !dirty && !text;
-    document.getElementById("saveText").textContent = text || "Unsaved changes";
+  /* ---------- Saving ---------- */
+  // The keys whose value differs from config.js / the default
+  const changes = () =>
+    Object.fromEntries(items.filter((i) => !same(values[i.key], fileValues[i.key])).map((i) => [i.key, values[i.key]]));
+  const dirty = () => !same(changes(), saved);
+
+  function setStatus(state, message) {
+    const status = document.getElementById("status");
+    status.className = `status ${state}`;
+    status.textContent = message;
   }
 
-  async function save() {
-    const body = changes();
-    const res = await fetch("api/settings", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "X-Dashboard": "1" },
-      body: JSON.stringify(body),
-    }).catch(() => null);
-    if (!res?.ok) return updateSavebar(`Not saved (${res ? res.status : "no connection"})`);
-    saved = body;
-    updateSavebar("Saved. The dashboard reloads within 10 s.");
-    setTimeout(() => updateSavebar(), 2500);
+  let saving = Promise.resolve(); // one save at a time, in order
+  function save() {
+    saving = saving.then(async () => {
+      if (!dirty()) return;
+      const body = changes();
+      setStatus("busy", T.saving);
+      const res = await fetch("api/settings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Dashboard": "1" },
+        body: JSON.stringify(body),
+      }).catch(() => null);
+      if (!res?.ok) return setStatus("error", T.notSaved(res ? res.status : T.noConnection));
+      saved = body;
+      setStatus("ok", T.saved);
+    });
   }
 
   /* ---------- Start ---------- */
-  // config.js + defaults, turned back into the panel's form of each value
   function readFileValues() {
     const config = settings.apply(structuredClone(settings.file), null);
     for (const item of items) {
@@ -282,40 +289,44 @@
   }
 
   async function start() {
+    let stored;
+    try {
+      stored = localStorage.getItem("panelLang");
+    } catch {}
+    lang = LANGS[stored] ? stored : LANG;
+    T = i18nFor(lang).panel;
     readFileValues();
     const res = await fetch("api/settings", { cache: "no-store" }).catch(() => null);
     if (!res?.ok) {
+      document.getElementById("title").textContent = T.title;
       document
         .getElementById("form")
-        .replaceChildren(
-          el(
-            "section.panel.glass",
-            {},
-            el("h2", {}, "Needs the dashboard server"),
-            el(
-              "p.help",
-              {},
-              "Settings are saved by server.py (the Docker setup). Served as plain files (e.g. from Home Assistant's /config/www), edit config.js instead.",
-            ),
-          ),
-        );
+        .replaceChildren(el("section.page", {}, el("h2", {}, T.needsServer), el("p.help", {}, T.needsServerHelp)));
       return;
     }
     saved = await res.json();
     values = { ...clone(fileValues), ...clone(saved) };
-    renderForm();
-    addEventListener("hashchange", renderForm);
-    document.getElementById("save").addEventListener("click", save);
-    document.getElementById("discard").addEventListener("click", () => {
-      values = { ...clone(fileValues), ...clone(saved) };
-      renderForm();
-      updateSavebar();
-    });
+    render();
+    addEventListener("hashchange", render);
+    // Saved when a field is left or a choice made (change), or right after a button did something
+    const form = document.getElementById("form");
+    form.addEventListener("change", save);
+    form.addEventListener("click", (e) => e.target.closest("button") && setTimeout(save));
     addEventListener("beforeunload", (e) => {
-      if (!same(changes(), saved)) e.preventDefault();
+      if (!dirty()) return;
+      save();
+      e.preventDefault();
     });
   }
 
-  window.panel = { CONTROLS, el, mdi, control, setValue, values: () => values };
-  start();
+  return {
+    CONTROLS,
+    PAGES,
+    el,
+    mdi,
+    control,
+    start,
+    texts: () => T,
+    values: () => values,
+  };
 })();

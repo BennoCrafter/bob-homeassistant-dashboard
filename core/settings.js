@@ -1,84 +1,40 @@
-// Every setting, declared once. The settings panel (settings.html) builds its
-// form from SECTIONS, and CONFIG is built from them too, so adding a
-// setting() line here is all it takes for it to show up in the panel; the
-// code that should react to it then reads CONFIG.<KEY>.
+// Every setting, declared once: the panel (settings.html) builds its form from
+// SECTIONS and CONFIG is built from them. Label and help text live in
+// lang/*.js under panel.settings.<key>. See "Adding a setting" in the README.
 //
-// A value comes from, first match wins: the panel (data/settings.json, served
-// as api/settings.js by server.py), config.js, the default here. Without the
-// server (static files in /config/www) only config.js and the defaults apply.
+// A value comes from, first match wins: the panel (served as api/settings.js
+// by server.py), config.js, the default here.
 //
-// setting(key, default, label, help, meta)
-//   key      CONFIG key; "ALARM.TIME" sets CONFIG.ALARM.TIME
-//   default  its type picks the control: string -> text, number -> number,
-//            boolean -> toggle, array/object -> needs meta.type
-//   meta     min, max, step, unit, placeholder, options: [[value, label], ...],
-//            secret (masked), domain (for entity pickers), and type:
-//            "entity", "entities", "icon", "color", "range", "regex",
-//            "list" (with fields: [setting(...)]), "sensors", "backgrounds"
-//
-// Exposes CONFIG and settings.{ SECTIONS, file, saved, apply }.
+// setting(key, default, meta): "ALARM.TIME" sets CONFIG.ALARM.TIME. The
+// default's type picks the control, or meta.type does: entity, entities,
+// icon, color, range, regex, list (meta.fields), sensors, backgrounds. Other
+// meta: min, max, step, unit, placeholder, options: [value, ...], secret, domain.
 const settings = (() => {
-  const setting = (key, value, label, help = "", meta = {}) => ({ key, default: value, label, help, ...meta });
-  const section = (id, label, items) => ({ id, label, items });
+  const setting = (key, value, meta = {}) => ({ key, default: value, ...meta });
+  const section = (id, items) => ({ id, items });
+  const entity = (domain) => ({ type: "entity", domain });
 
   const SECTIONS = [
-    section("connection", "Connection", [
-      setting("HA_URL", "", "Home Assistant URL", "Empty = the Home Assistant that serves this page.", {
-        placeholder: "http://192.168.1.10:8123",
-      }),
-      setting("TOKEN", "", "Access token", "Long-lived token (HA profile → Security). Empty = demo mode.", {
-        secret: true,
-      }),
-      setting("LOCALE", "en", "Language", "de-… shows German, anything else English. Also sets date/time format.", {
-        placeholder: "en, en-US, de-DE",
-      }),
+    section("connection", [
+      setting("HA_URL", "", { placeholder: "http://192.168.1.10:8123" }),
+      setting("TOKEN", "", { secret: true }),
+      setting("LOCALE", "en", { placeholder: "en, en-US, de-DE" }),
     ]),
-    section("sensors", "Doors & windows", [
-      setting(
-        "SENSORS",
-        [],
-        "Sensors",
-        "Tick the ones to show, with an icon and name each. None ticked = every door/window/opening sensor.",
-        { type: "sensors" },
-      ),
-      setting("NAME_CLEAN_REGEX", "sensor", "Strip from names", "Regular expression, case-insensitive.", {
-        type: "regex",
-      }),
-      setting("SENSOR_LAYOUT", "wide", "List layout", "", {
-        options: [
-          ["wide", "Open ones side by side above equal columns"],
-          ["grid", "Equal columns"],
-          ["flow", "Each tile as wide as its text"],
-        ],
-      }),
-      setting("BADGE_STYLE", "list", "Home badge (one open)", "", {
-        options: [
-          ["list", "Count, names below"],
-          ["compact", "Name, with a count bubble"],
-        ],
-      }),
-      setting("BADGE_TARGET", "sensors", "Badge opens", "An internal view (sensors) or a URL."),
+    section("sensors", [
+      setting("SENSORS", [], { type: "sensors" }),
+      setting("NAME_CLEAN_REGEX", "sensor", { type: "regex" }),
+      setting("SENSOR_LAYOUT", "wide", { options: ["wide", "grid", "flow"] }),
+      setting("BADGE_STYLE", "list", { options: ["list", "compact"] }),
+      setting("BADGE_TARGET", "sensors"),
     ]),
-    section("home", "Home & weather", [
-      setting("WEATHER", "weather.forecast_home", "Weather entity", "", { type: "entity", domain: "weather" }),
-      setting("LOCATION", "", "Place name", "Shown next to the weather. Empty = none on the home screen."),
-      setting("FORECAST_DAYS", 6, "Forecast days", "", { min: 1, max: 10 }),
-      setting("RETURN_HOME_AFTER", 30, "Back to home after", "Without touch. 0 = never.", {
-        unit: "s",
-        min: 0,
-        max: 3600,
-      }),
-      setting(
-        "BACKGROUND",
-        { selected: "", list: [] },
-        "Background",
-        "Pick or make one. Christmas mode still shows its night scene.",
-        {
-          type: "backgrounds",
-        },
-      ),
+    section("home", [
+      setting("WEATHER", "weather.forecast_home", entity("weather")),
+      setting("LOCATION", ""),
+      setting("FORECAST_DAYS", 6, { min: 1, max: 10 }),
+      setting("RETURN_HOME_AFTER", 30, { unit: "s", min: 0, max: 3600 }),
+      setting("BACKGROUND", { selected: "", list: [] }, { type: "backgrounds" }),
     ]),
-    section("nav", "Buttons", [
+    section("nav", [
       setting(
         "NAV",
         [
@@ -87,83 +43,45 @@ const settings = (() => {
           { icon: "toggle", view: "actions", label: "Actions" },
           { icon: "cloud", view: "weather", label: "Weather" },
         ],
-        "Side buttons",
-        "view = a page in here (home, sensors, actions, weather), url = another dashboard.",
         {
           type: "list",
           fields: [
-            setting("icon", "", "Icon", "", { type: "icon" }),
-            setting("label", "", "Label"),
-            setting("view", "", "View", "", {
-              options: [
-                ["", "– (use URL)"],
-                ["home", "Home"],
-                ["sensors", "Doors & windows"],
-                ["actions", "Actions"],
-                ["weather", "Weather"],
-              ],
-            }),
-            setting("url", "", "URL"),
+            setting("icon", "", { type: "icon" }),
+            setting("label", ""),
+            setting("view", "", { options: ["", "home", "sensors", "actions", "weather"] }),
+            setting("url", ""),
           ],
         },
       ),
-      setting(
-        "ACTIONS",
-        [],
-        "Actions",
-        "Big buttons on the actions page: lights/switches toggle, scripts/scenes/buttons run once.",
-        {
-          type: "list",
-          fields: [
-            setting("entity", "", "Entity", "", {
-              type: "entity",
-              domain: ["light", "switch", "fan", "input_boolean", "lock", "script", "scene", "button", "input_button"],
-            }),
-            setting("label", "", "Label"),
-            setting("icon", "", "Icon", "Empty = by domain.", { type: "icon" }),
-          ],
-        },
-      ),
-    ]),
-    section("alarm", "Alarm", [
-      setting("ALARM.ENABLED", true, "Alarm clock", "Tap the clock to set it. Needs homeassistant/alarm.yaml."),
-      setting("ALARM.TIME", "input_datetime.alarm_time", "Time helper", "", {
-        type: "entity",
-        domain: "input_datetime",
-      }),
-      setting("ALARM.ON", "input_boolean.alarm_on", "On/off helper", "", { type: "entity", domain: "input_boolean" }),
-      setting("ALARM.SOUND", "input_select.alarm_sound", "Sound helper", "", {
-        type: "entity",
-        domain: "input_select",
-      }),
-      setting("ALARM.STOP", "script.alarm_stop", "Stop script", "", { type: "entity", domain: "script" }),
-    ]),
-    section("winter", "Christmas", [
-      setting("WINTER", "auto", "Christmas mode", "Snow, a night scene, a sleigh and a snowman.", {
-        options: [
-          ["auto", "1 Dec – 6 Jan"],
-          [true, "Always"],
-          [false, "Never"],
+      setting("ACTIONS", [], {
+        type: "list",
+        fields: [
+          setting(
+            "entity",
+            "",
+            entity(["light", "switch", "fan", "input_boolean", "lock", "script", "scene", "button", "input_button"]),
+          ),
+          setting("label", ""),
+          setting("icon", "", { type: "icon" }),
         ],
       }),
-      setting("WINTER_MUSIC.PLAYER", "media_player.bedroom", "Music speaker", "Hold the snowman to start it.", {
-        type: "entity",
-        domain: "media_player",
-      }),
-      setting("WINTER_MUSIC.TYPE", "music", "Media type", "e.g. music, or APPLE_MUSIC for an Echo."),
-      setting(
-        "WINTER_MUSIC.ID",
-        "https://s1-webradio.antenne.de/weihnachts-hits",
-        "Media",
-        "A stream URL or playlist.",
-      ),
     ]),
-    section("panel", "Panel", [
-      setting("PANEL_PASSWORD", "", "Password", "For this settings page. Empty = no password.", { secret: true }),
+    section("alarm", [
+      setting("ALARM.ENABLED", true),
+      setting("ALARM.TIME", "input_datetime.alarm_time", entity("input_datetime")),
+      setting("ALARM.ON", "input_boolean.alarm_on", entity("input_boolean")),
+      setting("ALARM.SOUND", "input_select.alarm_sound", entity("input_select")),
+      setting("ALARM.STOP", "script.alarm_stop", entity("script")),
     ]),
+    section("winter", [
+      setting("WINTER", "auto", { options: ["auto", true, false] }),
+      setting("WINTER_MUSIC.PLAYER", "media_player.bedroom", entity("media_player")),
+      setting("WINTER_MUSIC.TYPE", "music"),
+      setting("WINTER_MUSIC.ID", "https://s1-webradio.antenne.de/weihnachts-hits"),
+    ]),
+    section("panel", [setting("PANEL_PASSWORD", "", { secret: true })]),
   ];
 
-  // The panel's saved values ({ "ALARM.TIME": "…" }), from api/settings.js; null without the server.
   const saved = typeof SAVED_SETTINGS === "undefined" ? null : SAVED_SETTINGS;
 
   const getPath = (obj, key) => key.split(".").reduce((o, part) => o?.[part], obj);
@@ -173,7 +91,7 @@ const settings = (() => {
     parts.reduce((o, part) => (o[part] ??= {}), obj)[last] = value;
   }
 
-  // Layers config.js and the saved values over the defaults, into `config`.
+  // Saved values and config.js over the defaults, into `config`
   function apply(config, values) {
     const fromFile = { ...config };
     for (const { items } of SECTIONS)
@@ -183,7 +101,7 @@ const settings = (() => {
         if (item.type === "regex" && typeof value === "string") value = value ? new RegExp(value, "gi") : null;
         setPath(config, item.key, value);
       }
-    // Kept from before the panel: sensors with a name/icon live in SENSOR_OPTIONS
+    // The panel saves SENSORS as [{ entity, name, icon }]; config.js has ids plus SENSOR_OPTIONS
     if (Array.isArray(config.SENSORS) && config.SENSORS.some((s) => typeof s === "object")) {
       config.SENSOR_OPTIONS = Object.fromEntries(config.SENSORS.map((s) => [s.entity, s]));
       config.SENSORS = config.SENSORS.map((s) => s.entity);
@@ -192,9 +110,9 @@ const settings = (() => {
     return config;
   }
 
-  // config.js is optional now; its `const CONFIG` can't be redeclared, so fill it in place.
+  // config.js is optional, and its `const CONFIG` can't be redeclared: fill it in place
   if (typeof CONFIG === "undefined") globalThis.CONFIG = {};
-  const file = structuredClone(CONFIG); // config.js as written, for the panel
+  const file = structuredClone(CONFIG);
   apply(CONFIG, saved);
 
   return { SECTIONS, file, saved, apply };

@@ -1,13 +1,13 @@
-// Pickers for the settings panel (panel/panel.js) that need live data:
-// Home Assistant entities (through core/ha-client.js, with the dashboard's own
-// URL/token, or demo entities without a token) and the MDI icon names.
+// Panel controls that need live data: Home Assistant entities (with the
+// dashboard's own connection, or demo entities) and the MDI icon names.
 (() => {
   const { CONTROLS, el, mdi } = panel;
+  const T = () => panel.texts();
   const domainOf = entities.domainOf;
   const nameOf = (id) => ha.states[id]?.attributes?.friendly_name || id;
 
   /* ---------- Entities ---------- */
-  // One <datalist> per domain filter, refilled whenever the states change
+  // One <datalist> per domain filter, refilled on every state change
   const lists = new Map();
   function datalistFor(domain) {
     const key = [].concat(domain || []).join(",");
@@ -38,7 +38,6 @@
     });
 
   /* ---------- Icons ---------- */
-  // Every MDI name, read from the icon font's stylesheet once
   let iconNames = [];
   fetch("assets/vendor/mdi/css/materialdesignicons.min.css")
     .then((r) => r.text())
@@ -50,7 +49,7 @@
     const input = el("input.input", {
       type: "text",
       value: value ?? "",
-      placeholder: item.placeholder || "search, e.g. window",
+      placeholder: item.placeholder || T().iconSearch,
       autocomplete: "off",
       spellcheck: false,
       oninput: () => {
@@ -85,8 +84,8 @@
   };
 
   /* ---------- Door/window sensors ---------- */
-  // Every opening sensor in HA plus the ones already chosen (e.g. a plain
-  // sensor.*), each with a tick, an icon and a name. Value: [{ entity, name, icon }].
+  // Every opening sensor in HA plus the ones already chosen (e.g. a sensor.*).
+  // Value: [{ entity, name, icon }].
   CONTROLS.sensors = (item, value, onChange) => {
     const chosen = new Map((value || []).map((s) => [s.entity, { ...s }]));
     const box = el("div.sensors");
@@ -103,11 +102,11 @@
           const entry = chosen.get(id);
           const deviceClass = ha.states[id]?.attributes?.device_class;
           return el(
-            "div.sensor-row.glass",
-            { className: `sensor-row glass${entry ? "" : " off"}` },
+            "div.sensor-row",
+            { className: `sensor-row${entry ? "" : " off"}` },
             el(
               "label.switch",
-              { title: "Show" },
+              { title: T().show },
               el("input", {
                 type: "checkbox",
                 checked: !!entry,
@@ -130,7 +129,7 @@
               el(
                 "div.sensor-edit",
                 {},
-                CONTROLS.icon({ placeholder: "icon: by type" }, entry.icon, (icon) => {
+                CONTROLS.icon({ placeholder: T().iconByType }, entry.icon, (icon) => {
                   if (icon) entry.icon = icon;
                   else delete entry.icon;
                   emit();
@@ -146,7 +145,7 @@
         el(
           "div.sensor-add",
           {},
-          el("span.help", {}, "Another entity (e.g. a sensor.* reporting open/closed):"),
+          el("span.help", {}, T().otherEntity),
           CONTROLS.entity({ domain: ["binary_sensor", "sensor", "cover", "group"] }, "", () => {}),
           el(
             "button.btn",
@@ -160,11 +159,11 @@
                 draw();
               },
             },
-            panel.mdi("plus"),
-            "Add",
+            mdi("plus"),
+            T().add,
           ),
         ),
-        ids.length ? "" : el("p.help", {}, "No door/window sensors found in Home Assistant yet."),
+        ids.length ? "" : el("p.help", {}, T().noSensorsFound),
       );
     }
     draw();
@@ -173,7 +172,7 @@
   };
 
   /* ---------- Live data ---------- */
-  const redraws = new Set(); // sensor lists, redrawn once the first states arrive
+  const redraws = new Set(); // sensor pickers, drawn again once the first states arrive
   let first = true;
   ha.start({
     onStates() {
