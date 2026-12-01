@@ -291,7 +291,7 @@ const panel = (() => {
       shown.map((item) =>
         el(
           "div.row",
-          { className: `row row-${typeOf(item)}` },
+          { className: `row row-${typeOf(item)}`, "data-key": item.key },
           el(
             "div.row-text",
             {},
@@ -337,6 +337,35 @@ const panel = (() => {
     panel: "lock-outline",
   };
 
+  // A live preview beside a group's block (panel/livepreview.js). It shows the group's values as
+  // they're edited, and an option card's while it's hovered, in the setting's meta.previewView with
+  // its meta.previewLink sample data (e.g. demo sensors with one open).
+  function withPreview(block, items) {
+    let hover = null; // { key, option } from the cards control
+    let shown = items.find((i) => i.previewView);
+    const preview = panel.livePreview({
+      view: shown.previewView,
+      extra: shown.previewLink,
+      config: () => Object.fromEntries(items.map((i) => [i.key, hover?.key === i.key ? hover.option : values[i.key]])),
+    });
+    const show = (item) => {
+      if (item?.previewView && item.previewLink !== shown.previewLink) {
+        shown = item;
+        return preview.load(item.previewLink, item.previewView); // sends once loaded
+      }
+      if (item?.previewView) shown = item;
+      preview.send(shown.previewView);
+    };
+    const itemOf = (key) => items.find((i) => i.key === key);
+    block.addEventListener("preview-hover", (e) => {
+      hover = e.detail;
+      show(itemOf(e.detail?.key));
+    });
+    for (const type of ["input", "change", "click"])
+      block.addEventListener(type, (e) => setTimeout(() => show(itemOf(e.target.closest("[data-key]")?.dataset.key))));
+    return el("div.with-preview", {}, block, el("div.with-preview-stage", {}, preview.el));
+  }
+
   // One page per section; a section's groups are blocks on it, and sidebar links under it jump to them
   const sectionPages = () =>
     settings.SECTIONS.map((s) => {
@@ -351,9 +380,14 @@ const panel = (() => {
             ? el(
                 "div.results",
                 {},
-                s.groups.map((g, i) =>
-                  el("div", { id: subs[i].id, className: "group-anchor" }, renderSettings(s, g.items, subs[i].label())),
-                ),
+                s.groups.map((g, i) => {
+                  const block = renderSettings(s, g.items, subs[i].label());
+                  return el(
+                    "div",
+                    { id: subs[i].id, className: "group-anchor" },
+                    g.preview ? withPreview(block, g.items) : block,
+                  );
+                }),
               )
             : renderSettings(s),
       };
@@ -566,6 +600,7 @@ const panel = (() => {
       e.preventDefault();
     });
     addEventListener("beforeunload", (e) => dirty() && e.preventDefault());
+    scrollToHash(); // a link straight to a group
     const frost = () => document.documentElement.classList.toggle("scrolled", scrollY > 8);
     addEventListener("scroll", frost, { passive: true });
     addEventListener("scroll", watchGroups, { passive: true });

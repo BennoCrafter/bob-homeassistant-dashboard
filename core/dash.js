@@ -199,6 +199,7 @@ const dash = (() => {
         Object.assign(CONFIG, e.data.config);
         background.applyToPage();
         views.forEach((view) => view.onPreview?.());
+        if (e.data.view && hasView(e.data.view)) showView(e.data.view);
         render();
       });
     ha.start();

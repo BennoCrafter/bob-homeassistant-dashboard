@@ -7,12 +7,13 @@
 // check(values, states) -> a key of panel.warnings in lang/*.js, shown under the setting ("info.*" as a note).
 const settings = (() => {
   const setting = (key, value, meta = {}) => ({ key, default: value, ...meta });
-  // A section is one sidebar entry; with groups, each group is a sub-page under it (items stays the flat list)
+  // A section is one sidebar entry; with groups, each is a block on its page (items stays the flat list).
+  // A group with `preview` gets a live dashboard preview beside it (meta.previewView: the view to show).
   const section = (id, items) => {
-    const groups = items[0]?.groupItems ? items.map((g) => ({ id: g.id, items: g.groupItems })) : null;
+    const groups = items[0]?.groupItems ? items.map(({ groupItems, ...g }) => ({ ...g, items: groupItems })) : null;
     return { id, items: groups ? groups.flatMap((g) => g.items) : items, groups };
   };
-  const group = (id, items) => ({ id, groupItems: items });
+  const group = (id, items, meta = {}) => ({ id, groupItems: items, ...meta });
   const entity = (domain) => ({ type: "entity", domain });
   // Notes under a speaker field whether it's a Music Assistant player (plays e.g. Apple Music links)
   const speaker = (key) => ({
@@ -41,11 +42,24 @@ const settings = (() => {
           },
         }),
       ]),
-      group("look", [
-        setting("SENSOR_LAYOUT", "wide", { type: "cards", options: ["wide", "grid", "flow"] }),
-        setting("BADGE_STYLE", "list", { type: "cards", options: ["list", "compact"] }),
-        setting("BADGE_TARGET", "sensors"),
-      ]),
+      group(
+        "look",
+        [
+          setting("SENSOR_LAYOUT", "wide", {
+            type: "cards",
+            options: ["wide", "grid", "flow"],
+            previewView: "sensors",
+          }),
+          setting("BADGE_STYLE", "list", {
+            type: "cards",
+            options: ["list", "compact"],
+            previewView: "home",
+            previewLink: "&demo=1&sensors=6&open=1",
+          }),
+          setting("BADGE_TARGET", "sensors"),
+        ],
+        { preview: true },
+      ),
       // A sensor's type: its own (SENSORS[].type), else the first rule its name or id contains, else HA's device_class
       group("advanced", [
         setting(
