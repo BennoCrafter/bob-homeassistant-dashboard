@@ -1463,7 +1463,7 @@ body:not([data-view="home"]) .snowman-spot {
   bottom: calc(100% + 1vh);
   left: 2vw;
   width: max-content;
-  max-width: 40vw;
+  max-width: 22vw; /* wraps beside the snowman instead of reaching over the weather */
   padding: 0.5em 0.9em;
   border-radius: 18px 18px 18px 4px;
   font-size: min(3.6vh, 2.2vw);
@@ -1603,11 +1603,14 @@ body:not([data-view="home"]) .snowman-spot {
 .christmas-eve .eve-greeting {
   display: block;
   margin-top: 0.4vh;
-  font-family: "Berkshire Swash", "Nunito", serif;
   font-size: min(5.4vh, 3.2vw);
-  font-weight: 400;
+  font-weight: 800;
   color: #ffcc59;
   text-shadow: 0 0 18px rgba(255, 204, 89, 0.45);
+}
+/* While the show's big greeting is up, not twice */
+.christmas-eve:has(.greeting.show) .eve-greeting {
+  visibility: hidden;
 }
 
 /* The show: the sleigh's sparkle trail, the greeting out of a star shower */
@@ -1655,12 +1658,13 @@ body:not([data-view="home"]) .snowman-spot {
   z-index: var(--z-snow);
   pointer-events: none;
   white-space: nowrap;
-  padding: 0.1em 0.7em 0.2em;
+  padding: 0.15em 0.8em 0.2em;
   border-radius: 28px;
   border-color: rgba(255, 204, 89, 0.45);
-  font-family: "Berkshire Swash", "Nunito", serif;
-  font-size: min(12vh, 7.5vw);
-  font-weight: 400;
+  background: rgb(14, 20, 32); /* opaque: the clock and date mustn't show through the words */
+  font-size: min(10vh, 6vw); /* "Frohe Weihnachten!" fits a 960×480 Echo Show 5 */
+  font-weight: 800;
+  letter-spacing: -0.01em;
   transform: translate(-50%, -50%) scale(0.6);
   opacity: 0;
   visibility: hidden;
@@ -1669,13 +1673,9 @@ body:not([data-view="home"]) .snowman-spot {
     opacity 1s ease-in,
     visibility 0s 1s;
 }
-/* Gold lettering on the glass card */
+/* Gold lettering on the card */
 .greeting span {
-  background: linear-gradient(180deg, #fff4c9, #ffcc59 55%, #e0a030);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  filter: drop-shadow(0 0 14px rgba(255, 204, 89, 0.45));
+  color: #ffcc59;
 }
 .winter .greeting.show {
   transform: translate(-50%, -50%);
