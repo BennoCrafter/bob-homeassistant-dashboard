@@ -22,6 +22,21 @@ const entities = (() => {
   const sensorStatus = (state) => stateStatus(state?.state);
   const isOpen = (state) => sensorStatus(state) === "open";
 
+  // MDI icon per device class, [open, closed]; anything else counts as a door.
+  // CONFIG.SENSOR_OPTIONS[id].icon replaces it for both states.
+  const CLASS_ICONS = {
+    window: ["window-open", "window-closed"],
+    door: ["door-open", "door-closed"],
+    garage_door: ["garage-open", "garage"],
+  };
+  function sensorIcon(id) {
+    const state = ha.states[id];
+    const custom = CONFIG.SENSOR_OPTIONS?.[id]?.icon;
+    if (custom) return custom;
+    const [open, closed] = CLASS_ICONS[state?.attributes?.device_class] || CLASS_ICONS.door;
+    return isOpen(state) ? open : closed;
+  }
+
   // Display text for a raw state: translated open/closed/unavailable, except a
   // sensor's unusual open value (e.g. "zwischendrinnen"), shown as-is.
   function stateText(id, raw, title) {
@@ -42,6 +57,8 @@ const entities = (() => {
   // HA names a device's entity "<device> <device class>", e.g. "Ben Fenster Tür":
   // drop that trailing device-class word so the device's own name is shown.
   function nameOf(id) {
+    const custom = CONFIG.SENSOR_OPTIONS?.[id]?.name;
+    if (custom) return custom;
     const attrs = ha.states[id]?.attributes || {};
     const name = cleanName(attrs.friendly_name || id.split(".")[1]);
     const suffix = " " + (i18n.kinds[attrs.device_class] || "\0");
@@ -92,6 +109,7 @@ const entities = (() => {
     stateStatus,
     sensorStatus,
     isOpen,
+    sensorIcon,
     stateText,
     nameOf,
     membersOf,

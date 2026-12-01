@@ -510,8 +510,13 @@ nav a.active .mdi {
   flex: none;
   color: var(--muted);
 }
-.sensor.is-open .dot {
-  background: var(--open);
+.sensor .s-icon {
+  flex: none;
+  font-size: 1.25em;
+  color: var(--closed);
+}
+.sensor.is-open .s-icon {
+  color: var(--open);
 }
 .sensor.is-open .state {
   color: var(--open);

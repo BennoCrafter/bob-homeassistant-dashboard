@@ -16,6 +16,9 @@ const CONFIG = {
   // too (e.g. "sensor.garage_door_state"): closed on off/closed/zu/geschlossen,
   // open on any other value, which is shown as-is.
   SENSORS: [],
+  // Per sensor: a custom name and/or MDI icon (default: by device class).
+  // e.g. { "binary_sensor.back_door": { name: "Back door", icon: "door-sliding" } }
+  SENSOR_OPTIONS: {},
 
   // Big buttons on the "actions" tab, e.g. lights/switches to toggle or
   // scripts/scenes to run. Domain is read from the entity ID: light/switch/

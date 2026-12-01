@@ -103,7 +103,10 @@
     const openIds = ids.filter((id) => entities.isOpen(ha.states[id]));
     const anyOpen = openIds.length > 0;
     byId("badge").classList.toggle("is-open", anyOpen);
-    byId("badgeIcon").innerHTML = icon(anyOpen ? "unlock" : "lock");
+    const newest = [...openIds].sort(
+      (a, b) => Date.parse(ha.states[b].last_changed) - Date.parse(ha.states[a].last_changed),
+    );
+    byId("badgeIcon").innerHTML = icon(anyOpen ? entities.sensorIcon(newest[0]) : "lock");
     byId("badgeCount").hidden = true;
     if (!ids.length) {
       byId("badgeTitle").textContent = view.t.noSensors;
@@ -121,9 +124,6 @@
     }
     const hidden = ids.length > 0 && !anyOpen;
     const cards = byId("openCards");
-    const newest = [...openIds].sort(
-      (a, b) => Date.parse(ha.states[b].last_changed) - Date.parse(ha.states[a].last_changed),
-    );
     const useCards = newest.length > 1;
     animateLayout(() => {
       cards.hidden = !useCards;
@@ -146,7 +146,7 @@
 
   function openCard(id) {
     return `<button type="button" class="open-card glass tile" data-id="${esc(id)}">
-      <span class="icon">${icon("unlock")}</span><span class="name">${esc(entities.nameOf(id))}</span></button>`;
+      <span class="icon">${icon(entities.sensorIcon(id))}</span><span class="name">${esc(entities.nameOf(id))}</span></button>`;
   }
 
   // FLIP: the items keep their old place and size, then glide to where `change` put them.

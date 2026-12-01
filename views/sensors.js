@@ -104,7 +104,7 @@
   function sensorTile(id) {
     const state = ha.states[id];
     return `<button type="button" class="sensor tile ${entities.isOpen(state) ? "is-open" : ""}" data-id="${esc(id)}">
-      <span class="dot"></span>
+      <span class="s-icon">${icon(entities.sensorIcon(id))}</span>
       <span class="meta"><span class="name">${esc(entities.nameOf(id))}</span><span class="since">${esc(ui.since(state.last_changed))}</span></span>
       <span class="state">${esc(entities.stateText(id, state.state))}</span></button>`;
   }
@@ -200,7 +200,7 @@
         <div><h2>${esc(entities.nameOf(detailId))}</h2>${kind ? `<div class="kind">${esc(kind)}</div>` : ""}</div>
       </div>
       <div class="d-now ${open ? "is-open" : ""}">
-        <span class="icon">${icon(open ? "unlock" : "lock")}</span>
+        <span class="icon">${icon(entities.sensorIcon(detailId))}</span>
         <div><div class="d-state">${esc(entities.stateText(detailId, state.state, true))}</div>
           <div class="d-since">${esc(ui.since(state.last_changed, true))}${isNaN(changedAt) ? "" : ` ${esc(view.t.at(ui.clockTime(changedAt)))}`}</div></div>
       </div>
