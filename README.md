@@ -32,18 +32,28 @@ views:
         url: /local/bob-homeassistant-dashboard/index.html
 ```
 
-### Alternative: own website (Docker)
+### Alternative: own website (Docker), with a settings panel
 
-Instead of `/config/www`, serve it as a separate site with nginx:
+Instead of `/config/www`, serve it as a separate site with `server.py` (Python
+standard library, no dependencies). This adds a settings panel:
 
-1. Copy `config.example.js` to `config.js`, set `HA_URL` to your Home Assistant
-   (e.g. `"http://192.168.1.10:8123"`) and `TOKEN`.
-2. `docker compose up -d --build`, then open `http://<docker-host>:8004/`.
+1. `touch config.js` (it may stay empty: everything can be set in the panel),
+   then `docker compose up -d --build`.
+2. Open `http://<docker-host>:8004/settings`, set the Home Assistant URL
+   (e.g. `http://192.168.1.10:8123`), the token and the rest, and save. The
+   dashboard at `http://<docker-host>:8004/` reloads by itself within 10 s.
 
-`config.js` is mounted, not baked in: edit it and reload the page. After a
-`git pull`, run `docker compose up -d --build` again.
-Anyone who can reach the port can read the token in `config.js`, so keep it on
-your LAN.
+The panel saves to `./data` (`settings.json` and uploaded backgrounds), a
+mounted folder that survives rebuilds. Its values win over `config.js`, which
+wins over the defaults. Set a password under *Panel* to protect the panel.
+After a `git pull`, run `docker compose up -d --build` again.
+Anyone who can reach the port can read the token (the page needs it to talk to
+Home Assistant), so keep it on your LAN.
+
+Without Docker: `python3 server.py` (port 8004, data in `./data`).
+
+Served as plain files (from `/config/www` above), the panel isn't available:
+configure everything in `config.js`.
 
 ## Development
 
@@ -54,14 +64,19 @@ file and reload the page.
 
 ```
 index.html          page shell + SCRIPTS (the script load order)
+settings.html       settings panel page (needs server.py)
+server.py           serves the page, stores the panel's settings and uploads in ./data
 config.example.js   documented settings; copy to config.js (git-ignored)
 core/
+  settings.js       settings.*  every setting, declared once; builds CONFIG
   i18n.js           LANG + shared UI strings (de/en)
   ui.js             ui.*       DOM/HTML helpers, icons, time formatting
   entities.js       entities.* what HA entities mean: sensors, names, action domains
   ha-client.js      ha.*       Home Assistant websocket: states, forecast, history, services
   demo.js           demo.*     fake data when TOKEN is empty
+  background.js     background.* draws custom backgrounds (kiosk and panel previews)
   dash.js           dash.*     view registry, navigation, startup
+panel/              the settings panel: form builder, pickers, background editor
 views/              one self-contained file per view: home, weather, sensors, actions, alarm, winter
 assets/             style.css, icon tables, weather icons, vendored MDI font
 homeassistant/      HA packages (alarm.yaml)
@@ -123,6 +138,19 @@ then calls `dash.start()`.
 A view with only an `overlay` and no `view` (like `views/alarm.js`) never gets a
 page. It can still react to state and open its overlay itself.
 
+### Adding a setting
+
+Add one `setting(...)` line to a section in `core/settings.js`:
+
+```js
+setting("NIGHT_DIM", 0.4, "Dim at night", "How dark the screen gets after sunset.", { type: "range", min: 0, max: 1 }),
+```
+
+It shows up in the panel with a matching control (the default's type picks
+it, or `meta.type`: entity, icon, color, range, list, ...), and its value is
+`CONFIG.NIGHT_DIM` everywhere. Then use it where it should make a difference.
+A new kind of control is one function in `CONTROLS` (`panel/panel.js`).
+
 ### Other extension points
 
 - **Action domains**: `MOMENTARY_DOMAINS` in `core/entities.js` lists the domains
@@ -147,8 +175,9 @@ Assistant's web-served `www` folder.
 
 ### Testing
 
-There are no automated tests. Open `index.html` through any static server with
-an empty `TOKEN` (demo mode), e.g. `python3 -m http.server`.
+`python3 -m unittest discover tests` tests `server.py` (saving, password,
+uploads). For the page, run `python3 server.py` with an empty `TOKEN` (demo
+mode) and open `/` and `/settings`.
 
 ## License
 
