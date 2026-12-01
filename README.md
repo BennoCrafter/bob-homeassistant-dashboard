@@ -55,6 +55,21 @@ Without Docker: `python3 server.py` (port 8004, data in `./data`).
 Served as plain files (from `/config/www` above), the panel isn't available:
 configure everything in `config.js`.
 
+### Links with options
+
+The panel's *Link* page builds these; they work on any dashboard URL:
+
+| Parameter | Effect |
+| --- | --- |
+| `?view=sensors` | Start on that view (and go back to it when idle) |
+| `?date=24-12-2026` | Run on that day, e.g. to preview Christmas Eve |
+| `?demo=1` | Demo mode (fake data), even with a token |
+| `?sensors=8` | With demo: that many fake sensors |
+| `?open=3` | With demo: exactly that many open, none changing by themselves |
+
+Demo mode itself (fake sensors, weather, how often one opens) is set up under
+*Demo* in the panel.
+
 ## Development
 
 Plain HTML, CSS and JavaScript: no build step, no runtime dependencies. Edit a
@@ -67,16 +82,17 @@ index.html          page shell + SCRIPTS (the script load order)
 settings.html       settings panel page (needs server.py)
 server.py           serves the page, stores the panel's settings and uploads in ./data
 config.example.js   documented settings; copy to config.js (git-ignored)
+lang/               every UI text, one file per language (en.js is the fallback)
 core/
   settings.js       settings.*  every setting, declared once; builds CONFIG
-  i18n.js           LANG + shared UI strings (de/en)
+  i18n.js           LANG, i18n  picks the language from LOCALE
   ui.js             ui.*       DOM/HTML helpers, icons, time formatting
   entities.js       entities.* what HA entities mean: sensors, names, action domains
   ha-client.js      ha.*       Home Assistant websocket: states, forecast, history, services
-  demo.js           demo.*     fake data when TOKEN is empty
+  demo.js           demo.*     fake data without a token (or forced), set up by CONFIG.DEMO
   background.js     background.* draws custom backgrounds (kiosk and panel previews)
   dash.js           dash.*     view registry, navigation, startup
-panel/              the settings panel: form builder, pickers, background editor
+panel/              the settings panel: form builder, pickers, background editor, link builder
 views/              one self-contained file per view: home, weather, sensors, actions, alarm, winter
 assets/             style.css, icon tables, weather icons, vendored MDI font
 homeassistant/      HA packages (alarm.yaml)
@@ -108,12 +124,6 @@ then calls `dash.start()`.
            </div>`,
        },
 
-       // Read as this.t / view.t; English fills in missing keys.
-       strings: {
-         en: { title: "Plants" },
-         de: { title: "Pflanzen" },
-       },
-
        init() {
          // Once at startup: static texts, event listeners, timers.
          byId("plantsTitle").textContent = this.t.title;
@@ -130,26 +140,34 @@ then calls `dash.start()`.
    })();
    ```
 
-2. Add `"views/<name>.js"` to `SCRIPTS` in `index.html`.
-3. Add a `NAV` entry (`{ icon: "...", view: "<name>", label: "..." }`) to
-   `config.example.js`. Only views listed in `NAV` become pages.
-4. Add styles as a new view block in `assets/style.css`.
+2. Add its texts to each `lang/*.js` under its name (`plants: { title: "Plants" }`);
+   the view reads them as `this.t` / `view.t`.
+3. Add `"views/<name>.js"` to `SCRIPTS` in `index.html`.
+4. Add a side button for it (panel: *Buttons*, or `NAV` in `config.js`). Only
+   views with a button become pages.
+5. Add styles as a new view block in `assets/style.css`.
 
 A view with only an `overlay` and no `view` (like `views/alarm.js`) never gets a
 page. It can still react to state and open its overlay itself.
 
 ### Adding a setting
 
-Add one `setting(...)` line to a section in `core/settings.js`:
+Add one `setting(...)` line to a section in `core/settings.js`, and its label
+and help text to `panel.settings` in each `lang/*.js`:
 
 ```js
-setting("NIGHT_DIM", 0.4, "Dim at night", "How dark the screen gets after sunset.", { type: "range", min: 0, max: 1 }),
+setting("NIGHT_DIM", 0.4, { type: "range", min: 0, max: 1 }),
+```
+
+```js
+NIGHT_DIM: { label: "Dim at night", help: "How dark the screen gets after sunset." },
 ```
 
 It shows up in the panel with a matching control (the default's type picks
 it, or `meta.type`: entity, icon, color, range, list, ...), and its value is
 `CONFIG.NIGHT_DIM` everywhere. Then use it where it should make a difference.
-A new kind of control is one function in `CONTROLS` (`panel/panel.js`).
+A new kind of control is one function in `CONTROLS` (`panel/panel.js`); a new
+panel page that isn't settings goes into `panel.PAGES` (see `panel/link.js`).
 
 ### Other extension points
 
@@ -160,8 +178,9 @@ A new kind of control is one function in `CONTROLS` (`panel/panel.js`).
 - **Live data** (another subscription, a service call): add it to
   `core/ha-client.js` (plus a fake in `core/demo.js`), expose it on `ha`, and
   notify the views through the listeners passed to `ha.start()`.
-- **A UI language**: copy the `en` block in `core/i18n.js` and in each view's
-  `strings`. Views fall back to English for any key a language lacks.
+- **A UI language**: copy `lang/en.js` to `lang/<code>.js`, translate it, and
+  add it to `SCRIPTS` in `index.html` and to `settings.html`. Keys it lacks fall
+  back to English. It's picked by `LOCALE` (e.g. `fr-FR`).
 
 ### Formatting
 
