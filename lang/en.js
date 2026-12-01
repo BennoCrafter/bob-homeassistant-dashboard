@@ -129,6 +129,17 @@ LANGS.en = {
     show: "Show",
     otherEntity: "Another entity (e.g. a sensor.* reporting open/closed):",
     noSensorsFound: "No door/window sensors found in Home Assistant yet.",
+    home: {
+      preview: "Start screen preview",
+      position: "Position",
+      positions: { auto: "Automatic", top: "Top", center: "Middle", bottom: "Bottom" },
+      items: { clock: "Clock", date: "Date", alarm: "Alarm hint", weather: "Weather", badge: "Open sensors" },
+      drag: "Drag to reorder",
+      show: "Show",
+      left: "Left",
+      center: "Centre",
+      right: "Right",
+    },
     bg: {
       scene: "Painted scene (default)",
       new: "New",
@@ -187,6 +198,7 @@ LANGS.en = {
       connection: "Connection",
       sensors: "Doors & windows",
       home: "Home & weather",
+      start: "Start screen",
       nav: "Buttons",
       actions: "Actions",
       alarm: "Alarm",
@@ -207,6 +219,10 @@ LANGS.en = {
       HA_URL: { label: "Home Assistant URL", help: "Empty = the Home Assistant that serves this page." },
       TOKEN: { label: "Access token", help: "Long-lived token (HA profile → Security). Empty = demo mode." },
       LOCALE: { label: "Language", help: "Language of the dashboard and this panel, and the date/time format." },
+      HOME_LAYOUT: {
+        label: "Start screen",
+        help: "Drag to reorder; size and alignment per item. The preview shows changes at once, before saving. Automatic: centred, open sensors at the bottom.",
+      },
       SENSORS: {
         label: "Sensors",
         help: "Switch on the ones to show, each with an icon and name. None = every door/window/opening sensor.",

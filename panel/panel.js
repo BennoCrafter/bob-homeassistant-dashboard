@@ -71,10 +71,10 @@ const panel = (() => {
         {},
         el("input.range", {
           type: "range",
-          value,
           min: item.min ?? 0,
           max: item.max ?? 1,
           step: item.step ?? 0.01,
+          value, // after min and step, or it snaps to the default step's grid (1 -> 1.5 with min 0.5)
           oninput: (e) => {
             out.textContent = `${e.target.value}${item.unit || ""}`;
             onChange(Number(e.target.value));
@@ -319,6 +319,7 @@ const panel = (() => {
 
   const SECTION_ICONS = {
     connection: "lan-connect",
+    start: "view-dashboard-edit",
     sensors: "door",
     home: "home",
     nav: "gesture-tap-button",

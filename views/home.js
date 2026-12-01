@@ -31,6 +31,14 @@
         if (card) openTarget(card.querySelector(".count") ? undefined : card.dataset.id); // with the count: the list
       });
       addEventListener("resize", renderBadge); // whether the cards fit in one row
+      applyLayout(CONFIG.HOME_LAYOUT);
+      // The panel's start screen editor shows this page with ?preview=1 and sends its unsaved layout
+      if (new URLSearchParams(location.search).has("preview"))
+        addEventListener("message", (e) => {
+          if (e.origin !== location.origin || e.data?.type !== "home-layout") return;
+          applyLayout(e.data.layout);
+          renderBadge();
+        });
       tickClock();
       setInterval(tickClock, 1000);
     },
@@ -40,6 +48,32 @@
       renderBadge();
     },
   });
+
+  // HOME_LAYOUT onto the items: flex order, hidden, zoom and alignment. The badge (or its cards) sits
+  // at the bottom of the screen only while it's the last item.
+  const ITEMS = {
+    clock: ["clock"],
+    date: ["date"],
+    alarm: ["alarmHint"],
+    weather: ["weatherBtn"],
+    badge: ["badge", "openCards"],
+  };
+  function applyLayout(layout) {
+    const items = layout?.items || [];
+    const order = [...items.map((i) => i.id), ...Object.keys(ITEMS)].filter((id, i, all) => all.indexOf(id) === i);
+    order.forEach((id, index) => {
+      const item = items.find((i) => i.id === id) || {};
+      for (const elId of ITEMS[id] || []) {
+        const node = byId(elId);
+        node.style.order = index;
+        node.style.zoom = item.size ?? 1;
+        node.style.alignSelf = { left: "flex-start", right: "flex-end" }[item.align] || "";
+        node.classList.toggle("layout-off", item.show === false);
+        node.classList.toggle("layout-last", index === order.length - 1);
+      }
+    });
+    if (view.el) view.el.dataset.position = layout?.position || "auto";
+  }
 
   const clockFormat = new Intl.DateTimeFormat(CONFIG.LOCALE, { hour: "2-digit", minute: "2-digit" });
 

@@ -129,6 +129,17 @@ LANGS.de = {
     show: "Anzeigen",
     otherEntity: "Andere Entität (z. B. ein sensor.*, der offen/zu meldet):",
     noSensorsFound: "Noch keine Tür-/Fenstersensoren in Home Assistant gefunden.",
+    home: {
+      preview: "Vorschau des Startbildschirms",
+      position: "Position",
+      positions: { auto: "Automatisch", top: "Oben", center: "Mitte", bottom: "Unten" },
+      items: { clock: "Uhr", date: "Datum", alarm: "Wecker-Hinweis", weather: "Wetter", badge: "Offene Sensoren" },
+      drag: "Ziehen zum Sortieren",
+      show: "Anzeigen",
+      left: "Links",
+      center: "Mitte",
+      right: "Rechts",
+    },
     bg: {
       scene: "Gemalte Szene (Standard)",
       new: "Neu",
@@ -187,6 +198,7 @@ LANGS.de = {
       connection: "Verbindung",
       sensors: "Türen & Fenster",
       home: "Start & Wetter",
+      start: "Startbildschirm",
       nav: "Knöpfe",
       actions: "Aktionen",
       alarm: "Wecker",
@@ -209,6 +221,10 @@ LANGS.de = {
       LOCALE: {
         label: "Sprache",
         help: "Sprache des Dashboards und dieses Panels, und das Datums-/Zeitformat.",
+      },
+      HOME_LAYOUT: {
+        label: "Startbildschirm",
+        help: "Reihenfolge per Ziehen, Größe und Ausrichtung je Element. Die Vorschau zeigt Änderungen sofort, noch vor dem Speichern. Automatisch: alles mittig, offene Sensoren unten.",
       },
       SENSORS: {
         label: "Sensoren",

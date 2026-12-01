@@ -67,6 +67,22 @@ const settings = (() => {
       ]),
       group("background", [setting("BACKGROUND", { selected: "", list: [] }, { type: "backgrounds" })]),
     ]),
+    // The home view's items: order, shown, size (zoom) and alignment; position of the whole block
+    section("start", [
+      setting(
+        "HOME_LAYOUT",
+        {
+          position: "auto",
+          items: ["clock", "date", "alarm", "weather", "badge"].map((id) => ({
+            id,
+            show: true,
+            size: 1,
+            align: "center",
+          })),
+        },
+        { type: "home" },
+      ),
+    ]),
     section("nav", [
       setting(
         "NAV",

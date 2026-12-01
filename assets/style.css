@@ -366,7 +366,7 @@ nav a.active .mdi {
 
 .badge {
   position: relative;
-  margin-top: auto;
+  margin-top: 1.4vh;
   max-width: 100%;
   display: flex;
   flex-direction: column;
@@ -438,8 +438,28 @@ nav a.active .mdi {
   color: var(--open);
 }
 /* Two or more open: a card each, in up to two rows (views/home.js puts the count on the last one when more are open) */
-.open-cards {
+/* HOME_LAYOUT (views/home.js) */
+.layout-off {
+  display: none !important;
+}
+.view[data-view="home"][data-position="top"] {
+  justify-content: flex-start;
+}
+.view[data-view="home"][data-position="center"] {
+  justify-content: center;
+}
+.view[data-view="home"][data-position="bottom"] {
+  justify-content: flex-end;
+}
+.view[data-view="home"]:not([data-position="auto"]) .clock {
+  margin-top: 0;
+}
+/* As before the layout: the badge or its cards at the bottom while they come last */
+.view[data-view="home"][data-position="auto"] :is(.badge, .open-cards).layout-last {
   margin-top: auto;
+}
+.open-cards {
+  margin-top: 1.4vh;
   max-width: 100%;
   display: flex;
   flex-wrap: wrap;
