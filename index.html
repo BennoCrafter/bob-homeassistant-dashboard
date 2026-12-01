@@ -10,11 +10,33 @@
       // document itself, so edits never show up without bumping a "?v=" by hand.
       // Redirect once per load to a URL with a fresh timestamp - a guaranteed
       // cache miss - so the page always fetches its latest version on its own.
-      if (!location.search.includes("v=")) location.replace(location.pathname + "?v=" + Date.now());
+      // Keeps other parameters such as ?date= below.
+      if (!/[?&]v=/.test(location.search))
+        location.replace(location.pathname + (location.search ? location.search + "&" : "?") + "v=" + Date.now());
+
+      // ?date=24-12-2026 previews another day (e.g. Christmas Eve): the clock
+      // and everything date-based run on that day, at the real time of day.
+      // "since …" times are off by the same amount while previewing.
+      const previewDate = new URLSearchParams(location.search).get("date")?.match(/^(\d{1,2})-(\d{1,2})-(\d{4})$/);
+      if (previewDate) {
+        const RealDate = Date;
+        const [, day, month, year] = previewDate.map(Number);
+        const now = new RealDate();
+        const offset =
+          new RealDate(year, month - 1, day, now.getHours(), now.getMinutes(), now.getSeconds()) - now;
+        window.Date = class extends RealDate {
+          constructor(...args) {
+            super(...(args.length ? args : [RealDate.now() + offset]));
+          }
+          static now() {
+            return RealDate.now() + offset;
+          }
+        };
+      }
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Dancing+Script:wght@700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="assets/vendor/mdi/css/materialdesignicons.min.css" />
     <script>
       // Cache-busting: append a fresh timestamp so the Echo Show never uses stale copies
