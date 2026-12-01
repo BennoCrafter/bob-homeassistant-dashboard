@@ -102,6 +102,7 @@ LANGS.de = {
   panel: {
     title: "Einstellungen",
     openDashboard: "Dashboard öffnen",
+    save: "Speichern",
     saving: "Speichert …",
     saved: "Gespeichert",
     notSaved: (why) => `Nicht gespeichert (${why})`,

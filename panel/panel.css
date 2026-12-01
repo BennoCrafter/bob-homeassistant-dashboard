@@ -303,6 +303,10 @@ select.input option {
   background: var(--accent);
   border-color: transparent;
 }
+.btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
 .icon-btn {
   display: grid;
   place-items: center;

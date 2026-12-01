@@ -267,7 +267,7 @@
                       alert(T().uploadFailed(error.message));
                     }
                     redraw();
-                    box.dispatchEvent(new Event("change", { bubbles: true })); // saves, like any finished edit
+                    box.dispatchEvent(new Event("change", { bubbles: true })); // like any finished edit
                   },
                 }),
               ),

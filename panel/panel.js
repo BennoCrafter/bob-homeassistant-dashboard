@@ -234,6 +234,7 @@ const panel = (() => {
     document.documentElement.lang = lang;
     document.getElementById("title").textContent = T.title;
     document.getElementById("openDashboard").textContent = T.openDashboard;
+    document.getElementById("save").textContent = T.save;
     document
       .getElementById("side")
       .replaceChildren(
@@ -255,6 +256,12 @@ const panel = (() => {
     Object.fromEntries(items.filter((i) => !same(values[i.key], fileValues[i.key])).map((i) => [i.key, values[i.key]]));
   const dirty = () => !same(changes(), saved);
 
+  function updateSave() {
+    const isDirty = dirty();
+    document.getElementById("save").disabled = !isDirty;
+    if (isDirty && document.getElementById("status").classList.contains("ok")) setStatus("", "");
+  }
+
   function setStatus(state, message) {
     const status = document.getElementById("status");
     status.className = `status ${state}`;
@@ -275,6 +282,7 @@ const panel = (() => {
       if (!res?.ok) return setStatus("error", T.notSaved(res ? res.status : T.noConnection));
       saved = body;
       setStatus("ok", T.saved);
+      updateSave();
     });
   }
 
@@ -305,16 +313,21 @@ const panel = (() => {
     values = { ...clone(fileValues), ...clone(saved) };
     render();
     addEventListener("hashchange", render);
-    // Saved when a field is left or a choice made (change), or right after a button did something
+    // Saved only by the Save button or Cmd/Ctrl+S; any edit (typing, a choice, a list button) enables it
     const form = document.getElementById("form");
-    form.addEventListener("change", save);
-    form.addEventListener("input", updateWarnings);
-    form.addEventListener("click", (e) => e.target.closest("button") && setTimeout(save));
-    addEventListener("beforeunload", (e) => {
-      if (!dirty()) return;
-      save();
-      e.preventDefault();
+    form.addEventListener("input", () => {
+      updateWarnings();
+      updateSave();
     });
+    form.addEventListener("change", updateSave);
+    form.addEventListener("click", (e) => e.target.closest("button") && setTimeout(updateSave));
+    document.getElementById("save").addEventListener("click", save);
+    addEventListener("keydown", (e) => {
+      if (!(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== "s") return;
+      e.preventDefault();
+      save();
+    });
+    addEventListener("beforeunload", (e) => dirty() && e.preventDefault());
   }
 
   return {

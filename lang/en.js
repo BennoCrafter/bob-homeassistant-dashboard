@@ -102,6 +102,7 @@ LANGS.en = {
   panel: {
     title: "Settings",
     openDashboard: "Open dashboard",
+    save: "Save",
     saving: "Saving …",
     saved: "Saved",
     notSaved: (why) => `Not saved (${why})`,
