@@ -168,6 +168,10 @@ LANGS.de = {
       copied: "Kopiert.",
       openLink: "Öffnen",
     },
+    warnings: {
+      appleMusic:
+        "Dieser Lautsprecher kann keine Apple-Music-Links abspielen: Es bleibt still. Einen Music-Assistant-Player (mit dort verknüpftem Apple Music) oder einen Alexa-Media-Player-Lautsprecher wählen, oder eine Radio-Stream-URL mit Medientyp music.",
+    },
     sections: {
       connection: "Verbindung",
       sensors: "Türen & Fenster",
@@ -246,8 +250,14 @@ LANGS.de = {
         label: "Musik-Lautsprecher",
         help: "Schneemann gedrückt halten, um die Musik zu starten.",
       },
-      "WINTER_MUSIC.TYPE": { label: "Medientyp", help: "z. B. music, oder APPLE_MUSIC für einen Echo." },
-      "WINTER_MUSIC.ID": { label: "Medium", help: "Eine Stream-URL oder Playlist." },
+      "WINTER_MUSIC.TYPE": {
+        label: "Medientyp",
+        help: "music für eine Stream-URL, APPLE_MUSIC für Alexa Media Player. Music-Assistant-Player ignorieren ihn.",
+      },
+      "WINTER_MUSIC.ID": {
+        label: "Medium",
+        help: "Eine Radio-Stream-URL, oder mit einem Music-Assistant-Player z. B. ein Apple-Music-Playlist-Link.",
+      },
       "DEMO.FORCE": {
         label: "Demo-Modus erzwingen",
         help: "Unechte Daten auch mit Token. Ohne Token ist er immer an.",

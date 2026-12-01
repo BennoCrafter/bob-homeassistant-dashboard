@@ -70,6 +70,23 @@ The panel's *Link* page builds these; they work on any dashboard URL:
 Demo mode itself (fake sensors, weather, how often one opens) is set up under
 *Demo* in the panel.
 
+### Christmas music
+
+Holding the snowman plays `WINTER_MUSIC` on `WINTER_MUSIC.PLAYER` (panel:
+*Christmas*):
+
+- **A radio stream** works on most speakers: media type `music`, media a
+  stream URL (the default is a Christmas station).
+- **An Apple Music playlist** needs Music Assistant: install the *Music
+  Assistant* add-on and its integration in Home Assistant, link Apple Music
+  under its providers, and add your speaker as a player. Then pick Music
+  Assistant's entity for that speaker as the music speaker and paste the
+  `music.apple.com` playlist link as media. The dashboard plays through
+  `music_assistant.play_media` for such players.
+- Without a token or speaker, the page plays its own Jingle Bells music box.
+
+The panel warns when the chosen speaker can't play an Apple Music link.
+
 ## Development
 
 Plain HTML, CSS and JavaScript: no build step, no runtime dependencies. Edit a

@@ -3,7 +3,8 @@
 //
 // setting(key, default, meta): "ALARM.TIME" sets CONFIG.ALARM.TIME. Control: meta.type, else the default's type.
 // meta.type: entity, entities, icon, color, range, regex, list (meta.fields), sensors, backgrounds.
-// Other meta: min, max, step, unit, placeholder, options: [value, ...], secret, domain.
+// Other meta: min, max, step, unit, placeholder, options: [value, ...], secret, domain,
+// check(values, states) -> a key of panel.warnings in lang/*.js, shown under the setting.
 const settings = (() => {
   const setting = (key, value, meta = {}) => ({ key, default: value, ...meta });
   const section = (id, items) => ({ id, items });
@@ -72,7 +73,16 @@ const settings = (() => {
       setting("WINTER", "auto", { options: ["auto", true, false] }),
       setting("WINTER_MUSIC.PLAYER", "media_player.bedroom", entity("media_player")),
       setting("WINTER_MUSIC.TYPE", "music"),
-      setting("WINTER_MUSIC.ID", "https://s1-webradio.antenne.de/weihnachts-hits"),
+      setting("WINTER_MUSIC.ID", "https://s1-webradio.antenne.de/weihnachts-hits", {
+        check(values, states) {
+          const player = states[values["WINTER_MUSIC.PLAYER"]]?.attributes;
+          const appleMusic =
+            /music\.apple\.com/.test(values["WINTER_MUSIC.ID"]) || values["WINTER_MUSIC.TYPE"] === "APPLE_MUSIC";
+          // Music Assistant (mass_player_type) and Alexa Media Player (last_called) can play it
+          if (appleMusic && player && !("mass_player_type" in player) && !("last_called" in player))
+            return "appleMusic";
+        },
+      }),
     ]),
     section("demo", [
       setting("DEMO.FORCE", false),

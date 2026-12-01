@@ -167,6 +167,10 @@ LANGS.en = {
       copied: "Copied.",
       openLink: "Open",
     },
+    warnings: {
+      appleMusic:
+        "This speaker can't play Apple Music links: it plays nothing. Use a Music Assistant player (with Apple Music linked there) or an Alexa Media Player speaker, or a radio stream URL with media type music.",
+    },
     sections: {
       connection: "Connection",
       sensors: "Doors & windows",
@@ -239,8 +243,14 @@ LANGS.en = {
         options: { auto: "1 Dec – 6 Jan", true: "Always", false: "Never" },
       },
       "WINTER_MUSIC.PLAYER": { label: "Music speaker", help: "Hold the snowman to start the music." },
-      "WINTER_MUSIC.TYPE": { label: "Media type", help: "e.g. music, or APPLE_MUSIC for an Echo." },
-      "WINTER_MUSIC.ID": { label: "Media", help: "A stream URL or playlist." },
+      "WINTER_MUSIC.TYPE": {
+        label: "Media type",
+        help: "music for a stream URL, APPLE_MUSIC for Alexa Media Player. Ignored by Music Assistant players.",
+      },
+      "WINTER_MUSIC.ID": {
+        label: "Media",
+        help: "A radio stream URL, or with a Music Assistant player e.g. an Apple Music playlist link.",
+      },
       "DEMO.FORCE": {
         label: "Force demo mode",
         help: "Fake data even with a token set. Without a token it's always on.",

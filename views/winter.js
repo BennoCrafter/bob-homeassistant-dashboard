@@ -117,7 +117,10 @@
       [26, 40, "#6fa8ff"],
       [13, 44, p.red],
     ]
-      .map(([x, y, c], i) => `<circle class="tree-bulb" cx="${x}" cy="${y}" r="1.4" fill="${c}" style="animation-delay:${-i * 0.37}s"/>`)
+      .map(
+        ([x, y, c], i) =>
+          `<circle class="tree-bulb" cx="${x}" cy="${y}" r="1.4" fill="${c}" style="animation-delay:${-i * 0.37}s"/>`,
+      )
       .join("");
     return `<svg viewBox="0 0 34 56" aria-hidden="true">
       <rect x="15" y="44" width="4" height="6" fill="#6b4630"/>
@@ -147,7 +150,6 @@
         </div>
         <div class="greeting glass" id="greeting" aria-hidden="true"></div>`,
     },
-
 
     init() {
       byId("snowman").setAttribute("aria-label", this.t.snowman);
@@ -231,7 +233,8 @@
     const sparkles = trail
       ? setInterval(() => {
           const box = sleigh.querySelector("svg").getBoundingClientRect();
-          if (box.right > 0 && box.left < innerWidth) spark("sparkle", box.right - box.width * 0.12, box.top + box.height * 0.65);
+          if (box.right > 0 && box.left < innerWidth)
+            spark("sparkle", box.right - box.width * 0.12, box.top + box.height * 0.65);
         }, 70)
       : null;
     sleigh.addEventListener("animationend", function landed(e) {
@@ -265,9 +268,7 @@
     }
     if (trick === "countdown") say(seasonGreeting());
     if (trick === "chat") {
-      const lines = document.documentElement.classList.contains("real-snow")
-        ? [view.t.realSnow]
-        : view.t.chat;
+      const lines = document.documentElement.classList.contains("real-snow") ? [view.t.realSnow] : view.t.chat;
       say(lines[Math.floor(Math.random() * lines.length)]);
     }
   }
@@ -429,13 +430,17 @@
     function play() {
       if (!useSpeaker()) return musicBox.start();
       const { PLAYER, TYPE, ID } = settings();
+      // A Music Assistant player takes its own play_media, which resolves e.g. Apple Music playlist links
+      const viaMusicAssistant = "mass_player_type" in (ha.states[PLAYER]?.attributes || {});
       return Promise.resolve()
         .then(() =>
           ha.request({
             type: "call_service",
-            domain: "media_player",
+            domain: viaMusicAssistant ? "music_assistant" : "media_player",
             service: "play_media",
-            service_data: { media_content_type: TYPE, media_content_id: ID },
+            service_data: viaMusicAssistant
+              ? { media_id: ID, enqueue: "replace" }
+              : { media_content_type: TYPE, media_content_id: ID },
             target: { entity_id: PLAYER },
           }),
         )
@@ -526,11 +531,7 @@
       `<i style="${position}--bulb:${COLORS[i % COLORS.length]};--i:${i};--r:${(Math.random() * 3).toFixed(2)}"></i>`;
 
     function targets() {
-      return [
-        ...document.querySelectorAll('.view:not([data-view="home"]):not([hidden])'),
-        byId("badge"),
-        byId("nav"),
-      ];
+      return [...document.querySelectorAll('.view:not([data-view="home"]):not([hidden])'), byId("badge"), byId("nav")];
     }
 
     function update() {

@@ -180,6 +180,7 @@
       if (first && Object.keys(ha.states).length) {
         first = false;
         redraws.forEach((draw) => draw());
+        panel.updateWarnings(); // checks that look at entities, e.g. what a speaker can play
       }
     },
     onForecast() {},

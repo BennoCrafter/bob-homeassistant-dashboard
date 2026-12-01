@@ -175,7 +175,19 @@ const panel = (() => {
   /* ---------- Pages ---------- */
   const PAGES = []; // { id, label: () => text, render: () => element }, listed after the settings sections
 
+  let checks = []; // [item, warning element] for the settings on screen with a check()
+
+  function updateWarnings() {
+    for (const [item, warning] of checks) {
+      const key = item.check(values, ha.states);
+      warning.hidden = !key;
+      warning.textContent = key ? T.warnings[key] : "";
+    }
+  }
+
   function renderSettings(section) {
+    checks = section.items.filter((item) => item.check).map((item) => [item, el("p.warn", { hidden: true })]);
+    const warningOf = (item) => checks.find(([checked]) => checked === item)?.[1];
     return el(
       "section.page",
       {},
@@ -189,6 +201,7 @@ const panel = (() => {
             {},
             el("label", {}, text(item.key).label || item.key),
             text(item.key).help && el("p.help", {}, text(item.key).help),
+            warningOf(item),
           ),
           el(
             "div.row-control",
@@ -229,6 +242,7 @@ const panel = (() => {
       ),
     );
     document.getElementById("form").replaceChildren(current.render());
+    updateWarnings();
   }
 
   function setLang(code) {
@@ -304,6 +318,7 @@ const panel = (() => {
     // Saved when a field is left or a choice made (change), or right after a button did something
     const form = document.getElementById("form");
     form.addEventListener("change", save);
+    form.addEventListener("input", updateWarnings);
     form.addEventListener("click", (e) => e.target.closest("button") && setTimeout(save));
     addEventListener("beforeunload", (e) => {
       if (!dirty()) return;
@@ -319,6 +334,7 @@ const panel = (() => {
     mdi,
     control,
     start,
+    updateWarnings,
     texts: () => T,
     values: () => values,
   };
