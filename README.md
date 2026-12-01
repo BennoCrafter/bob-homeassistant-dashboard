@@ -197,7 +197,8 @@ panel page that isn't settings goes into `panel.PAGES` (see `panel/link.js`).
   notify the pages through an event of `ha.on()` (`states`, `forecast`, `status`, `connected`).
 - **A UI language**: copy `lang/en.js` to `lang/<code>.js`, translate it, and
   add it to `SCRIPTS` in `index.html` and to `settings.html`. Keys it lacks fall
-  back to English. It's picked by `LOCALE` (e.g. `fr-FR`).
+  back to English. Its `locales` (e.g. `{ "fr-FR": "Français" }`) are what the
+  panel offers for `LOCALE`, which picks the language.
 
 ### Formatting
 

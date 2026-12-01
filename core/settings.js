@@ -2,7 +2,7 @@
 // Texts: lang/*.js under panel.settings.<key>. Value: the panel's (api/settings.js), else config.js, else the default.
 //
 // setting(key, default, meta): "ALARM.TIME" sets CONFIG.ALARM.TIME. Control: meta.type, else the default's type.
-// meta.type: entity, entities, icon, color, range, regex, list (meta.fields), sensors, backgrounds.
+// meta.type: entity, entities, icon, color, range, regex, locale, list (meta.fields), sensors, backgrounds.
 // Other meta: min, max, step, unit, placeholder, options: [value, ...], secret, domain,
 // check(values, states) -> a key of panel.warnings in lang/*.js, shown under the setting.
 const settings = (() => {
@@ -14,7 +14,7 @@ const settings = (() => {
     section("connection", [
       setting("HA_URL", "", { placeholder: "http://192.168.1.10:8123" }),
       setting("TOKEN", "", { secret: true }),
-      setting("LOCALE", "en", { placeholder: "en, en-US, de-DE" }),
+      setting("LOCALE", "en-US", { type: "locale" }),
     ]),
     section("sensors", [
       setting("SENSORS", [], { type: "sensors" }),

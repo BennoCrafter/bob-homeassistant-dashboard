@@ -1,5 +1,6 @@
 var LANGS = LANGS || {};
 LANGS.de = {
+  locales: { "de-DE": "Deutsch (Deutschland)", "de-AT": "Deutsch (Österreich)", "de-CH": "Deutsch (Schweiz)" },
   pageTitle: "Zuhause",
   viewsLabel: "Ansichten",
 
@@ -101,7 +102,6 @@ LANGS.de = {
   panel: {
     title: "Einstellungen",
     openDashboard: "Dashboard öffnen",
-    language: "Sprache",
     saving: "Speichert …",
     saved: "Gespeichert",
     notSaved: (why) => `Nicht gespeichert (${why})`,
@@ -187,7 +187,7 @@ LANGS.de = {
       TOKEN: { label: "Zugriffstoken", help: "Langlebiger Token (HA-Profil → Sicherheit). Leer = Demo-Modus." },
       LOCALE: {
         label: "Sprache",
-        help: "de-… zeigt Deutsch, alles andere Englisch. Bestimmt auch das Datums-/Zeitformat.",
+        help: "Sprache des Dashboards und dieses Panels, und das Datums-/Zeitformat.",
       },
       SENSORS: {
         label: "Sensoren",

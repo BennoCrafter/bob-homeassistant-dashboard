@@ -104,6 +104,18 @@ const panel = (() => {
       );
     },
 
+    // The locales the lang/*.js files list; switches the panel's language right away
+    locale: (item, value, onChange) => {
+      const labels = Object.assign({}, ...Object.values(LANGS).map((l) => l.locales));
+      const options = Object.keys(labels);
+      // An unlisted value (e.g. "de" from an older config.js) shows as its language's first locale
+      const shown = options.includes(value) ? value : options.find((o) => langOf(o) === langOf(value));
+      return CONTROLS.select({ ...item, options, labels }, shown, (v) => {
+        onChange(v);
+        setLang(langOf(v));
+      });
+    },
+
     color: (item, value, onChange) =>
       el("input.color", { type: "color", value: value || "#000000", oninput: (e) => onChange(e.target.value) }),
 
@@ -227,20 +239,6 @@ const panel = (() => {
       .replaceChildren(
         ...pages.map((p) => el("a", { href: `#${p.id}`, className: p === current ? "active" : "" }, p.label())),
       );
-    document.getElementById("langSwitch").replaceChildren(
-      ...Object.keys(LANGS).map((code) =>
-        el(
-          "button",
-          {
-            type: "button",
-            className: code === lang ? "active" : "",
-            title: T.language,
-            onclick: () => setLang(code),
-          },
-          code.toUpperCase(),
-        ),
-      ),
-    );
     document.getElementById("form").replaceChildren(current.render());
     updateWarnings();
   }
@@ -248,10 +246,6 @@ const panel = (() => {
   function setLang(code) {
     lang = code;
     T = i18nFor(code).panel;
-    try {
-      localStorage.setItem("panelLang", code);
-    } catch {}
-    setStatus("", "");
     render();
   }
 
@@ -296,11 +290,7 @@ const panel = (() => {
   }
 
   async function start() {
-    let stored;
-    try {
-      stored = localStorage.getItem("panelLang");
-    } catch {}
-    lang = LANGS[stored] ? stored : LANG;
+    lang = LANG; // CONFIG.LOCALE, which already has the saved settings
     T = i18nFor(lang).panel;
     readFileValues();
     const res = await fetch("api/settings", { cache: "no-store" }).catch(() => null);

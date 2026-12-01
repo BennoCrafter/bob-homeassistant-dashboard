@@ -76,25 +76,6 @@ h1 {
 .status.error {
   color: var(--error);
 }
-.lang-switch {
-  display: flex;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  overflow: hidden;
-}
-.lang-switch button {
-  padding: 4px 10px;
-  border: 0;
-  background: none;
-  color: var(--muted);
-  font-weight: 700;
-  font-size: 0.85rem;
-  cursor: pointer;
-}
-.lang-switch button.active {
-  background: var(--surface-2);
-  color: #fff;
-}
 
 /* ---------- Layout ---------- */
 .layout {

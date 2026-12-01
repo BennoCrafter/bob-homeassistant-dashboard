@@ -33,8 +33,8 @@ const CONFIG = {
   ACTIONS: [],
 
   // Also picks the UI language: "de-..." -> German, anything else -> English.
-  // To add another UI language, see STRINGS in core/i18n.js.
-  LOCALE: "en",
+  // Listed in the panel: the `locales` of each lang/*.js.
+  LOCALE: "en-US",
 
   // Stripped out of sensor names wherever they're displayed (friendly_name).
   // e.g. "Bathroom window sensor" -> "Bathroom window". Set to null to disable.

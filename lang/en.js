@@ -1,6 +1,8 @@
 // English, and the fallback for any key another language lacks.
 var LANGS = LANGS || {};
 LANGS.en = {
+  // The LOCALE values this language offers in the panel, with their names there.
+  locales: { "en-US": "English (US)", "en-GB": "English (UK)" },
   pageTitle: "Home",
   viewsLabel: "Views",
 
@@ -100,7 +102,6 @@ LANGS.en = {
   panel: {
     title: "Settings",
     openDashboard: "Open dashboard",
-    language: "Language",
     saving: "Saving …",
     saved: "Saved",
     notSaved: (why) => `Not saved (${why})`,
@@ -184,7 +185,7 @@ LANGS.en = {
     settings: {
       HA_URL: { label: "Home Assistant URL", help: "Empty = the Home Assistant that serves this page." },
       TOKEN: { label: "Access token", help: "Long-lived token (HA profile → Security). Empty = demo mode." },
-      LOCALE: { label: "Language", help: "de-… shows German, anything else English. Also sets the date/time format." },
+      LOCALE: { label: "Language", help: "Language of the dashboard and this panel, and the date/time format." },
       SENSORS: {
         label: "Sensors",
         help: "Switch on the ones to show, each with an icon and name. None = every door/window/opening sensor.",
