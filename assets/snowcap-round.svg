@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -8 100 108" preserveAspectRatio="none">
+  <!-- Snow on a round button: the base follows the circle's top (centre 50,50, r 50). -->
+  <path fill="#d1e0f5" d="M13 16.5 A50 50 0 0 1 87 16.5 C82 7 72 -1 61 -2 C54 -4.5 45 -4.5 38 -2 C27 -1 18 7 13 16.5 Z"/>
+  <path fill="#fff" d="M15.5 13.5 C21 5.5 29 -1.5 38 -3.2 C45 -5.8 54 -5.8 61 -3.2 C71 -1.5 79 5.5 84.5 13.5 C70 3.5 30 3.5 15.5 13.5 Z"/>
+</svg>

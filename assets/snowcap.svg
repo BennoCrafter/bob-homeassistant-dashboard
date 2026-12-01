@@ -1,4 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 16" preserveAspectRatio="none">
-  <path fill="#d1e0f5" d="M0 8 C14 3 28 2 42 5 C56 8 68 1 84 2 C100 3 108 7 122 6 C138 5 150 3 160 8 V13 H124 C123 16 119 16 118 13 H66 C65 15 62 15 61 13 H0 Z"/>
-  <path fill="#fff" d="M0 7 C14 2 28 1 42 4 C56 7 68 0 84 1 C100 2 108 6 122 5 C138 4 150 2 160 7 V10.5 C120 12 40 12 0 10.5 Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 20" preserveAspectRatio="none">
+  <!-- One drift across the whole card, thinning to nothing at the rounded corners; its base (y 16) lies on the card's top edge. -->
+  <path fill="#d1e0f5" d="M0 16 C20 12 40 8 70 8 C95 8 105 4 135 5 C165 6 175 9 205 8 C235 7 250 3 280 4 C310 5 330 9 355 10 C375 11 390 14 400 16 Z"/>
+  <path fill="#fff" d="M2 14.5 C20 11 40 6.5 70 6.5 C95 6.5 105 2.5 135 3.5 C165 4.5 175 7.5 205 6.5 C235 5.5 250 1.5 280 2.5 C310 3.5 330 7.5 355 8.5 C375 9.5 388 12.5 398 14.5 C300 15.5 100 15.5 2 14.5 Z"/>
 </svg>
