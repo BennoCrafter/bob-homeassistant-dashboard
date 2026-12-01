@@ -153,6 +153,33 @@ const settings = (() => {
   if (typeof CONFIG === "undefined") globalThis.CONFIG = {};
   const file = structuredClone(CONFIG);
   apply(CONFIG, saved);
+  applyLink(CONFIG, new URLSearchParams(location.search));
+
+  // Options a link can carry (the panel's link builder makes them):
+  // ?view=sensors  ?demo=1  ?sensors=8 (demo sensors)  ?open=3 (that many open, no flipping)
+  function applyLink(config, params) {
+    if (params.get("view")) config.START_VIEW = params.get("view");
+    if (params.get("demo") === "1") config.DEMO.FORCE = true;
+    const count = parseInt(params.get("sensors"));
+    if (count >= 0) {
+      config.SENSORS = [];
+      const list = config.DEMO.SENSORS;
+      config.DEMO.SENSORS = Array.from(
+        { length: count },
+        (_, i) =>
+          list[i] || {
+            name: `${i % 3 ? "Window" : "Door"} ${i + 1}`,
+            type: i % 3 ? "window" : "door",
+            start: "random",
+          },
+      );
+    }
+    const open = parseInt(params.get("open"));
+    if (open >= 0) {
+      config.DEMO.OPEN = open;
+      config.DEMO.FLIP_SECONDS = 0;
+    }
+  }
 
   return { SECTIONS, file, saved, apply };
 })();

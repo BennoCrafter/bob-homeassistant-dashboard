@@ -576,3 +576,23 @@ select.input option {
     position: static;
   }
 }
+
+/* ---------- Link builder (panel/link.js) ---------- */
+.link-out {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+}
+.link-out .input {
+  flex: 1;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 0.85rem;
+}
+.input.date {
+  width: auto;
+}
+@media (max-width: 760px) {
+  .link-out {
+    flex-wrap: wrap;
+  }
+}

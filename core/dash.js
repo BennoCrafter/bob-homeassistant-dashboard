@@ -38,6 +38,7 @@ const dash = (() => {
 
   // Whether `name` is a swipeable view (i.e. listed in CONFIG.NAV).
   const hasView = (name) => viewOrder.includes(name);
+  const startView = () => (hasView(CONFIG.START_VIEW) ? CONFIG.START_VIEW : "home");
 
   // Track position for view `index`, shifted by `dragPx` while a finger drags it.
   const trackTransform = (index, dragPx) => `translateX(calc(${-100 * index}% - ${8 * index}vw + ${dragPx}px))`;
@@ -158,7 +159,8 @@ const dash = (() => {
     let idleTimer;
     const resetIdle = () => {
       clearTimeout(idleTimer);
-      if (CONFIG.RETURN_HOME_AFTER > 0) idleTimer = setTimeout(() => showView("home"), CONFIG.RETURN_HOME_AFTER * 1000);
+      if (CONFIG.RETURN_HOME_AFTER > 0)
+        idleTimer = setTimeout(() => showView(startView()), CONFIG.RETURN_HOME_AFTER * 1000);
     };
     ["pointerdown", "keydown"].forEach((ev) => document.addEventListener(ev, resetIdle));
   }
@@ -174,7 +176,7 @@ const dash = (() => {
     initIdleReturn();
 
     views.forEach((view) => view.init?.());
-    showView("home");
+    showView(startView());
     setInterval(render, 30000); // keep "since …" texts fresh
     // Served by server.py: reload when the settings panel saves
     if (typeof SETTINGS_VERSION !== "undefined")

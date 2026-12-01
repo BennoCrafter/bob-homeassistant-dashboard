@@ -219,22 +219,20 @@ const panel = (() => {
       .replaceChildren(
         ...pages.map((p) => el("a", { href: `#${p.id}`, className: p === current ? "active" : "" }, p.label())),
       );
-    document
-      .getElementById("langSwitch")
-      .replaceChildren(
-        ...Object.keys(LANGS).map((code) =>
-          el(
-            "button",
-            {
-              type: "button",
-              className: code === lang ? "active" : "",
-              title: T.language,
-              onclick: () => setLang(code),
-            },
-            code.toUpperCase(),
-          ),
+    document.getElementById("langSwitch").replaceChildren(
+      ...Object.keys(LANGS).map((code) =>
+        el(
+          "button",
+          {
+            type: "button",
+            className: code === lang ? "active" : "",
+            title: T.language,
+            onclick: () => setLang(code),
+          },
+          code.toUpperCase(),
         ),
-      );
+      ),
+    );
     document.getElementById("form").replaceChildren(current.render());
   }
 

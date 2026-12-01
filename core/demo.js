@@ -48,7 +48,8 @@ const demo = (() => {
           "random",
         ])
       : DEMO.SENSORS.map((s, i) => [`binary_sensor.${slug(s.name, i)}`, s.name, s.type, s.start]);
-    fakeSensors.forEach(([entityId, name, deviceClass, start]) => {
+    fakeSensors.forEach(([entityId, name, deviceClass, start], i) => {
+      if (DEMO.OPEN != null) start = i < DEMO.OPEN ? "open" : "closed"; // ?open=N
       const now = Date.now();
       // Fabricate a plausible 24h open/close history: starts closed, then
       // alternates open/closed with random (but short) open stretches, until
