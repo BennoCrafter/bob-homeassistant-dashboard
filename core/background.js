@@ -3,7 +3,7 @@
 //
 // A background: { id, name, pattern: glow | aurora | orbs | linear, colors: [2-5 colours, the first
 //   is the backdrop], grain: 0-1, softness: 0-1, angle: -180..180,
-//   image: { url, blur: px, dim: 0-1, tint: 0-1 } | null }. With an image, the pattern lies over
+//   image: { url, blur: px, dim: 0-1, tint: 0-1, x, y: focus 0-100 %, zoom: 1-5 } | null }. With an image, the pattern lies over
 //   it at `tint` opacity. Soft shapes are radial gradients, not blur filters: nothing to recompute
 //   while the views move over them.
 const background = (() => {
@@ -41,10 +41,12 @@ const background = (() => {
     };
   }
 
-  // Fine noise as an SVG turbulence tile
-  const noise = `url("data:image/svg+xml,${encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 1.4 -0.2"/></filter><rect width="100%" height="100%" filter="url(#n)"/></svg>`,
-  )}")`;
+  // Fine noise as an SVG turbulence tile, light and dark grey (overlay blending leaves mid-grey unchanged,
+  // so the speckles have to vary in brightness to show)
+  // Single quotes: it goes into a style="…" attribute
+  const noise = `url('data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" stitchTiles="stitch"/><feColorMatrix values="1.5 0 0 0 -0.25 1.5 0 0 0 -0.25 1.5 0 0 0 -0.25 0 0 0 0 1"/></filter><rect width="100%" height="100%" filter="url(#n)"/></svg>`,
+  )}')`;
 
   // A colour fading out from its centre; softness moves where the fade starts
   const spot = (w, h, x, y, color, softness) =>
@@ -87,6 +89,14 @@ const background = (() => {
       .join(", ");
   }
 
+  // The image cropped around its focus point (x, y in %), zoomed in from there
+  function imageStyle({ url, blur = 0, x = 50, y = 50, zoom = 1 }) {
+    return (
+      `background-image:url('${encodeURI(url)}');filter:blur(${blur}px);background-position:${x}% ${y}%;` +
+      `transform-origin:${x}% ${y}%;transform:scale(${(1.08 * zoom).toFixed(3)})` // 1.08: the blur's soft edges off-screen
+    );
+  }
+
   // Draws `bg` into `el` (made position: relative/absolute by the caller)
   function render(el, bg) {
     bg = migrate(bg);
@@ -97,7 +107,7 @@ const background = (() => {
     el.style.backgroundColor = bg.colors[0];
     el.innerHTML =
       (image
-        ? `<div class="cbg-image" style="background-image:url('${encodeURI(image)}');filter:blur(${bg.image.blur || 0}px)"></div>` +
+        ? `<div class="cbg-image" style="${imageStyle(bg.image)}"></div>` +
           `<div class="cbg-layer" style="background:rgba(0,0,0,${bg.image.dim || 0})"></div>`
         : "") +
       `<div class="cbg-layer" style="${rotate}background:${paint(bg)};opacity:${image ? (bg.image.tint ?? 0) : 1}"></div>` +

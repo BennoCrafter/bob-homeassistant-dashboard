@@ -163,6 +163,8 @@
       setInterval(apply, 10 * 60 * 1000); // the kiosk runs for weeks: switch on/off on 1 Dec and 7 Jan
     },
 
+    onPreview: () => apply(), // the panel's background preview turns Christmas mode off
+
     render() {
       const weather = ha.states[CONFIG.WEATHER];
       const real = !!weather && REAL_SNOW.includes(weather.state);

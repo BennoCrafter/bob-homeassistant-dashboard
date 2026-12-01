@@ -164,6 +164,8 @@ LANGS.en = {
       randomPalette: "Random colours",
       grain: "Grain",
       softness: "Softness",
+      zoom: "Zoom",
+      dragImage: "Drag the image in the preview to move it; the mouse wheel zooms.",
       image: "Image",
       blur: "Blur",
       darken: "Darken",

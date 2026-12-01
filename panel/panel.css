@@ -825,16 +825,18 @@ h1 {
   gap: 10px;
 }
 .field {
-  flex: 1 1 170px;
   display: flex;
   flex-direction: column;
   gap: 4px;
   min-width: 0;
 }
-.field.wide {
+.list-fields .field {
+  flex: 1 1 170px;
+}
+.list-fields .field.wide {
   flex: 3 1 280px;
 }
-.field.field-toggle {
+.list-fields .field.field-toggle {
   flex: 0 0 auto;
   margin-left: auto;
 }
@@ -953,7 +955,6 @@ h1 {
 .cbg-image {
   background-size: cover;
   background-position: center;
-  transform: scale(1.08);
 }
 .cbg-grain {
   mix-blend-mode: overlay;
@@ -1012,8 +1013,20 @@ h1 {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.bg-scene {
-  background: linear-gradient(#14130c 60%, #283420 85%), #14130c;
+.bg-thumb > svg {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+}
+.bg-drag {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  cursor: grab;
+  touch-action: none;
+}
+.bg-drag:active {
+  cursor: grabbing;
 }
 .bg-new {
   background: var(--field-bg);
@@ -1033,9 +1046,7 @@ h1 {
   top: 80px;
   align-self: start;
 }
-.bg-preview {
-  position: relative;
-  aspect-ratio: 16 / 10;
+.bg-stage .live-stage {
   border-radius: 22px;
   box-shadow:
     inset 0 0 0 1px rgba(255, 255, 255, 0.15),

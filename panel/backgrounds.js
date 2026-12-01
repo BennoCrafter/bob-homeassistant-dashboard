@@ -30,12 +30,19 @@
   const removeFile = (url) =>
     url && fetch(`api/backgrounds/${url.split("/").pop()}`, { method: "DELETE", headers: { "X-Dashboard": "1" } });
 
+  // The painted scene's sky, sun and hills, as index.html draws them
+  const SCENE = `<svg viewBox="0 0 960 480" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="960" height="480" fill="#14130c"/><circle cx="860" cy="30" r="170" fill="#b65b33"/><path d="M0,430 C160,410 320,446 480,428 C640,411 780,448 960,421 L960,480 L0,480 Z" fill="#20291a"/><path d="M0,465 C220,452 540,476 960,458 L960,480 L0,480 Z" fill="#283420"/></svg>`;
+
   const thumb = (bg, className = "bg-thumb") => {
     const node = el(`div.${className}`);
     if (bg) background.render(node, bg);
-    else node.classList.add("bg-scene");
+    else node.innerHTML = SCENE;
     return node;
   };
+
+  // The real home screen on `bg` (Christmas mode off, or it would hide the background)
+  const live = (bg) =>
+    panel.livePreview({ config: () => ({ WINTER: false, BACKGROUND: { selected: bg.id, list: [bg] } }) });
 
   CONTROLS.backgrounds = (item, value, onChange) => {
     const state = clone(value?.list ? value : { selected: "", list: [] });
@@ -116,7 +123,7 @@
       return el(
         "div.bg-editor",
         {},
-        thumb(bg, "bg-preview"),
+        el("div.bg-stage", {}, live(bg).el),
         el(
           "div.bg-fields",
           {},
@@ -128,16 +135,49 @@
     }
 
     function editor(bg) {
-      const preview = thumb(bg, "bg-preview");
-      const tint = () => preview.style.setProperty("--glow", bg.colors.at(-1));
+      const preview = live(bg);
+      const tint = () => preview.el.style.setProperty("--glow", bg.colors.at(-1));
       tint();
       // Sliders and colours repaint the preview only; structural edits redraw the editor
       const refresh = () => {
-        background.render(preview, bg);
+        preview.send();
         tint();
         patterns.replaceChildren(...patternChoices());
         emit();
       };
+      // With an image: drag it in the preview to move its focus point, the wheel zooms
+      if (bg.image) {
+        const drag = el("div.bg-drag", { title: T().dragImage });
+        drag.addEventListener("pointerdown", (e) => {
+          drag.setPointerCapture(e.pointerId);
+          let last = [e.clientX, e.clientY];
+          const move = (ev) => {
+            const { width, height } = drag.getBoundingClientRect();
+            const zoom = bg.image.zoom || 1;
+            // The image follows the pointer, so the focus moves the other way
+            const clamp = (v) => Math.round(Math.max(0, Math.min(100, v)) * 10) / 10;
+            bg.image.x = clamp((bg.image.x ?? 50) - ((ev.clientX - last[0]) / width) * (100 / zoom));
+            bg.image.y = clamp((bg.image.y ?? 50) - ((ev.clientY - last[1]) / height) * (100 / zoom));
+            last = [ev.clientX, ev.clientY];
+            refresh();
+          };
+          const up = () => drag.removeEventListener("pointermove", move);
+          drag.addEventListener("pointermove", move);
+          drag.addEventListener("pointerup", up, { once: true });
+          drag.addEventListener("pointercancel", up, { once: true });
+        });
+        drag.addEventListener(
+          "wheel",
+          (e) => {
+            e.preventDefault();
+            bg.image.zoom = Math.round(Math.max(1, Math.min(5, (bg.image.zoom || 1) - e.deltaY / 500)) * 100) / 100;
+            refresh();
+            zoomSlider.querySelector("input").value = bg.image.zoom;
+          },
+          { passive: false },
+        );
+        preview.el.append(drag);
+      }
       const redraw = () => {
         emit();
         draw();
@@ -220,10 +260,22 @@
         ),
       );
 
+      let zoomSlider;
       const image = bg.image
         ? el(
             "div.bg-fields",
             {},
+            (zoomSlider = slider(
+              "magnify-plus-outline",
+              T().zoom,
+              1,
+              5,
+              0.05,
+              "×",
+              bg.image.zoom || 1,
+              (v) => (bg.image.zoom = v),
+            )),
+            el("p.help", {}, T().dragImage),
             slider("blur", T().blur, 0, 40, 1, "px", bg.image.blur, (v) => (bg.image.blur = v)),
             slider("brightness-4", T().darken, 0, 0.9, 0.01, "", bg.image.dim, (v) => (bg.image.dim = v)),
             slider("palette", T().tint, 0, 1, 0.01, "", bg.image.tint ?? 0, (v) => (bg.image.tint = v)),
@@ -297,7 +349,7 @@
           ),
         ),
       );
-      return el("div.bg-editor", {}, el("div.bg-stage", {}, preview), fields);
+      return el("div.bg-editor", {}, el("div.bg-stage", {}, preview.el), fields);
     }
 
     draw();

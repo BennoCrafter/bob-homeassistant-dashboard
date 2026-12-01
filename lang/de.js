@@ -164,6 +164,8 @@ LANGS.de = {
       randomPalette: "Zufällige Farben",
       grain: "Körnung",
       softness: "Weichheit",
+      zoom: "Zoom",
+      dragImage: "Bild in der Vorschau ziehen zum Verschieben, Mausrad zum Zoomen.",
       image: "Bild",
       blur: "Unschärfe",
       darken: "Abdunkeln",

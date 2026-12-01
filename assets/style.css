@@ -130,7 +130,6 @@ body::after {
 .cbg-image {
   background-size: cover;
   background-position: center;
-  transform: scale(1.08); /* the blur's soft edges stay off-screen */
 }
 .cbg-grain {
   mix-blend-mode: overlay;
