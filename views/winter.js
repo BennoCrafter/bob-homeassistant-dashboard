@@ -151,7 +151,7 @@
           </svg>
           <button class="snowman" id="snowman" type="button">${snowmanSvg()}</button>
         </div>
-        <div class="greeting" id="greeting" aria-hidden="true"></div>`,
+        <div class="greeting glass" id="greeting" aria-hidden="true"></div>`,
     },
 
     strings: {
@@ -186,7 +186,7 @@
     init() {
       byId("snowman").setAttribute("aria-label", this.t.snowman);
       initHold(byId("snowman"));
-      byId("greeting").textContent = this.t.merry;
+      byId("greeting").innerHTML = `<span>${esc(this.t.merry)}</span>`;
       byId("date").insertAdjacentHTML("afterend", `<div class="eve-greeting eve-only">${esc(this.t.merry)}</div>`);
       addEventListener("resize", () => lights.update());
       initStars();
@@ -258,11 +258,23 @@
     );
   }
 
-  function flySleigh() {
+  // `trail`: gold sparkles behind it (during the Christmas show).
+  function flySleigh(trail = false) {
     const sleigh = byId("sleigh");
     if (reducedMotion.matches || sleigh.classList.contains("flying")) return;
     sleigh.classList.add("flying");
-    sleigh.addEventListener("animationend", () => sleigh.classList.remove("flying"), { once: true });
+    const sparkles = trail
+      ? setInterval(() => {
+          const box = sleigh.querySelector("svg").getBoundingClientRect();
+          if (box.right > 0 && box.left < innerWidth) spark("sparkle", box.right - box.width * 0.12, box.top + box.height * 0.65);
+        }, 70)
+      : null;
+    sleigh.addEventListener("animationend", function landed(e) {
+      if (e.target !== sleigh) return; // the reindeer's own animations bubble up too
+      sleigh.removeEventListener("animationend", landed);
+      sleigh.classList.remove("flying");
+      clearInterval(sparkles);
+    });
   }
 
   /* ---------- Snowman tricks ---------- */
@@ -393,29 +405,14 @@
     }
   }
 
-  // ~45 s: snow-globe shake and blizzard, the sleigh swoops past twice
-  // trailing sparkles, then the greeting bursts out of a star shower.
+  // ~45 s: a blizzard, the sleigh flies its usual route twice trailing
+  // sparkles, then the greeting appears out of a star shower.
   function celebrate() {
     if (reducedMotion.matches) return;
-    // Timed, not animate(): animationend bubbles up to <html> from every bulb and tile.
-    const root = document.documentElement;
-    root.classList.add("globe-shake");
-    setTimeout(() => root.classList.remove("globe-shake"), 3000);
     snow.blizzard(18);
-    setTimeout(swoop, 4000);
+    setTimeout(() => flySleigh(true), 3000);
+    setTimeout(() => flySleigh(true), 20000);
     setTimeout(greet, 21000);
-  }
-
-  function swoop() {
-    const sleigh = byId("sleigh");
-    sleigh.classList.remove("flying");
-    animate(sleigh, "swoop");
-    const trail = setInterval(() => {
-      const box = sleigh.querySelector("svg").getBoundingClientRect();
-      if (box.right < 0 || box.left > innerWidth) return;
-      spark("sparkle", box.right - box.width * 0.12, box.top + box.height * 0.65);
-    }, 70);
-    sleigh.addEventListener("animationend", () => clearInterval(trail), { once: true });
   }
 
   function greet() {
@@ -540,11 +537,22 @@
   })();
 
   /* ---------- Fairy lights ---------- */
-  // Strung along the top of every card and down the sidebar while the music
-  // plays, and all day on 24 December. Rebuilt only when a card's size changes.
+  // Strung along the top of every card and down the sidebar, and circling the
+  // clock, while the music plays and all day on 24 December. The strings are
+  // rebuilt only when a card's size changes; the blink pattern changes every
+  // few seconds (CSS, [data-lights] on <html>).
   const lights = (() => {
     const COLORS = ["#ff5a5a", "#ffcc59", "#6fdc8c", "#6fa8ff", "#ff8fd0"];
-    const SPACING = 38; // px, half a wave of the wire (assets/lights-wire.svg)
+    const SPACING = 44; // px, half a wave of the wire (assets/lights-wire.svg)
+    const PATTERNS = ["chase", "alternate", "wave", "twinkle"];
+    const RING_BULBS = 28,
+      RING_TURN = 40000; // ms per lap around the clock
+    let patternTimer,
+      ringFrame,
+      lastSpin = 0;
+
+    const bulb = (i, position = "") =>
+      `<i style="${position}--bulb:${COLORS[i % COLORS.length]};--i:${i};--r:${(Math.random() * 3).toFixed(2)}"></i>`;
 
     function targets() {
       return [
@@ -555,9 +563,21 @@
     }
 
     function update() {
-      const root = document.documentElement.classList;
-      const on = root.contains("winter") && (root.contains("music-on") || root.contains("christmas-eve"));
-      if (!on) return document.querySelectorAll(".lights").forEach((el) => el.remove());
+      const root = document.documentElement;
+      const on =
+        root.classList.contains("winter") &&
+        (root.classList.contains("music-on") || root.classList.contains("christmas-eve"));
+      if (!on) {
+        clearInterval(patternTimer);
+        patternTimer = null;
+        return document.querySelectorAll(".lights").forEach((el) => el.remove());
+      }
+      if (!patternTimer) {
+        let next = 0;
+        const cycle = () => (root.dataset.lights = PATTERNS[next++ % PATTERNS.length]);
+        cycle();
+        patternTimer = setInterval(cycle, 9000);
+      }
       targets().forEach((el) => {
         const vertical = el.id === "nav";
         const length = vertical ? el.offsetHeight : el.offsetWidth;
@@ -573,12 +593,46 @@
         let bulbs = "";
         for (let i = 0; i < count; i++) {
           const along = 15 + i * SPACING + SPACING / 2;
-          const across = i % 2 ? 0 : 7; // the wire's dips and peaks
-          const position = vertical ? `top:${along}px;left:${across}px` : `left:${along}px;top:${across}px`;
-          bulbs += `<i style="${position};--bulb:${COLORS[i % COLORS.length]};animation-delay:${i * 45}ms,${-Math.random() * 3}s"></i>`;
+          const across = i % 2 ? 1 : 10; // the wire's peaks and dips
+          bulbs += bulb(i, vertical ? `top:${along}px;left:${across}px;` : `left:${along}px;top:${across}px;`);
         }
         string.innerHTML = bulbs;
         el.appendChild(string);
+      });
+      updateRing();
+    }
+
+    function updateRing() {
+      const home = document.querySelector('.view[data-view="home"]');
+      if (!home.querySelector(":scope > .ring")) {
+        const ring = document.createElement("div");
+        ring.className = "lights ring";
+        ring.setAttribute("aria-hidden", "true");
+        ring.innerHTML = Array.from({ length: RING_BULBS }, (_, i) => bulb(i)).join("");
+        home.appendChild(ring);
+      }
+      ringFrame ??= requestAnimationFrame(spinRing);
+    }
+
+    // Moves the ring's bulbs along an ellipse around the clock, ~30 fps.
+    function spinRing(time) {
+      const ring = document.querySelector(".lights.ring");
+      if (!ring) return (ringFrame = null);
+      ringFrame = requestAnimationFrame(spinRing);
+      if (time - lastSpin < 33) return;
+      lastSpin = time;
+      const clock = byId("clock").getBoundingClientRect(),
+        home = ring.parentElement.getBoundingClientRect();
+      if (!clock.width) return;
+      const cx = clock.left - home.left + clock.width / 2,
+        cy = clock.top - home.top + clock.height / 2;
+      const rx = clock.width / 2 + 40,
+        ry = clock.height / 2 + 8;
+      const turn = ((time % RING_TURN) / RING_TURN) * Math.PI * 2;
+      ring.querySelectorAll("i").forEach((el, i) => {
+        const angle = turn + (i / RING_BULBS) * Math.PI * 2;
+        el.style.left = `${cx + Math.cos(angle) * rx}px`;
+        el.style.top = `${cy + Math.sin(angle) * ry}px`;
       });
     }
 
