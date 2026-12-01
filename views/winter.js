@@ -469,6 +469,7 @@
     function start(id) {
       if (!/^https?:\/\//.test(id) || /music\.apple\.com/.test(id)) return musicBox.start();
       audio = new Audio(id);
+      audio.loop = true; // a song file ends, unlike a stream
       return audio.play().catch(() => {
         audio = null;
         return musicBox.start();
