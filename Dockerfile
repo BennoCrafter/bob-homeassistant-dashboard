@@ -4,4 +4,4 @@ RUN apk add --no-cache tzdata
 WORKDIR /app
 COPY . .
 EXPOSE 80
-CMD ["python3", "server.py", "--port", "80", "--data", "/app/data"]
+CMD ["python3", "server/server.py", "--port", "80", "--data", "/app/data"]

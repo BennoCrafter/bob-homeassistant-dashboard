@@ -48,7 +48,7 @@ After a `git pull`, run `docker compose up -d --build` again.
 Anyone who can reach the port can read the token (the page needs it to talk to
 Home Assistant), so keep it on your LAN.
 
-Without Docker: `python3 server.py` (port 8004, data in `./data`).
+Without Docker: `python3 server/server.py` (port 8004, data in `./data`).
 
 Served as plain files (from `/config/www` above), the panel isn't available:
 configure everything in `config.js`.
@@ -105,8 +105,10 @@ file and reload the page.
 ```
 index.html          page shell + SCRIPTS (the script load order)
 settings.html       settings panel page (needs server.py)
-server.py           serves the page, stores the panel's settings and uploads in ./data
-alarm.py            the alarm clock: rings the speaker through HA's REST API, /api/alarm
+server/
+  server.py         serves the page, stores the panel's settings and uploads in ./data
+  alarm.py          the alarm clock: rings the speaker through HA's REST API, /api/alarm
+  tests/            the server's tests
 config.example.js   documented settings; copy to config.js (git-ignored)
 lang/               every UI text, one file per language (en.js is the fallback)
 core/
@@ -220,8 +222,8 @@ Assistant's web-served `www` folder.
 
 ### Testing
 
-`python3 -m unittest discover tests` tests `server.py` (saving, password,
-uploads). For the page, run `python3 server.py` with an empty `TOKEN` (demo
+`python3 -m unittest discover server/tests` tests the server (saving, password,
+uploads, alarm). For the page, run `python3 server/server.py` with an empty `TOKEN` (demo
 mode) and open `/` and `/settings`.
 
 ## License

@@ -1,4 +1,4 @@
-"""python3 -m unittest discover tests"""
+"""python3 -m unittest discover server/tests"""
 
 import json
 import sys
@@ -7,7 +7,7 @@ import time
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  # server/
 import alarm  # noqa: E402
 
 SOUNDS = [

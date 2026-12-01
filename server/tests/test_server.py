@@ -1,4 +1,4 @@
-"""python3 -m unittest discover tests"""
+"""python3 -m unittest discover server/tests"""
 
 import base64
 import json
@@ -11,7 +11,7 @@ from pathlib import Path
 
 import sys
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  # server/
 import server  # noqa: E402
 
 
@@ -49,7 +49,7 @@ class ServerTest(unittest.TestCase):
         self.assertEqual(self.request("POST", "/api/alarm", json.dumps({"time": "6"}).encode())[0], 400)
         status, body = self.request("GET", "/api/alarm")
         self.assertEqual((status, json.loads(body)["on"], json.loads(body)["ringing"]), (200, True, False))
-        self.assertEqual(self.request("GET", "/alarm.py")[0], 404)
+        self.assertEqual(self.request("GET", "/server/alarm.py")[0], 404)
 
     def test_save_and_load(self):
         self.assertEqual(self.save({"LOCATION": "Berlin"})[0], 200)

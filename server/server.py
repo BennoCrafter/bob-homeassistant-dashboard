@@ -21,7 +21,7 @@ from urllib.parse import unquote
 
 from alarm import Alarm, read_config
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parent.parent  # the project: the page files and config.js
 MAX_SETTINGS = 512 * 1024
 MAX_IMAGE = 10 * 1024 * 1024
 IMAGE_TYPES = {"image/webp": ".webp", "image/jpeg": ".jpg", "image/png": ".png"}
@@ -134,7 +134,7 @@ class Handler(SimpleHTTPRequestHandler):
             self.path = "/settings.html"
         # Only the page's own files: not the data folder (bar the images), the server or git
         top = path.lstrip("/").split("/")[0]
-        if top in (".git", "server.py", "alarm.py", "tests", "data") and not path.startswith("/data/backgrounds/"):
+        if top in (".git", "server", "data") and not path.startswith("/data/backgrounds/"):
             return self.send_error(404)
         if path.startswith("/data/backgrounds/"):
             self.directory = str(self.store.data.parent)
