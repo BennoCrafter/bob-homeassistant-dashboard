@@ -22,7 +22,6 @@
         <div class="open-cards" id="openCards" hidden></div>`,
     },
 
-
     init() {
       byId("weatherBtn").setAttribute("aria-label", this.t.weatherLabel);
       byId("weatherBtn").addEventListener("click", () => dash.showView("weather"));
@@ -78,8 +77,17 @@
   }
 
   // Two or more open get a card each, newest first, in up to two rows; the last card shows the count if some don't fit.
+  let lastBadge;
   function renderBadge() {
     const ids = entities.sensorIds().sort(entities.compareSensors);
+    // Other entities change all the time (a playing speaker every few seconds): skip the layout work then
+    const key = JSON.stringify([
+      ids.map((id) => [id, ha.states[id].state, ha.states[id].last_changed]),
+      innerWidth,
+      innerHeight,
+    ]);
+    if (key === lastBadge) return;
+    lastBadge = key;
     const openIds = ids.filter((id) => entities.isOpen(ha.states[id]));
     const anyOpen = openIds.length > 0;
     byId("badge").classList.toggle("is-open", anyOpen);

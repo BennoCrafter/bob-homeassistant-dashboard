@@ -162,7 +162,8 @@ const dash = (() => {
           (r) => r.text(),
           () => SETTINGS_VERSION,
         );
-        if (version !== SETTINGS_VERSION) location.reload();
+        // Not mid-song: reloading would cut off the Christmas music; it reloads once that stops
+        if (version !== SETTINGS_VERSION && !document.documentElement.classList.contains("music-on")) location.reload();
       }, 10000);
 
     ha.start({
