@@ -147,6 +147,39 @@ const dash = (() => {
       },
       true,
     );
+
+    // One view over: +1 next, -1 previous
+    const step = (direction) =>
+      showView(viewOrder[Math.min(viewOrder.length - 1, Math.max(0, currentIndex + direction))]);
+    // Trackpads: a two-finger sideways swipe arrives as horizontal wheel events, one step per gesture
+    // (the gesture's momentum keeps sending events, so it's done once they pause)
+    let wheelX = 0,
+      wheelDone = false,
+      wheelTimer;
+    viewport.addEventListener(
+      "wheel",
+      (e) => {
+        if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return; // vertical: let the panel scroll
+        e.preventDefault(); // no browser back/forward gesture
+        clearTimeout(wheelTimer);
+        wheelTimer = setTimeout(() => ((wheelX = 0), (wheelDone = false)), 200);
+        if (wheelDone) return;
+        wheelX += e.deltaX;
+        if (Math.abs(wheelX) < 60) return;
+        wheelDone = true;
+        step(Math.sign(wheelX));
+      },
+      { passive: false },
+    );
+    // A mouse's back/forward side buttons, and the arrow keys
+    addEventListener("mouseup", (e) => {
+      if (e.button !== 3 && e.button !== 4) return;
+      e.preventDefault(); // instead of the browser's history back/forward
+      step(e.button === 4 ? 1 : -1);
+    });
+    addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight" || e.key === "ArrowLeft") step(e.key === "ArrowRight" ? 1 : -1);
+    });
   }
 
   function initIdleReturn() {
@@ -156,7 +189,7 @@ const dash = (() => {
       if (CONFIG.RETURN_HOME_AFTER > 0)
         idleTimer = setTimeout(() => showView(startView()), CONFIG.RETURN_HOME_AFTER * 1000);
     };
-    ["pointerdown", "keydown"].forEach((ev) => document.addEventListener(ev, resetIdle));
+    ["pointerdown", "keydown", "wheel"].forEach((ev) => document.addEventListener(ev, resetIdle));
   }
 
   /* ---------- Start ---------- */

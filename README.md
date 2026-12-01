@@ -3,7 +3,7 @@
 Custom full-kiosk dashboard for Home Assistant, shown full-screen on a wall
 tablet or Echo Show: a clock/weather home screen, a door/window sensor overview
 with 24h history, and a grid of action buttons (lights, switches, scripts) —
-swipeable, no build step, no dependencies. A small server (`server/`, Python
+swipeable (touch, mouse, trackpad, arrow keys), no build step, no dependencies. A small server (`server/`, Python
 standard library) serves it, keeps its settings and runs the alarm clock.
 
 ## Setup
