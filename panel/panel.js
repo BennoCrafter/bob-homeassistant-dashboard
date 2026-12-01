@@ -254,13 +254,13 @@ const panel = (() => {
     }
   }
 
-  function renderSettings(section, shown = section.items) {
+  function renderSettings(section, shown = section.items, title = T.sections[section.id]) {
     checks.push(...shown.filter((item) => item.check).map((item) => [item, el("p.warn", { hidden: true })]));
     const warningOf = (item) => checks.find(([checked]) => checked === item)?.[1];
     return el(
       "section.page",
       {},
-      el("h2", {}, T.sections[section.id]),
+      el("h2", {}, title),
       shown.map((item) =>
         el(
           "div.row",
@@ -297,37 +297,62 @@ const panel = (() => {
     sensors: "door",
     home: "home",
     nav: "gesture-tap-button",
+    actions: "toggle-switch-outline",
     alarm: "alarm",
     winter: "pine-tree",
     demo: "flask-outline",
     panel: "lock-outline",
   };
 
+  // A section with groups is a sidebar entry with one sub-page per group; the entry opens the first one
+  const sectionPages = () =>
+    settings.SECTIONS.map((s) => ({
+      id: s.id,
+      icon: SECTION_ICONS[s.id],
+      label: () => T.sections[s.id],
+      render: () => renderSettings(s),
+      subs: s.groups?.map((g) => {
+        const label = () => T.groups[`${s.id}.${g.id}`] || g.id;
+        return { id: `${s.id}-${g.id}`, label, render: () => renderSettings(s, g.items, label()) };
+      }),
+    }));
+
   function render() {
-    const pages = [
-      ...settings.SECTIONS.map((s) => ({
-        id: s.id,
-        icon: SECTION_ICONS[s.id],
-        label: () => T.sections[s.id],
-        render: () => renderSettings(s),
-      })),
-      ...PAGES,
-    ];
+    const pages = [...sectionPages(), ...PAGES];
+    const all = pages.flatMap((p) => (p.subs ? p.subs.map((sub) => ({ ...sub, parent: p })) : [p]));
     const search = document.getElementById("search");
     const query = search.value.trim();
-    const current = query ? null : pages.find((p) => p.id === location.hash.slice(1)) || pages[0];
+    const hash = location.hash.slice(1);
+    const current = query ? null : all.find((p) => p.id === hash || p.parent?.id === hash) || all[0];
     checks = [];
     document.documentElement.lang = lang;
     document.getElementById("title").textContent = T.title;
     document.getElementById("openDashboard").textContent = T.openDashboard;
     document.getElementById("save").textContent = T.save;
-    document
-      .getElementById("side")
-      .replaceChildren(
-        ...pages.map((p) =>
-          el("a", { href: `#${p.id}`, className: p === current ? "active" : "" }, p.icon && mdi(p.icon), p.label()),
-        ),
-      );
+    document.getElementById("side").replaceChildren(
+      ...pages.map((p) => {
+        const active = p === current || current?.parent === p;
+        const link = el(
+          "a",
+          { href: `#${p.subs?.[0].id || p.id}`, className: active ? "active" : "" },
+          p.icon && mdi(p.icon),
+          p.label(),
+        );
+        if (!p.subs) return link;
+        return el(
+          "div.side-group",
+          {},
+          link,
+          p.subs.map((sub) =>
+            el(
+              "a.sub",
+              { href: `#${sub.id}`, className: `sub ${sub.id === current?.id ? "current" : ""}` },
+              sub.label(),
+            ),
+          ),
+        );
+      }),
+    );
     search.placeholder = T.search;
     document.getElementById("form").replaceChildren(current ? current.render() : renderSearch(query));
     updateWarnings();

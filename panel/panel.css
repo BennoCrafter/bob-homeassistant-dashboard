@@ -134,14 +134,36 @@ h1 {
   background: var(--field-bg);
   color: #fff;
 }
-.side a.active {
+.side > a.active,
+.side-group > a.active:only-child {
   background: rgba(42, 167, 214, 0.16);
   color: #fff;
   box-shadow: inset 3px 0 0 var(--accent);
 }
+.side-group > a.active {
+  color: #fff;
+}
 .side a.active .mdi {
   color: var(--accent);
   opacity: 1;
+}
+.side-group {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.side a.sub {
+  margin-left: 21px;
+  padding: 5px 10px 5px 16px;
+  border-left: 1px solid var(--line);
+  border-radius: 0 8px 8px 0;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+.side a.sub.current {
+  color: #fff;
+  border-left-color: var(--accent);
+  background: var(--field-bg);
 }
 .results {
   display: flex;
