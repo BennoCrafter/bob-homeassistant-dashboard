@@ -490,7 +490,11 @@ const panel = (() => {
   // The keys whose value differs from the default
   const changes = () =>
     Object.fromEntries(items.filter((i) => !same(values[i.key], defaults[i.key])).map((i) => [i.key, values[i.key]]));
-  const dirty = () => !same(changes(), saved);
+  // Key by key: settings.json may list them in another order than the panel does
+  const dirty = () => {
+    const now = changes();
+    return [...new Set([...Object.keys(now), ...Object.keys(saved)])].some((key) => !same(now[key], saved[key]));
+  };
 
   // The bottom bar with Discard / Save shows while something isn't saved
   function updateSave() {
