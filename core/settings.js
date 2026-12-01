@@ -16,7 +16,7 @@
 //            "entity", "entities", "icon", "color", "range", "regex",
 //            "list" (with fields: [setting(...)]), "sensors", "backgrounds"
 //
-// Exposes CONFIG and settings.{ SECTIONS, saved, apply }.
+// Exposes CONFIG and settings.{ SECTIONS, file, saved, apply }.
 const settings = (() => {
   const setting = (key, value, label, help = "", meta = {}) => ({ key, default: value, label, help, ...meta });
   const section = (id, label, items) => ({ id, label, items });
@@ -188,7 +188,8 @@ const settings = (() => {
 
   // config.js is optional now; its `const CONFIG` can't be redeclared, so fill it in place.
   if (typeof CONFIG === "undefined") globalThis.CONFIG = {};
+  const file = structuredClone(CONFIG); // config.js as written, for the panel
   apply(CONFIG, saved);
 
-  return { SECTIONS, saved, apply };
+  return { SECTIONS, file, saved, apply };
 })();

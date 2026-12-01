@@ -132,7 +132,12 @@ class Handler(SimpleHTTPRequestHandler):
             return self.send_body(self.store.version().encode(), "text/plain")
         if path == "/api/settings":
             return self.check_auth() and self.send_json(self.store.load())
-        if path in ("/settings", "/settings/", "/settings.html"):
+        if self.path.split("?")[0] == "/settings/":  # its relative links need /settings
+            self.send_response(301)
+            self.send_header("Location", "/settings")
+            self.send_header("Content-Length", "0")
+            return self.end_headers()
+        if path in ("/settings", "/settings.html"):
             if not self.check_auth():
                 return
             self.path = "/settings.html"

@@ -105,6 +105,7 @@ const entities = (() => {
   const isNight = () => ha.states["sun.sun"]?.state === "below_horizon";
 
   return {
+    OPENING_CLASSES,
     domainOf,
     stateStatus,
     sensorStatus,

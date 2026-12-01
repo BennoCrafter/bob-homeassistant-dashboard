@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>Dashboard settings</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="assets/vendor/mdi/css/materialdesignicons.min.css" />
+    <link rel="stylesheet" href="panel/panel.css" />
+  </head>
+  <body>
+    <div class="grain" aria-hidden="true"></div>
+    <header class="top">
+      <h1>Settings</h1>
+      <a class="btn" href="./">Open dashboard</a>
+    </header>
+    <nav class="tabs glass" id="tabs" aria-label="Sections"></nav>
+    <main id="form"></main>
+    <div class="savebar glass" id="savebar" hidden>
+      <span id="saveText">Unsaved changes</span>
+      <button type="button" class="btn" id="discard">Discard</button>
+      <button type="button" class="btn primary" id="save">Save</button>
+    </div>
+
+    <!-- Same settings list as the dashboard (core/settings.js), and its Home Assistant
+         connection for the entity pickers (panel/pickers.js) -->
+    <script src="config.js"></script>
+    <script src="api/settings.js"></script>
+    <script src="core/settings.js"></script>
+    <script src="core/i18n.js"></script>
+    <script src="assets/icons.js"></script>
+    <script src="core/ui.js"></script>
+    <script src="core/entities.js"></script>
+    <script src="core/ha-client.js"></script>
+    <script src="core/demo.js"></script>
+    <script src="panel/panel.js"></script>
+    <script src="panel/pickers.js"></script>
+  </body>
+</html>
