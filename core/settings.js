@@ -55,9 +55,9 @@ const settings = (() => {
         setting("WEATHER", "weather.forecast_home", entity("weather")),
         setting("LOCATION", ""),
         setting("FORECAST_DAYS", 6, { min: 1, max: 10 }),
+        setting("RETURN_HOME_AFTER", 30, { unit: "s", min: 0, max: 3600 }),
       ]),
       group("background", [setting("BACKGROUND", { selected: "", list: [] }, { type: "backgrounds" })]),
-      group("behavior", [setting("RETURN_HOME_AFTER", 30, { unit: "s", min: 0, max: 3600 })]),
     ]),
     section("nav", [
       setting(
@@ -118,66 +118,58 @@ const settings = (() => {
       ]),
     ]),
     section("winter", [
-      group("mode", [setting("WINTER", "auto", { options: ["auto", true, false] })]),
-      group("music", [
-        setting("WINTER_MUSIC.PLAYER", "media_player.bedroom", entity("media_player")),
-        setting("WINTER_MUSIC.ID", "https://s1-webradio.antenne.de/weihnachts-hits", {
-          check(values, states) {
-            const player = states[values["WINTER_MUSIC.PLAYER"]]?.attributes;
-            const appleMusic = /music\.apple\.com/.test(values["WINTER_MUSIC.ID"]);
-            // Music Assistant (mass_player_type) and Alexa Media Player (last_called) can play it
-            if (appleMusic && player && !("mass_player_type" in player) && !("last_called" in player))
-              return "appleMusic";
-          },
-        }),
-        setting("WINTER_MUSIC.VOLUME", 0.3, { type: "range", min: 0, max: 1, step: 0.05 }),
-        setting("WINTER_MUSIC.SHUFFLE", false),
-      ]),
+      setting("WINTER", "auto", { options: ["auto", true, false] }),
+      setting("WINTER_MUSIC.PLAYER", "media_player.bedroom", entity("media_player")),
+      setting("WINTER_MUSIC.ID", "https://s1-webradio.antenne.de/weihnachts-hits", {
+        check(values, states) {
+          const player = states[values["WINTER_MUSIC.PLAYER"]]?.attributes;
+          const appleMusic = /music\.apple\.com/.test(values["WINTER_MUSIC.ID"]);
+          // Music Assistant (mass_player_type) and Alexa Media Player (last_called) can play it
+          if (appleMusic && player && !("mass_player_type" in player) && !("last_called" in player))
+            return "appleMusic";
+        },
+      }),
+      setting("WINTER_MUSIC.VOLUME", 0.3, { type: "range", min: 0, max: 1, step: 0.05 }),
+      setting("WINTER_MUSIC.SHUFFLE", false),
     ]),
     section("demo", [
-      group("general", [
-        setting("DEMO.FORCE", false),
-        setting("DEMO.FLIP_SECONDS", 8, { unit: "s", min: 0, max: 3600 }),
-      ]),
-      group("sensors", [
-        setting(
-          "DEMO.SENSORS",
-          [
-            { name: "Front door", type: "door", start: "random" },
-            { name: "Patio door", type: "door", start: "random" },
-            { name: "Kitchen window", type: "window", start: "random" },
-            { name: "Bathroom window", type: "window", start: "random" },
-            { name: "Garage", type: "garage_door", start: "random" },
-            { name: "Bedroom window", type: "window", start: "random" },
+      setting("DEMO.FORCE", false),
+      setting("DEMO.FLIP_SECONDS", 8, { unit: "s", min: 0, max: 3600 }),
+      setting(
+        "DEMO.SENSORS",
+        [
+          { name: "Front door", type: "door", start: "random" },
+          { name: "Patio door", type: "door", start: "random" },
+          { name: "Kitchen window", type: "window", start: "random" },
+          { name: "Bathroom window", type: "window", start: "random" },
+          { name: "Garage", type: "garage_door", start: "random" },
+          { name: "Bedroom window", type: "window", start: "random" },
+        ],
+        {
+          type: "list",
+          fields: [
+            setting("name", ""),
+            setting("type", "window", { options: ["door", "window", "garage_door"] }),
+            setting("start", "random", { options: ["random", "open", "closed"] }),
           ],
-          {
-            type: "list",
-            fields: [
-              setting("name", ""),
-              setting("type", "window", { options: ["door", "window", "garage_door"] }),
-              setting("start", "random", { options: ["random", "open", "closed"] }),
-            ],
-          },
-        ),
-      ]),
-      group("weather", [
-        setting("DEMO.WEATHER", "partlycloudy", {
-          options: [
-            "sunny",
-            "partlycloudy",
-            "cloudy",
-            "rainy",
-            "pouring",
-            "lightning-rainy",
-            "snowy",
-            "snowy-rainy",
-            "fog",
-            "windy",
-            "clear-night",
-          ],
-        }),
-        setting("DEMO.TEMPERATURE", 17, { unit: "°C", min: -30, max: 45 }),
-      ]),
+        },
+      ),
+      setting("DEMO.WEATHER", "partlycloudy", {
+        options: [
+          "sunny",
+          "partlycloudy",
+          "cloudy",
+          "rainy",
+          "pouring",
+          "lightning-rainy",
+          "snowy",
+          "snowy-rainy",
+          "fog",
+          "windy",
+          "clear-night",
+        ],
+      }),
+      setting("DEMO.TEMPERATURE", 17, { unit: "°C", min: -30, max: 45 }),
     ]),
     section("panel", [setting("PANEL_PASSWORD", "", { secret: true })]),
   ];

@@ -328,26 +328,64 @@ const panel = (() => {
     panel: "lock-outline",
   };
 
-  // A section with groups is a sidebar entry with one sub-page per group; the entry opens the first one
+  // One page per section; a section's groups are blocks on it, and sidebar links under it jump to them
   const sectionPages = () =>
-    settings.SECTIONS.map((s) => ({
-      id: s.id,
-      icon: SECTION_ICONS[s.id],
-      label: () => T.sections[s.id],
-      render: () => renderSettings(s),
-      subs: s.groups?.map((g) => {
-        const label = () => T.groups[`${s.id}.${g.id}`] || g.id;
-        return { id: `${s.id}-${g.id}`, label, render: () => renderSettings(s, g.items, label()) };
-      }),
-    }));
+    settings.SECTIONS.map((s) => {
+      const subs = s.groups?.map((g) => ({ id: `${s.id}-${g.id}`, label: () => T.groups[`${s.id}.${g.id}`] || g.id }));
+      return {
+        id: s.id,
+        icon: SECTION_ICONS[s.id],
+        label: () => T.sections[s.id],
+        subs,
+        render: () =>
+          s.groups
+            ? el(
+                "div.results",
+                {},
+                s.groups.map((g, i) =>
+                  el("div", { id: subs[i].id, className: "group-anchor" }, renderSettings(s, g.items, subs[i].label())),
+                ),
+              )
+            : renderSettings(s),
+      };
+    });
+
+  // The page a hash shows ("sensors" or one of its groups, "sensors-look"); null while searching
+  function pageFor(hash) {
+    const pages = [...sectionPages(), ...PAGES];
+    return pages.find((p) => p.id === hash || p.subs?.some((sub) => sub.id === hash)) || pages[0];
+  }
+  let shownPage = null;
+
+  // Highlights the sidebar link of the group on screen
+  let spy;
+  function watchGroups() {
+    spy?.disconnect();
+    spy = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.filter((e) => e.isIntersecting).map((e) => e.target.id);
+        if (!visible.length) return;
+        document
+          .querySelectorAll(".side a.sub")
+          .forEach((a) => a.classList.toggle("current", a.getAttribute("href") === `#${visible[0]}`));
+      },
+      { rootMargin: "-80px 0px -55% 0px" },
+    );
+    document.querySelectorAll(".group-anchor").forEach((node) => spy.observe(node));
+  }
+
+  function scrollToHash() {
+    const target = document.getElementById(location.hash.slice(1));
+    if (target?.classList.contains("group-anchor")) target.scrollIntoView({ behavior: "smooth", block: "start" });
+    else scrollTo({ top: 0 });
+  }
 
   function render() {
     const pages = [...sectionPages(), ...PAGES];
-    const all = pages.flatMap((p) => (p.subs ? p.subs.map((sub) => ({ ...sub, parent: p })) : [p]));
     const search = document.getElementById("search");
     const query = search.value.trim();
-    const hash = location.hash.slice(1);
-    const current = query ? null : all.find((p) => p.id === hash || p.parent?.id === hash) || all[0];
+    const current = query ? null : pageFor(location.hash.slice(1));
+    shownPage = current?.id;
     checks = [];
     document.documentElement.lang = lang;
     document.getElementById("title").textContent = T.title;
@@ -357,31 +395,21 @@ const panel = (() => {
     document.getElementById("unsavedText").textContent = T.unsaved;
     document.getElementById("side").replaceChildren(
       ...pages.map((p) => {
-        const active = p === current || current?.parent === p;
-        const link = el(
-          "a",
-          { href: `#${p.subs?.[0].id || p.id}`, className: active ? "active" : "" },
-          p.icon && mdi(p.icon),
-          p.label(),
-        );
+        const active = p.id === current?.id;
+        const link = el("a", { href: `#${p.id}`, className: active ? "active" : "" }, p.icon && mdi(p.icon), p.label());
         if (!p.subs) return link;
         return el(
           "div.side-group",
           {},
           link,
-          p.subs.map((sub) =>
-            el(
-              "a.sub",
-              { href: `#${sub.id}`, className: `sub ${sub.id === current?.id ? "current" : ""}` },
-              sub.label(),
-            ),
-          ),
+          active && p.subs.map((sub) => el("a.sub", { href: `#${sub.id}` }, sub.label())),
         );
       }),
     );
     search.placeholder = T.search;
     document.getElementById("form").replaceChildren(current ? current.render() : renderSearch(query));
     updateWarnings();
+    watchGroups();
   }
 
   function setLang(code) {
@@ -488,8 +516,12 @@ const panel = (() => {
     values = { ...clone(fileValues), ...clone(saved) };
     render();
     addEventListener("hashchange", () => {
-      document.getElementById("search").value = ""; // picking a section leaves the search
+      const search = document.getElementById("search");
+      // A group of the page on screen: just scroll there
+      if (!search.value && pageFor(location.hash.slice(1)).id === shownPage) return scrollToHash();
+      search.value = ""; // picking a section leaves the search
       render();
+      scrollToHash();
     });
     const search = document.getElementById("search");
     search.addEventListener("input", render);

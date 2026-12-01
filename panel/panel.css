@@ -94,6 +94,9 @@ h1 {
   position: sticky;
   top: 80px;
   align-self: start;
+  max-height: calc(100vh - 100px); /* scrolls on its own, the page stays put */
+  overflow-y: auto;
+  overscroll-behavior: contain;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -162,6 +165,9 @@ h1 {
   border-left-color: rgba(255, 255, 255, 0.55);
   background: rgba(255, 255, 255, 0.09);
 }
+.group-anchor {
+  scroll-margin-top: 80px;
+}
 .results {
   display: flex;
   flex-direction: column;
@@ -179,6 +185,7 @@ h1 {
   }
   .side-wrap {
     position: static;
+    max-height: none;
   }
   .side {
     flex-direction: row;
