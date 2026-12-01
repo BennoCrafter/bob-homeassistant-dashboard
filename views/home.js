@@ -54,9 +54,15 @@
     },
   });
 
+  const clockFormat = new Intl.DateTimeFormat(CONFIG.LOCALE, { hour: "2-digit", minute: "2-digit" });
+
   function tickClock() {
     const now = new Date();
-    byId("clock").textContent = ui.timeOfDay(now);
+    // AM/PM as a small suffix, so a 12-hour time still fits on one line
+    byId("clock").innerHTML = clockFormat
+      .formatToParts(now)
+      .map(({ type, value }) => (type === "dayPeriod" ? `<span class="ampm">${esc(value)}</span>` : esc(value)))
+      .join("");
     byId("date").textContent = now.toLocaleDateString(CONFIG.LOCALE, {
       weekday: "long",
       day: "numeric",

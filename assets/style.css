@@ -262,6 +262,12 @@ nav a.active .mdi {
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
   text-shadow: 0 2px 24px rgba(0, 0, 0, 0.18);
+  white-space: nowrap;
+}
+.clock .ampm {
+  font-size: 0.3em;
+  font-weight: 700;
+  letter-spacing: 0.02em;
 }
 .view[data-view="home"].is-centered {
   justify-content: center;
