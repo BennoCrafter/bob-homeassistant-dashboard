@@ -27,7 +27,7 @@ const ui = (() => {
     const key = WEATHER_ICON_KEYS[condition]?.[night ? "night" : "day"] || "not-available";
     return `<img class="wi" src="${WEATHER_ICONS[key] || WEATHER_ICONS["not-available"]}" alt="">`;
   }
-  const weatherLabel = (condition) => i18n.weather[condition] || condition || "";
+  const weatherLabel = (condition) => i18n.conditions[condition] || condition || "";
 
   /* ---------- Time formatting ---------- */
   // "14:05" / "02:05 PM", per CONFIG.LOCALE.

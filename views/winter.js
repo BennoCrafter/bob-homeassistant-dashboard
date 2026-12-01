@@ -431,7 +431,7 @@
       ID: "https://s1-webradio.antenne.de/weihnachts-hits",
     };
     const settings = () => ({ ...DEFAULTS, ...CONFIG.WINTER_MUSIC });
-    const useSpeaker = () => !!CONFIG.TOKEN && !!settings().PLAYER;
+    const useSpeaker = () => !ha.isDemo() && !!settings().PLAYER;
 
     // Resolves once Home Assistant accepted the call, so a failure can be shown.
     function play() {

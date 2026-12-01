@@ -13,9 +13,11 @@ const ha = (() => {
   // after every (re)connect.
   let listeners;
 
+  const isDemo = () => !CONFIG.TOKEN || CONFIG.DEMO.FORCE;
+
   function start(callbacks) {
     listeners = callbacks;
-    if (CONFIG.TOKEN) connect();
+    if (!isDemo()) connect();
     else demo.start(listeners, { setForecast: (entries) => (forecast = entries), recordChange });
   }
 
@@ -31,7 +33,7 @@ const ha = (() => {
   // Calls a Home Assistant service on one entity, e.g.
   // callService("input_select", "select_option", "input_select.x", { option: "Radio" }).
   function callService(domain, service, entityId, data = {}) {
-    if (!CONFIG.TOKEN) return demo.callService(service, entityId, data);
+    if (isDemo()) return demo.callService(service, entityId, data);
     if (!isConnected()) return; // ignored while reconnecting
     request({ type: "call_service", domain, service, service_data: data, target: { entity_id: entityId } }).catch(
       (error) => logError(`${domain}.${service} on ${entityId} failed: ${error?.message || error?.code || error}`),
@@ -161,6 +163,7 @@ const ha = (() => {
     get forecast() {
       return forecast;
     },
+    isDemo,
     start,
     callService,
     loadHistory,

@@ -20,7 +20,7 @@ LANGS.en = {
   now: "now",
 
   kinds: { door: "Door", window: "Window", garage_door: "Garage door", opening: "Opening" },
-  weather: {
+  conditions: {
     "clear-night": "Clear",
     cloudy: "Cloudy",
     fog: "Fog",
@@ -156,6 +156,7 @@ LANGS.en = {
       nav: "Buttons",
       alarm: "Alarm",
       winter: "Christmas",
+      demo: "Demo",
       panel: "Panel",
     },
     settings: {
@@ -222,7 +223,20 @@ LANGS.en = {
       "WINTER_MUSIC.PLAYER": { label: "Music speaker", help: "Hold the snowman to start the music." },
       "WINTER_MUSIC.TYPE": { label: "Media type", help: "e.g. music, or APPLE_MUSIC for an Echo." },
       "WINTER_MUSIC.ID": { label: "Media", help: "A stream URL or playlist." },
+      "DEMO.FORCE": {
+        label: "Force demo mode",
+        help: "Fake data even with a token set. Without a token it's always on.",
+      },
+      "DEMO.SENSORS": { label: "Fake sensors", help: "Only used while no sensors are chosen under Doors & windows." },
+      "DEMO.SENSORS.name": { label: "Name" },
+      "DEMO.SENSORS.type": { label: "Type", options: { door: "Door", window: "Window", garage_door: "Garage door" } },
+      "DEMO.SENSORS.start": { label: "At start", options: { random: "Random", open: "Open", closed: "Closed" } },
+      "DEMO.FLIP_SECONDS": { label: "Open/close one every", help: "A random sensor changes now and then. 0 = never." },
+      "DEMO.WEATHER": { label: "Weather", help: "Snow shows the real-snow effect in Christmas mode." },
+      "DEMO.TEMPERATURE": { label: "Temperature" },
       PANEL_PASSWORD: { label: "Password", help: "For this settings page. Empty = no password." },
     },
   },
 };
+// The demo weather picker lists the same condition names as the dashboard
+LANGS.en.panel.settings["DEMO.WEATHER"].options = LANGS.en.conditions;

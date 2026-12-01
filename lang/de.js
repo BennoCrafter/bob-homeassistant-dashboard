@@ -19,7 +19,7 @@ LANGS.de = {
   now: "jetzt",
 
   kinds: { door: "Tür", window: "Fenster", garage_door: "Garagentor", opening: "Öffnung" },
-  weather: {
+  conditions: {
     "clear-night": "Klar",
     cloudy: "Bewölkt",
     fog: "Nebel",
@@ -156,6 +156,7 @@ LANGS.de = {
       nav: "Knöpfe",
       alarm: "Wecker",
       winter: "Weihnachten",
+      demo: "Demo",
       panel: "Panel",
     },
     settings: {
@@ -228,7 +229,26 @@ LANGS.de = {
       },
       "WINTER_MUSIC.TYPE": { label: "Medientyp", help: "z. B. music, oder APPLE_MUSIC für einen Echo." },
       "WINTER_MUSIC.ID": { label: "Medium", help: "Eine Stream-URL oder Playlist." },
+      "DEMO.FORCE": {
+        label: "Demo-Modus erzwingen",
+        help: "Unechte Daten auch mit Token. Ohne Token ist er immer an.",
+      },
+      "DEMO.SENSORS": {
+        label: "Unechte Sensoren",
+        help: "Nur solange unter Türen & Fenster keine Sensoren gewählt sind.",
+      },
+      "DEMO.SENSORS.name": { label: "Name" },
+      "DEMO.SENSORS.type": { label: "Typ", options: { door: "Tür", window: "Fenster", garage_door: "Garagentor" } },
+      "DEMO.SENSORS.start": { label: "Zu Beginn", options: { random: "Zufällig", open: "Offen", closed: "Zu" } },
+      "DEMO.FLIP_SECONDS": {
+        label: "Einen öffnen/schließen alle",
+        help: "Ab und zu ändert sich ein zufälliger Sensor. 0 = nie.",
+      },
+      "DEMO.WEATHER": { label: "Wetter", help: "Schnee zeigt im Weihnachtsmodus den Echter-Schnee-Effekt." },
+      "DEMO.TEMPERATURE": { label: "Temperatur" },
       PANEL_PASSWORD: { label: "Passwort", help: "Für diese Einstellungsseite. Leer = kein Passwort." },
     },
   },
 };
+// The demo weather picker lists the same condition names as the dashboard
+LANGS.de.panel.settings["DEMO.WEATHER"].options = LANGS.de.conditions;

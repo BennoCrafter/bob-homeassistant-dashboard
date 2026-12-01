@@ -79,6 +79,45 @@ const settings = (() => {
       setting("WINTER_MUSIC.TYPE", "music"),
       setting("WINTER_MUSIC.ID", "https://s1-webradio.antenne.de/weihnachts-hits"),
     ]),
+    section("demo", [
+      setting("DEMO.FORCE", false),
+      setting(
+        "DEMO.SENSORS",
+        [
+          { name: "Front door", type: "door", start: "random" },
+          { name: "Patio door", type: "door", start: "random" },
+          { name: "Kitchen window", type: "window", start: "random" },
+          { name: "Bathroom window", type: "window", start: "random" },
+          { name: "Garage", type: "garage_door", start: "random" },
+          { name: "Bedroom window", type: "window", start: "random" },
+        ],
+        {
+          type: "list",
+          fields: [
+            setting("name", ""),
+            setting("type", "window", { options: ["door", "window", "garage_door"] }),
+            setting("start", "random", { options: ["random", "open", "closed"] }),
+          ],
+        },
+      ),
+      setting("DEMO.FLIP_SECONDS", 8, { unit: "s", min: 0, max: 3600 }),
+      setting("DEMO.WEATHER", "partlycloudy", {
+        options: [
+          "sunny",
+          "partlycloudy",
+          "cloudy",
+          "rainy",
+          "pouring",
+          "lightning-rainy",
+          "snowy",
+          "snowy-rainy",
+          "fog",
+          "windy",
+          "clear-night",
+        ],
+      }),
+      setting("DEMO.TEMPERATURE", 17, { unit: "°C", min: -30, max: 45 }),
+    ]),
     section("panel", [setting("PANEL_PASSWORD", "", { secret: true })]),
   ];
 

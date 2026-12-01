@@ -1,6 +1,5 @@
-// Demo mode (CONFIG.TOKEN empty): fills ha.states / ha.forecast / ha.history
-// with fake data in the exact shapes Home Assistant would send, so the rest
-// of the app can't tell the difference. Started by ha.start().
+// Demo mode (no token, or CONFIG.DEMO.FORCE): fake states, forecast and
+// history in the shapes Home Assistant sends, set up by CONFIG.DEMO.
 const demo = (() => {
   let listeners;
 
@@ -11,9 +10,10 @@ const demo = (() => {
     const { states, history } = ha;
     listeners.onStatus(i18n.demoMode);
     const defineState = (id, state, attributes) => (states[id] = { entity_id: id, state, attributes });
-    defineState(CONFIG.WEATHER, "partlycloudy", {
+    const { DEMO } = CONFIG;
+    defineState(CONFIG.WEATHER, DEMO.WEATHER, {
       friendly_name: "Home",
-      temperature: 17,
+      temperature: DEMO.TEMPERATURE,
       temperature_unit: "°C",
       apparent_temperature: 15,
       humidity: 68,
@@ -32,23 +32,23 @@ const demo = (() => {
         precipitation_probability: condition === "rainy" ? 80 : condition === "cloudy" ? 30 : 5,
       })),
     );
-    const demoDoorsAndWindows = [
-      ["front_door", "Front door", "door"],
-      ["patio_door", "Patio door", "door"],
-      ["kitchen_window", "Kitchen window", "window"],
-      ["bathroom_window", "Bathroom window", "window"],
-      ["garage", "Garage", "garage_door"],
-      ["bedroom_window", "Bedroom window", "window"],
-    ];
-    // With CONFIG.SENSORS set, fake exactly those (they'd be filtered out otherwise).
+    const slug = (name, i) =>
+      name
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "_")
+        .replace(/^_|_$/g, "") || `sensor_${i}`;
+    // With CONFIG.SENSORS set, fake exactly those (they'd be filtered out otherwise)
     const fakeSensors = CONFIG.SENSORS.length
       ? CONFIG.SENSORS.map((id) => [
           id,
           null,
           /garage|tor\b|tor_/.test(id) ? "garage_door" : /t(u|ü)r/.test(id) ? "door" : "window",
+          "random",
         ])
-      : demoDoorsAndWindows.map(([id, name, deviceClass]) => ["binary_sensor." + id, name, deviceClass]);
-    fakeSensors.forEach(([entityId, name, deviceClass]) => {
+      : DEMO.SENSORS.map((s, i) => [`binary_sensor.${slug(s.name, i)}`, s.name, s.type, s.start]);
+    fakeSensors.forEach(([entityId, name, deviceClass, start]) => {
       const now = Date.now();
       // Fabricate a plausible 24h open/close history: starts closed, then
       // alternates open/closed with random (but short) open stretches, until
@@ -62,6 +62,11 @@ const demo = (() => {
         if (timestamp > now - 10 * 60 * 1000) break;
         state = state === "on" ? "off" : "on";
         entries.push({ s: state, t: timestamp });
+      }
+      const wanted = { open: "on", closed: "off" }[start];
+      if (wanted && wanted !== state) {
+        state = wanted;
+        entries.push({ s: state, t: now - Math.random() * 9 * 60 * 1000 });
       }
       history[entityId] = entries;
       defineState(entityId, state, { ...(name && { friendly_name: name }), device_class: deviceClass });
@@ -83,15 +88,16 @@ const demo = (() => {
     }
     listeners.onStates();
 
-    // Every 8s, flip a random sensor so the screen has something to react to.
-    setInterval(() => {
-      const ids = entities.sensorIds();
-      const id = ids[Math.floor(Math.random() * ids.length)];
-      if (!id) return; // CONFIG.SENSORS names no demo sensor
-      flipState(id);
-      recordChange(id, states[id]);
-      listeners.onStates();
-    }, 8000);
+    // Something to react to: a random sensor opens or closes now and then
+    if (DEMO.FLIP_SECONDS > 0)
+      setInterval(() => {
+        const ids = entities.sensorIds();
+        const id = ids[Math.floor(Math.random() * ids.length)];
+        if (!id) return; // CONFIG.SENSORS names no demo sensor
+        flipState(id);
+        recordChange(id, states[id]);
+        listeners.onStates();
+      }, DEMO.FLIP_SECONDS * 1000);
   }
 
   // Demo stand-in for ha.callService(): applies the services the dashboard
