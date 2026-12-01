@@ -275,6 +275,7 @@ const panel = (() => {
       const key = item.check(values, ha.states);
       warning.hidden = !key;
       warning.textContent = key ? T.warnings[key] : "";
+      warning.classList.toggle("info", !!key?.startsWith("info."));
     }
   }
 

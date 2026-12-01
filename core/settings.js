@@ -4,7 +4,7 @@
 // setting(key, default, meta): "ALARM.TIME" sets CONFIG.ALARM.TIME. Control: meta.type, else the default's type.
 // meta.type: entity, entities, icon, color, range, regex, locale, cards, list (meta.fields), sensors, backgrounds.
 // Other meta: min, max, step, unit, placeholder, options: [value, ...], secret, domain,
-// check(values, states) -> a key of panel.warnings in lang/*.js, shown under the setting.
+// check(values, states) -> a key of panel.warnings in lang/*.js, shown under the setting ("info.*" as a note).
 const settings = (() => {
   const setting = (key, value, meta = {}) => ({ key, default: value, ...meta });
   // A section is one sidebar entry; with groups, each group is a sub-page under it (items stays the flat list)
@@ -14,6 +14,14 @@ const settings = (() => {
   };
   const group = (id, items) => ({ id, groupItems: items });
   const entity = (domain) => ({ type: "entity", domain });
+  // Notes under a speaker field whether it's a Music Assistant player (plays e.g. Apple Music links)
+  const speaker = (key) => ({
+    ...entity("media_player"),
+    check(values, states) {
+      const player = states[values[key]]?.attributes;
+      if (player) return "mass_player_type" in player ? "info.musicAssistant" : "info.noMusicAssistant";
+    },
+  });
 
   const SECTIONS = [
     section("connection", [
@@ -97,7 +105,7 @@ const settings = (() => {
       // Defaults also in alarm.py's DEFAULTS: the server rings with them
       group("speaker", [
         setting("ALARM.ENABLED", true),
-        setting("ALARM.PLAYER", "", entity("media_player")),
+        setting("ALARM.PLAYER", "", speaker("ALARM.PLAYER")),
         setting("ALARM.VOLUME", 0.3, { type: "range", min: 0, max: 1, step: 0.05 }),
         setting("ALARM.FALLBACK", true),
       ]),
@@ -119,7 +127,7 @@ const settings = (() => {
     ]),
     section("winter", [
       setting("WINTER", "auto", { options: ["auto", true, false] }),
-      setting("WINTER_MUSIC.PLAYER", "media_player.bedroom", entity("media_player")),
+      setting("WINTER_MUSIC.PLAYER", "media_player.bedroom", speaker("WINTER_MUSIC.PLAYER")),
       setting("WINTER_MUSIC.ID", "https://s1-webradio.antenne.de/weihnachts-hits", {
         check(values, states) {
           const player = states[values["WINTER_MUSIC.PLAYER"]]?.attributes;

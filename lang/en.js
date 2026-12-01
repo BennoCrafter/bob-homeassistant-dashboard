@@ -178,6 +178,8 @@ LANGS.en = {
       openLink: "Open",
     },
     warnings: {
+      "info.musicAssistant": "Music Assistant ✓ plays Apple Music links and playlists.",
+      "info.noMusicAssistant": "No Music Assistant: stream URLs only, no Apple Music links.",
       appleMusic:
         "This speaker can't play Apple Music links: it plays nothing. Use a Music Assistant player (with Apple Music linked there) or an Alexa Media Player speaker, or a radio stream URL with media type music.",
     },

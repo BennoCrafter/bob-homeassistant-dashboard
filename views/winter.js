@@ -303,8 +303,8 @@
   /* ---------- Secret: hold to charge ---------- */
   // A tap does a trick. Held past HOLD_START he charges up for CHARGE_TIME;
   // let go early and he shakes it off, hold to the end and the music toggles.
-  const HOLD_START = 400,
-    CHARGE_TIME = 2000; // ms
+  const HOLD_START = 250,
+    CHARGE_TIME = 750; // ms: about a second in all
 
   function initHold(button) {
     let press = null; // { id, startedAt, charging, done }

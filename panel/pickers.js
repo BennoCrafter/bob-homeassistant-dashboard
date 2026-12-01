@@ -23,7 +23,8 @@
     const ids = Object.keys(ha.states)
       .filter((id) => !domains.length || domains.includes(domainOf(id)))
       .sort();
-    list.replaceChildren(...ids.map((id) => el("option", { value: id }, nameOf(id))));
+    const tag = (id) => ("mass_player_type" in (ha.states[id].attributes || {}) ? " · Music Assistant" : "");
+    list.replaceChildren(...ids.map((id) => el("option", { value: id }, nameOf(id) + tag(id))));
   }
 
   CONTROLS.entity = (item, value, onChange) =>

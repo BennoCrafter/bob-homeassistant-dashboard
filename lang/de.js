@@ -178,6 +178,8 @@ LANGS.de = {
       openLink: "Öffnen",
     },
     warnings: {
+      "info.musicAssistant": "Music Assistant ✓ spielt Apple-Music-Links und Playlists.",
+      "info.noMusicAssistant": "Kein Music Assistant: nur Stream-URLs, keine Apple-Music-Links.",
       appleMusic:
         "Dieser Lautsprecher kann keine Apple-Music-Links abspielen: Es bleibt still. Einen Music-Assistant-Player (mit dort verknüpftem Apple Music) oder einen Alexa-Media-Player-Lautsprecher wählen, oder eine Radio-Stream-URL mit Medientyp music.",
     },
