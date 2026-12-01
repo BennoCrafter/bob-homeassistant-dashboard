@@ -18,7 +18,7 @@
   /* Stacking order of the fixed layers, bottom to top */
   --z-scene: 0; /* painted background and paper grain */
   --z-app: 1; /* views and nav */
-  --z-snow: 2; /* falling snow and the snowman (views/winter.js) */
+  --z-snow: 2; /* the snowman (views/winter.js); falling snow stays in the scene, behind the glass */
   --z-status: 3;
   --z-menu: 4; /* alarm menu */
   --z-ring: 5; /* ringing alarm */
@@ -1017,25 +1017,26 @@ nav a.active .mdi {
 .winter nav a::before {
   content: "";
   position: absolute;
-  top: -9px;
+  top: -11px;
   left: 12px;
   right: 12px;
-  height: 18px;
+  height: 22px;
   background: url("snowcap.svg") repeat-x;
   background-size: 160px 100%;
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 14px), transparent);
   mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 14px), transparent);
   transform-origin: bottom;
-  animation: snow-settle 120s ease-out both;
+  animation: snow-settle 25s ease-out both;
   transition: height 20s ease;
   pointer-events: none;
   z-index: 1;
 }
+/* Round buttons: a small drift resting on the top of the circle */
 .winter nav a::before {
-  top: -6px;
-  left: 20%;
-  right: 20%;
-  height: 12px;
+  top: -4px;
+  left: 26%;
+  right: 26%;
+  height: 13px;
   background-size: 60px 100%;
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent);
   mask-image: linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent);
@@ -1043,8 +1044,8 @@ nav a.active .mdi {
 /* Real snow outside: deeper drifts */
 .winter.real-snow .view:not([data-view="home"])::before,
 .winter.real-snow .badge::before {
-  top: -13px;
-  height: 26px;
+  top: -15px;
+  height: 30px;
 }
 @keyframes snow-settle {
   from {
@@ -1056,7 +1057,7 @@ nav a.active .mdi {
   display: block;
   position: fixed;
   inset: 0;
-  z-index: var(--z-snow);
+  z-index: var(--z-scene);
   pointer-events: none;
 }
 
@@ -1155,6 +1156,48 @@ body:not([data-view="home"]) .snowman-spot {
   transform-box: fill-box;
   transform-origin: bottom;
 }
+/* Idle: a slow sway, a blink now and then, the scarf end fluttering */
+.snowman .sway {
+  transform-box: view-box;
+  transform-origin: 50% 100%;
+  animation: snowman-sway 5s ease-in-out infinite alternate;
+}
+.snowman .eye {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: snowman-blink 5.5s infinite;
+}
+.snowman .scarf-tail {
+  transform-box: fill-box;
+  transform-origin: top;
+  animation: snowman-scarf 1.8s ease-in-out infinite alternate;
+}
+@keyframes snowman-sway {
+  from {
+    transform: rotate(-2.5deg);
+  }
+  to {
+    transform: rotate(2.5deg);
+  }
+}
+@keyframes snowman-blink {
+  0%,
+  94%,
+  100% {
+    transform: none;
+  }
+  97% {
+    transform: scaleY(0.1);
+  }
+}
+@keyframes snowman-scarf {
+  from {
+    transform: rotate(-6deg);
+  }
+  to {
+    transform: rotate(10deg);
+  }
+}
 .snowman.hop svg {
   animation: snowman-hop 0.6s ease-out;
 }
@@ -1209,7 +1252,7 @@ body:not([data-view="home"]) .snowman-spot {
   .winter .badge::before,
   .winter nav a::before,
   .snowman svg,
-  .snowman .hat,
+  .snowman svg *,
   .sleigh * {
     animation: none !important;
   }

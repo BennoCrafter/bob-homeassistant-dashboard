@@ -81,16 +81,16 @@
     return `<svg viewBox="0 -2 26 42" aria-hidden="true">
       <defs><linearGradient id="snowmanSnow" x1="0" y1="0" x2="1" y2="1">
         <stop offset="0" stop-color="${p.snow}"/><stop offset="1" stop-color="${p.snowShade}"/></linearGradient></defs>
-      <g transform="translate(0 8)">
+      <g class="sway"><g transform="translate(0 8)">
         <ellipse cx="13" cy="22.5" rx="11" ry="9.5" fill="url(#snowmanSnow)" stroke="${p.outline}" stroke-width="0.6"/>
         <ellipse cx="13" cy="8" rx="7.5" ry="7" fill="url(#snowmanSnow)" stroke="${p.outline}" stroke-width="0.6"/>
-        <ellipse cx="10" cy="7.1" rx="1" ry="1.1" fill="${p.ink}"/>
-        <ellipse cx="15.5" cy="7.1" rx="1" ry="1.1" fill="${p.ink}"/>
+        <ellipse class="eye" cx="10" cy="7.1" rx="1" ry="1.1" fill="${p.ink}"/>
+        <ellipse class="eye" cx="15.5" cy="7.1" rx="1" ry="1.1" fill="${p.ink}"/>
         <ellipse cx="8" cy="10" rx="1.6" ry="1" fill="${p.cheek}"/>
         <ellipse cx="18" cy="10" rx="1.6" ry="1" fill="${p.cheek}"/>
         <path d="M12.6 8.6 L12.6 10.6 L8.2 10 Z" fill="${p.carrot}"/>
         <rect x="5" y="13" width="16" height="3.6" rx="1.8" fill="${p.red}"/>
-        <rect x="15.5" y="14.5" width="3.6" height="8" rx="1.6" fill="${p.redDark}"/>
+        <rect class="scarf-tail" x="15.5" y="14.5" width="3.6" height="8" rx="1.6" fill="${p.redDark}"/>
         <circle cx="13" cy="21" r="1" fill="${p.ink}" opacity="0.7"/>
         <circle cx="13" cy="26" r="1" fill="${p.ink}" opacity="0.7"/>
       </g>
@@ -98,7 +98,7 @@
         <rect x="8.5" y="0" width="9" height="9" rx="1.5" fill="${p.ink}"/>
         <rect x="8.5" y="5.6" width="9" height="2" fill="${p.red}"/>
         <rect x="5" y="8.4" width="16" height="2.4" rx="1.2" fill="${p.ink}"/>
-      </g></g>
+      </g></g></g>
     </svg>`;
   }
 
