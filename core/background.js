@@ -1,49 +1,114 @@
 // Custom backgrounds (CONFIG.BACKGROUND), drawn into the kiosk layer and the panel's previews.
 // Christmas mode keeps its own scene (style.css hides this layer under .winter).
 //
-// A background: { id, name, base, gradient: { type, angle, stops: [colour] },
-//   blobs: [{ color, x, y, size }] (soft spots, in %), grain: 0-1,
-//   grainSize: px, image: { url, blur: px, dim: 0-1, tint: 0-1 } | null }
-//   With an image, the gradient and blobs lie over it at `tint` opacity.
+// A background: { id, name, pattern: glow | aurora | orbs | linear, colors: [2-5 colours, the first
+//   is the backdrop], grain: 0-1, softness: 0-1, angle: -180..180,
+//   image: { url, blur: px, dim: 0-1, tint: 0-1 } | null }. With an image, the pattern lies over
+//   it at `tint` opacity. Soft shapes are radial gradients, not blur filters: nothing to recompute
+//   while the views move over them.
 const background = (() => {
-  // Fine noise as an SVG turbulence tile; bigger grainSize = coarser
-  const noise = (size) =>
-    `url("data:image/svg+xml,${encodeURIComponent(
-      `<svg xmlns="http://www.w3.org/2000/svg" width="${size * 40}" height="${size * 40}"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency="${(0.9 / size).toFixed(3)}" numOctaves="3" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 1.4 -0.2"/></filter><rect width="100%" height="100%" filter="url(#n)"/></svg>`,
-    )}")`;
+  const PATTERNS = ["glow", "aurora", "orbs", "linear"];
 
-  function paint(bg) {
-    const { gradient = {}, blobs = [] } = bg;
-    const stops = (gradient.stops || []).join(", ");
-    const main =
-      (gradient.stops || []).length < 2
-        ? null
-        : gradient.type === "radial"
-          ? `radial-gradient(circle at 50% 35%, ${stops})`
-          : `linear-gradient(${gradient.angle ?? 160}deg, ${stops})`;
-    const spots = blobs.map((b) => `radial-gradient(circle at ${b.x}% ${b.y}%, ${b.color} 0%, transparent ${b.size}%)`);
-    return [...spots, main].filter(Boolean).join(", ") || "none";
+  // Built in, can't be edited or deleted (the panel duplicates them); palettes from the Timetable app
+  const preset = (id, name, pattern, colors) => ({ id, name, pattern, colors, grain: 0.35, softness: 0.6, angle: 0 });
+  const PRESETS = [
+    preset("preset-neon", "Neon", "glow", ["#2F5BEA", "#B84FE0", "#F2547D", "#FFA21F"]),
+    preset("preset-aurora", "Aurora Night", "aurora", ["#0B1026", "#3A1C71", "#D76D77", "#FFAF7B"]),
+    preset("preset-ocean", "Ocean", "linear", ["#00C6FF", "#0072FF", "#7F00FF"]),
+    preset("preset-lagoon", "Lagoon", "glow", ["#134E5E", "#71B280", "#E8F5C8"]),
+    preset("preset-peach", "Peach Orbs", "orbs", ["#FF5F6D", "#FFC371", "#FFF1C1"]),
+    preset("preset-midnight", "Midnight", "aurora", ["#1A1A2E", "#16213E", "#0F3460", "#E94560"]),
+    preset("preset-pastel", "Pastel", "orbs", ["#F8C8DC", "#B5DEFF", "#CAB8FF", "#FCFFA6"]),
+    preset("preset-graphite", "Graphite", "linear", ["#000000", "#434343", "#C9D6FF"]),
+  ];
+  const PALETTES = PRESETS.map((p) => p.colors);
+
+  // Backgrounds saved before patterns: a gradient becomes linear, soft spots become orbs
+  function migrate(bg) {
+    if (bg.colors) return bg;
+    const spots = (bg.blobs || []).map((b) => b.color);
+    const colors = [bg.base || "#2a2420", ...(spots.length ? spots : bg.gradient?.stops || [])].slice(0, 5);
+    if (colors.length < 2) colors.push("#000000");
+    return {
+      id: bg.id,
+      name: bg.name,
+      pattern: spots.length ? "orbs" : "linear",
+      colors,
+      grain: bg.grain ?? 0.35,
+      softness: 0.6,
+      angle: 0,
+      image: bg.image || null,
+    };
+  }
+
+  // Fine noise as an SVG turbulence tile
+  const noise = `url("data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 1.4 -0.2"/></filter><rect width="100%" height="100%" filter="url(#n)"/></svg>`,
+  )}")`;
+
+  // A colour fading out from its centre; softness moves where the fade starts
+  const spot = (w, h, x, y, color, softness) =>
+    `radial-gradient(${w}% ${h}% at ${x}% ${y}%, ${color} ${Math.round((1 - softness) * 45)}%, transparent 100%)`;
+
+  // The pattern's CSS background (top layer first), over the backdrop colour
+  function paint({ pattern, colors, softness = 0.6, angle = 0 }) {
+    const extra = colors.slice(1);
+    if (pattern === "linear") return `linear-gradient(${180 + angle}deg, ${colors.join(", ")})`;
+    if (pattern === "orbs") {
+      const at = [
+        [20, 25],
+        [85, 45],
+        [35, 85],
+        [75, 10],
+      ];
+      // shortcut: orbs are circles on a 16:10 screen; other shapes stretch them a little
+      return at
+        .slice(0, Math.max(extra.length, 3))
+        .map(([x, y], i) => spot(45, 72, x, y, extra[i % extra.length], softness))
+        .reverse()
+        .join(", ");
+    }
+    if (pattern === "aurora") {
+      const at = [
+        [0, 0],
+        [100, 10],
+        [15, 100],
+        [90, 95],
+      ];
+      return extra.map((c, i) => spot(85, 85, ...at[i % at.length], c, softness)).join(", ");
+    }
+    // glow: stacked ellipses rising from the bottom, the later colours smaller and on top
+    return extra
+      .map((c, i) => {
+        const t = (i + 1) / extra.length;
+        return spot(55 * (1.1 - 0.45 * t), 50 * (1 - 0.35 * t), 50, 50 + 100 * (0.15 + 0.2 * t), c, softness);
+      })
+      .reverse()
+      .join(", ");
   }
 
   // Draws `bg` into `el` (made position: relative/absolute by the caller)
   function render(el, bg) {
+    bg = migrate(bg);
     const image = bg.image?.url;
+    // Rotated patterns get an oversized layer so the corners stay covered
+    const rotate = bg.pattern !== "linear" && bg.angle ? `inset:-30%;transform:rotate(${bg.angle}deg);` : "";
     el.classList.add("custom-bg");
-    el.style.backgroundColor = bg.base || "#2a2420";
+    el.style.backgroundColor = bg.colors[0];
     el.innerHTML =
       (image
         ? `<div class="cbg-image" style="background-image:url('${encodeURI(image)}');filter:blur(${bg.image.blur || 0}px)"></div>` +
           `<div class="cbg-layer" style="background:rgba(0,0,0,${bg.image.dim || 0})"></div>`
         : "") +
-      `<div class="cbg-layer" style="background:${paint(bg)};opacity:${image ? (bg.image.tint ?? 0) : 1}"></div>` +
-      (bg.grain
-        ? `<div class="cbg-layer cbg-grain" style="background-image:${noise(bg.grainSize || 1)};opacity:${bg.grain}"></div>`
-        : "");
+      `<div class="cbg-layer" style="${rotate}background:${paint(bg)};opacity:${image ? (bg.image.tint ?? 0) : 1}"></div>` +
+      (bg.grain ? `<div class="cbg-layer cbg-grain" style="background-image:${noise};opacity:${bg.grain}"></div>` : "");
   }
+
+  const find = (id, list = []) => PRESETS.find((p) => p.id === id) || list.find((b) => b.id === id);
 
   function applyToPage() {
     const { selected, list = [] } = CONFIG.BACKGROUND || {};
-    const bg = list.find((b) => b.id === selected);
+    const bg = find(selected, list);
     if (!bg) return;
     const el = document.createElement("div");
     el.className = "page-bg";
@@ -53,5 +118,5 @@ const background = (() => {
     document.documentElement.classList.add("has-custom-bg");
   }
 
-  return { render, applyToPage };
+  return { PATTERNS, PRESETS, PALETTES, migrate, render, find, applyToPage };
 })();

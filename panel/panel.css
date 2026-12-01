@@ -705,15 +705,26 @@ h1 {
 .cbg-grain {
   mix-blend-mode: overlay;
 }
+.bg-heading {
+  margin: 4px 0 10px;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.bg-gallery + .bg-heading {
+  margin-top: 22px;
+}
 .bg-gallery {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 20px 14px;
 }
 .bg-tile {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
   padding: 0;
   border: 0;
   background: none;
@@ -721,15 +732,25 @@ h1 {
   cursor: pointer;
 }
 .bg-thumb {
+  position: relative;
   aspect-ratio: 16 / 10;
-  border-radius: 10px;
-  border: 2px solid transparent;
+  border-radius: 12px;
+  outline: 1px solid rgba(255, 255, 255, 0.08);
+  outline-offset: -1px;
   display: grid;
   place-items: center;
   font-size: 1.6rem;
+  transition:
+    transform 0.15s,
+    box-shadow 0.15s;
+}
+.bg-tile:hover .bg-thumb {
+  transform: translateY(-2px);
 }
 .bg-tile.active .bg-thumb {
-  border-color: var(--accent);
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 0 4px #fff;
 }
 .bg-tile span {
   font-size: 0.9rem;
@@ -743,51 +764,130 @@ h1 {
 }
 .bg-new {
   background: var(--field-bg);
-  border: 2px dashed var(--line);
+  outline: 2px dashed var(--line);
 }
 .bg-editor {
   display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
-  gap: 24px;
-  margin-top: 16px;
-  padding: 16px;
-  border-radius: 12px;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 28px;
+  margin-top: 24px;
+  padding: 20px;
+  border-radius: 16px;
   background: var(--surface-2);
 }
-.bg-preview {
-  aspect-ratio: 16 / 10;
-  border-radius: 10px;
+.bg-stage {
   position: sticky;
   top: 80px;
+  align-self: start;
+}
+.bg-preview {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  border-radius: 22px;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.15),
+    0 18px 40px color-mix(in srgb, var(--glow, #000) 35%, transparent);
 }
 .bg-fields {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 16px;
+}
+.bg-fields h3 {
+  margin: 0;
 }
 .bg-fields .field-label {
-  display: block;
-  margin-bottom: 4px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
 }
-.stops {
+.bg-patterns {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.bg-pattern {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 0.8rem;
+  color: var(--muted);
+  cursor: pointer;
+}
+.bg-pattern-thumb {
+  position: relative;
+  width: 76px;
+  aspect-ratio: 4 / 3;
+  border-radius: 12px;
+  transition: transform 0.15s;
+}
+.bg-pattern.active {
+  color: #fff;
+}
+.bg-pattern.active .bg-pattern-thumb {
+  transform: scale(1.05);
+  box-shadow:
+    0 0 0 2px var(--surface-2),
+    0 0 0 4px #fff;
+}
+.bg-colors {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
   align-items: center;
+  gap: 10px;
 }
-.blob {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  gap: 8px;
-  align-items: center;
-  padding: 8px;
-  margin-bottom: 6px;
-  border-radius: 8px;
-  background: var(--field-bg);
+.bg-color {
+  position: relative;
 }
-.blob .ranges {
+.bg-swatch {
   display: grid;
-  gap: 2px;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+  cursor: pointer;
+}
+.bg-swatch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+  border: 0;
+  padding: 0;
+}
+.bg-add {
+  border: 2px dashed rgba(255, 255, 255, 0.3);
+  background: none;
+  box-shadow: none;
+  font-size: 1.2rem;
+}
+.bg-dice {
+  margin-left: auto;
+}
+.bg-color-remove {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  display: none;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--line);
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.bg-color:hover .bg-color-remove,
+.bg-color:focus-within .bg-color-remove {
+  display: grid;
 }
 .bg-actions {
   display: flex;
@@ -798,7 +898,7 @@ h1 {
   .bg-editor {
     grid-template-columns: 1fr;
   }
-  .bg-preview {
+  .bg-stage {
     position: static;
   }
 }
