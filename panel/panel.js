@@ -213,9 +213,11 @@ const panel = (() => {
                 {},
                 item.fields.map((f) => {
                   const textKey = `${item.key}.${f.key}`;
+                  // A toggle sits at the row's end; a `wide` field (a link) gets the room
+                  const kind = typeOf(f) === "toggle" ? " field-toggle" : f.wide ? " wide" : "";
                   return el(
                     "label.field",
-                    {},
+                    { className: `field${kind}` },
                     el("span.field-label", {}, text(textKey).label || f.key),
                     control({ ...f, textKey }, row[f.key], (v) => {
                       row[f.key] = v;
@@ -300,7 +302,12 @@ const panel = (() => {
           el(
             "div.row-control",
             {},
-            control(item, values[item.key], (v) => (values[item.key] = v)),
+            control(item, values[item.key], (v) => {
+              values[item.key] = v;
+              if (!item.also) return;
+              item.also(values, v); // changes other settings too: show them
+              render();
+            }),
           ),
         ),
       ),
@@ -359,27 +366,27 @@ const panel = (() => {
   }
   let shownPage = null;
 
-  // Highlights the sidebar link of the group on screen
-  let spy;
+  // Highlights the sidebar link of the group being read: the last one whose top passed under the
+  // header, or the last one of all at the bottom of the page
   function watchGroups() {
-    spy?.disconnect();
-    spy = new IntersectionObserver(
-      (entries) => {
-        const visible = entries.filter((e) => e.isIntersecting).map((e) => e.target.id);
-        if (!visible.length) return;
-        document
-          .querySelectorAll(".side a.sub")
-          .forEach((a) => a.classList.toggle("current", a.getAttribute("href") === `#${visible[0]}`));
-      },
-      { rootMargin: "-80px 0px -55% 0px" },
-    );
-    document.querySelectorAll(".group-anchor").forEach((node) => spy.observe(node));
+    const groups = [...document.querySelectorAll(".group-anchor")];
+    if (!groups.length) return;
+    const atBottom = innerHeight + scrollY >= document.documentElement.scrollHeight - 4;
+    const current = atBottom
+      ? groups.at(-1)
+      : groups.filter((g) => g.getBoundingClientRect().top <= 140).at(-1) || groups[0];
+    document
+      .querySelectorAll(".side a.sub")
+      .forEach((a) => a.classList.toggle("current", a.getAttribute("href") === `#${current.id}`));
   }
 
   function scrollToHash() {
     const target = document.getElementById(location.hash.slice(1));
-    if (target?.classList.contains("group-anchor")) target.scrollIntoView({ behavior: "smooth", block: "start" });
-    else scrollTo({ top: 0 });
+    if (!target?.classList.contains("group-anchor")) return scrollTo({ top: 0, behavior: "smooth" });
+    target.scrollIntoView({ behavior: "smooth", block: "start" });
+    target.classList.remove("flash");
+    target.offsetWidth; // restart the animation on a second click
+    target.classList.add("flash");
   }
 
   function render() {
@@ -559,6 +566,10 @@ const panel = (() => {
       e.preventDefault();
     });
     addEventListener("beforeunload", (e) => dirty() && e.preventDefault());
+    const frost = () => document.documentElement.classList.toggle("scrolled", scrollY > 8);
+    addEventListener("scroll", frost, { passive: true });
+    addEventListener("scroll", watchGroups, { passive: true });
+    frost();
   }
 
   return {

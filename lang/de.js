@@ -133,7 +133,7 @@ LANGS.de = {
       preview: "Vorschau des Startbildschirms",
       position: "Position",
       positions: { auto: "Automatisch", top: "Oben", center: "Mitte", bottom: "Unten" },
-      items: { clock: "Uhr", date: "Datum", alarm: "Wecker-Hinweis", weather: "Wetter", badge: "Offene Sensoren" },
+      items: { clock: "Uhr", date: "Datum", alarm: "Wecker-Hinweis", weather: "Wetter", badge: "Offen-Anzeige" },
       drag: "Ziehen zum Sortieren",
       show: "Anzeigen",
       left: "Links",
@@ -193,10 +193,12 @@ LANGS.de = {
       openLink: "Öffnen",
     },
     warnings: {
-      "info.musicAssistant": "Music Assistant ✓ spielt Apple-Music-Links und Playlists.",
-      "info.noMusicAssistant": "Kein Music Assistant: nur Stream-URLs, keine Apple-Music-Links.",
+      "info.musicAssistant": "✓ Music Assistant – spielt auch Apple Music",
+      "info.noMusicAssistant": "Kein Music Assistant – nur Radio und Streams",
+      appleMusicAlarm:
+        "Ein Weckton ist ein Apple-Music-Link: Dafür oben einen Music-Assistant-Lautsprecher wählen, sonst bleibt es still.",
       appleMusic:
-        "Dieser Lautsprecher kann keine Apple-Music-Links abspielen: Es bleibt still. Einen Music-Assistant-Player (mit dort verknüpftem Apple Music) oder einen Alexa-Media-Player-Lautsprecher wählen, oder eine Radio-Stream-URL mit Medientyp music.",
+        "Dieser Lautsprecher kann keine Apple-Music-Links abspielen: Es bleibt still. Einen Music-Assistant-Lautsprecher (mit dort verknüpftem Apple Music) wählen, oder eine Radio-Stream-URL.",
     },
     sections: {
       connection: "Verbindung",
@@ -254,10 +256,10 @@ LANGS.de = {
         },
       },
       BADGE_STYLE: {
-        label: "Start-Plakette (einer offen)",
+        label: "Offen-Anzeige (einer offen)",
         options: { list: "Anzahl, Namen darunter", compact: "Name, mit Zähler-Blase" },
       },
-      BADGE_TARGET: { label: "Plakette öffnet", help: "Eine Ansicht hier (sensors) oder eine URL." },
+      BADGE_TARGET: { label: "Offen-Anzeige öffnet", help: "Eine Ansicht hier (sensors) oder eine URL." },
       WEATHER: { label: "Wetter-Entität" },
       LOCATION: { label: "Ortsname", help: "Neben dem Wetter. Leer = keiner auf dem Startbildschirm." },
       FORECAST_DAYS: { label: "Vorhersage-Tage" },

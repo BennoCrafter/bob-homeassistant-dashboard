@@ -33,7 +33,13 @@ const settings = (() => {
       group("list", [
         setting("SENSORS", [], { type: "sensors" }),
         setting("NAME_CLEAN_REGEX", "sensor", { type: "regex" }),
-        setting("NAME_CLEAN_IS_REGEX", false),
+        // Switching rewrites the field: words <-> the regex that does the same
+        setting("NAME_CLEAN_IS_REGEX", false, {
+          also(values, on) {
+            const text = values.NAME_CLEAN_REGEX || "";
+            values.NAME_CLEAN_REGEX = on ? wordsToRegex(text) : (regexToWords(text) ?? text);
+          },
+        }),
       ]),
       group("look", [
         setting("SENSOR_LAYOUT", "wide", { type: "cards", options: ["wide", "grid", "flow"] }),
@@ -134,9 +140,14 @@ const settings = (() => {
             fields: [
               setting("name", ""),
               setting("icon", "", { type: "icon" }),
-              setting("media", ""),
+              setting("media", "", { wide: true }),
               setting("shuffle", false),
             ],
+            check(values, states) {
+              const player = states[values["ALARM.PLAYER"]]?.attributes;
+              const appleMusic = (values["ALARM.SOUNDS"] || []).some((s) => /music\.apple\.com/.test(s.media || ""));
+              if (appleMusic && !(player && "mass_player_type" in player)) return "appleMusicAlarm";
+            },
           },
         ),
       ]),
@@ -212,8 +223,6 @@ const settings = (() => {
   // Saved values and config.js over the defaults, into `config`
   function apply(config, values) {
     const fromFile = { ...config };
-    // A /regex/ in config.js means regex mode unless the panel says otherwise
-    if (fromFile.NAME_CLEAN_REGEX instanceof RegExp) fromFile.NAME_CLEAN_IS_REGEX ??= true;
     for (const { items } of SECTIONS)
       for (const item of items) {
         let value = values && item.key in values ? values[item.key] : getPath(fromFile, item.key);
@@ -231,11 +240,28 @@ const settings = (() => {
     return config;
   }
 
-  // "sensor, kontakt" -> /sensor|kontakt/gi; with isRegex the text is the regex. Null if empty or invalid.
+  // "sensor, kontakt" -> "sensor|kontakt", each word escaped
+  const wordsToRegex = (text) =>
+    text
+      .split(",")
+      .map((w) => w.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+      .filter(Boolean)
+      .join("|");
+  // The other way, for a plain list of alternatives (\b and a (?:…) group allowed); null when the
+  // regex does more than that, e.g. (?=\s*$) "only at the end", which words can't say
+  function regexToWords(source) {
+    const inner = source.replace(/^\\b|\\b$/g, "").replace(/^\(\?:(.*)\)$/, "$1");
+    if (/[\\[\](){}?*+^$.]/.test(inner.replace(/\\[\s.\-]/g, ""))) return null;
+    return inner
+      .split("|")
+      .map((w) => w.replace(/\\(.)/g, "$1").trim())
+      .join(", ");
+  }
+
+  // With isRegex the text is the regex, else a comma list of words. Null if empty or invalid.
   function namePattern(text, isRegex) {
-    const words = text.split(",").map((w) => w.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
     try {
-      const source = isRegex ? text : words.filter(Boolean).join("|");
+      const source = isRegex ? text : wordsToRegex(text);
       return source ? new RegExp(source, "gi") : null;
     } catch {
       return null; // a half-typed regex shouldn't break the page
@@ -244,6 +270,12 @@ const settings = (() => {
 
   // config.js is optional, and its `const CONFIG` can't be redeclared: fill it in place
   if (typeof CONFIG === "undefined") globalThis.CONFIG = {};
+  // A /regex/ in config.js turns into words where it's only a list of them, else stays a regex
+  if (CONFIG.NAME_CLEAN_REGEX instanceof RegExp) {
+    const words = regexToWords(CONFIG.NAME_CLEAN_REGEX.source);
+    CONFIG.NAME_CLEAN_IS_REGEX ??= words === null;
+    CONFIG.NAME_CLEAN_REGEX = CONFIG.NAME_CLEAN_IS_REGEX ? CONFIG.NAME_CLEAN_REGEX.source : words;
+  }
   const file = structuredClone(CONFIG);
   apply(CONFIG, saved);
   applyLink(CONFIG, new URLSearchParams(location.search));

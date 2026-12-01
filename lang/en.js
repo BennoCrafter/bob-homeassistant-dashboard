@@ -133,7 +133,7 @@ LANGS.en = {
       preview: "Start screen preview",
       position: "Position",
       positions: { auto: "Automatic", top: "Top", center: "Middle", bottom: "Bottom" },
-      items: { clock: "Clock", date: "Date", alarm: "Alarm hint", weather: "Weather", badge: "Open sensors" },
+      items: { clock: "Clock", date: "Date", alarm: "Alarm hint", weather: "Weather", badge: "Open sensors card" },
       drag: "Drag to reorder",
       show: "Show",
       left: "Left",
@@ -193,10 +193,12 @@ LANGS.en = {
       openLink: "Open",
     },
     warnings: {
-      "info.musicAssistant": "Music Assistant ✓ plays Apple Music links and playlists.",
-      "info.noMusicAssistant": "No Music Assistant: stream URLs only, no Apple Music links.",
+      "info.musicAssistant": "✓ Music Assistant – plays Apple Music too",
+      "info.noMusicAssistant": "No Music Assistant – radio and streams only",
+      appleMusicAlarm:
+        "A sound is an Apple Music link: pick a Music Assistant speaker above for it, or it stays silent.",
       appleMusic:
-        "This speaker can't play Apple Music links: it plays nothing. Use a Music Assistant player (with Apple Music linked there) or an Alexa Media Player speaker, or a radio stream URL with media type music.",
+        "This speaker can't play Apple Music links: it plays nothing. Pick a Music Assistant speaker (with Apple Music linked there), or use a radio stream URL.",
     },
     sections: {
       connection: "Connection",
@@ -248,10 +250,10 @@ LANGS.en = {
         },
       },
       BADGE_STYLE: {
-        label: "Home badge (one open)",
+        label: "Open sensors card (one open)",
         options: { list: "Count, names below", compact: "Name, with a count bubble" },
       },
-      BADGE_TARGET: { label: "Badge opens", help: "An internal view (sensors) or a URL." },
+      BADGE_TARGET: { label: "Open sensors card opens", help: "An internal view (sensors) or a URL." },
       WEATHER: { label: "Weather entity" },
       LOCATION: { label: "Place name", help: "Shown next to the weather. Empty = none on the home screen." },
       FORECAST_DAYS: { label: "Forecast days" },
