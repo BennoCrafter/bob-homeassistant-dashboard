@@ -177,6 +177,15 @@ const dash = (() => {
     views.forEach((view) => view.init?.());
     showView("home");
     setInterval(render, 30000); // keep "since …" texts fresh
+    // Served by server.py: reload when the settings panel saves
+    if (typeof SETTINGS_VERSION !== "undefined")
+      setInterval(async () => {
+        const version = await fetch("api/version", { cache: "no-store" }).then(
+          (r) => r.text(),
+          () => SETTINGS_VERSION,
+        );
+        if (version !== SETTINGS_VERSION) location.reload();
+      }, 10000);
 
     ha.start({
       onStates: render,

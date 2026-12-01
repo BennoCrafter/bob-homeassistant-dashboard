@@ -1,0 +1,97 @@
+"""python3 -m unittest discover tests"""
+
+import base64
+import json
+import tempfile
+import threading
+import unittest
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import server  # noqa: E402
+
+
+class ServerTest(unittest.TestCase):
+    def setUp(self):
+        self.data = Path(tempfile.mkdtemp())
+        self.httpd = server.make_server(0, self.data)
+        self.base = f"http://127.0.0.1:{self.httpd.server_address[1]}"
+        threading.Thread(target=self.httpd.serve_forever, daemon=True).start()
+
+    def tearDown(self):
+        self.httpd.shutdown()
+        self.httpd.server_close()
+
+    def request(self, method, path, body=None, headers=None, password=None):
+        headers = {"X-Dashboard": "1", **(headers or {})}
+        if password is not None:
+            headers["Authorization"] = "Basic " + base64.b64encode(f"x:{password}".encode()).decode()
+        req = urllib.request.Request(self.base + path, data=body, method=method, headers=headers)
+        try:
+            with urllib.request.urlopen(req) as res:
+                return res.status, res.read()
+        except urllib.error.HTTPError as e:
+            with e:
+                return e.code, e.read()
+
+    def save(self, values, password=None):
+        return self.request("POST", "/api/settings", json.dumps(values).encode(), password=password)
+
+    def test_save_and_load(self):
+        self.assertEqual(self.save({"LOCATION": "Berlin"})[0], 200)
+        status, body = self.request("GET", "/api/settings")
+        self.assertEqual(json.loads(body), {"LOCATION": "Berlin"})
+        status, body = self.request("GET", "/api/settings.js")
+        self.assertIn(b'var SAVED_SETTINGS = {"LOCATION": "Berlin"}', body)
+
+    def test_version_changes_on_save(self):
+        before = self.request("GET", "/api/version")[1]
+        self.save({"A": 1})
+        self.assertNotEqual(self.request("GET", "/api/version")[1], before)
+
+    def test_password(self):
+        self.save({"PANEL_PASSWORD": "pw"})
+        self.assertEqual(self.request("GET", "/api/settings")[0], 401)
+        self.assertEqual(self.request("GET", "/api/settings", password="wrong")[0], 401)
+        self.assertEqual(self.request("GET", "/api/settings", password="pw")[0], 200)
+        self.assertEqual(self.save({"x": 1})[0], 401)
+        self.assertEqual(self.request("GET", "/settings")[0], 401)
+        self.assertEqual(self.request("GET", "/api/settings.js")[0], 200)  # the kiosk needs no password
+
+    def test_writes_need_header(self):
+        status, _ = self.request("POST", "/api/settings", b"{}", headers={"X-Dashboard": ""})
+        self.assertEqual(status, 403)
+
+    def test_rejects_non_object(self):
+        self.assertEqual(self.request("POST", "/api/settings", b"[1]")[0], 400)
+        self.assertEqual(self.request("POST", "/api/settings", b"nope")[0], 400)
+
+    def test_background_upload_and_delete(self):
+        status, body = self.request("POST", "/api/backgrounds", b"RIFF....WEBP", {"Content-Type": "image/webp"})
+        self.assertEqual(status, 200)
+        url = json.loads(body)["url"]
+        self.assertEqual(self.request("GET", "/" + url), (200, b"RIFF....WEBP"))
+        self.assertEqual(self.request("DELETE", "/api/" + url.split("/", 1)[1])[0], 200)
+        self.assertEqual(self.request("GET", "/" + url)[0], 404)
+
+    def test_upload_type_checked(self):
+        self.assertEqual(self.request("POST", "/api/backgrounds", b"x", {"Content-Type": "text/html"})[0], 415)
+
+    def test_data_folder_not_served(self):
+        self.save({"TOKEN": "secret"})
+        for path in ("/data/settings.json", "/data/backgrounds/../settings.json", "/data/backgrounds/%2e%2e/settings.json"):
+            self.assertEqual(self.request("GET", path)[0], 404, path)
+        self.assertEqual(self.request("DELETE", "/api/backgrounds/..%2fsettings.json")[0], 400)
+
+    def test_serves_page(self):
+        status, body = self.request("GET", "/")
+        self.assertEqual(status, 200)
+        self.assertIn(b"<html", body)
+
+
+if __name__ == "__main__":
+    unittest.main()

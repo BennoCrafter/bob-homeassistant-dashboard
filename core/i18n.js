@@ -1,14 +1,3 @@
-// Stop with a visible message if config.js is missing or has a syntax error.
-// Checked here (before CONFIG.LOCALE is read below) so a broken config.js
-// still gets a message instead of a silent blank page.
-if (typeof CONFIG === "undefined") {
-  const statusEl = document.getElementById("status");
-  statusEl.textContent =
-    "config.js fehlt oder enthält einen Fehler (Anführungszeichen/Komma prüfen) / config.js is missing or has an error (check quotes/commas)";
-  statusEl.classList.add("show", "error");
-  throw new Error("CONFIG not defined – check config.js");
-}
-
 // Shared UI text in German and English: everything used by core/ or by more
 // than one view. Each view keeps its own texts in its `strings` (see
 // core/dash.js). Language follows CONFIG.LOCALE's first segment ("de-DE" ->

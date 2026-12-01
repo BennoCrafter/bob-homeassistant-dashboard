@@ -75,7 +75,9 @@
       // the ones above it at load time), then the views, which register
       // themselves with dash.addView(). To add a view, add its file here.
       var SCRIPTS = [
-        "config.js",
+        "config.js", // optional, like the next one (only there with server.py)
+        "api/settings.js",
+        "core/settings.js",
         "core/i18n.js",
         "assets/weather-icons.js",
         "assets/icons.js",

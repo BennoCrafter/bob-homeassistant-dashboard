@@ -1,3 +1,5 @@
 .DS_Store
 config.js
+data/
 node_modules/
+__pycache__/

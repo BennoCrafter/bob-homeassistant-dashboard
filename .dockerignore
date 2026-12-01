@@ -4,3 +4,5 @@ homeassistant
 node_modules
 Dockerfile
 compose.yml
+data
+__pycache__
