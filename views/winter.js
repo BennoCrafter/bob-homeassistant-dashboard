@@ -418,7 +418,7 @@
     return el;
   }
 
-  // Via HA on CONFIG.WINTER_MUSIC.PLAYER; in demo mode or without one, a music box synthesized in the page.
+  // Via HA on CONFIG.WINTER_MUSIC.PLAYER; in demo mode or without one, in the page (see inPage).
   const music = (() => {
     // TYPE isn't in the panel: music suits links and streams
     const DEFAULTS = {
@@ -433,7 +433,7 @@
 
     // Resolves once Home Assistant accepted the call, so a failure can be shown.
     function play() {
-      if (!useSpeaker()) return musicBox.start();
+      if (!useSpeaker()) return inPage.start(settings().ID);
       const { PLAYER, TYPE, ID, VOLUME, SHUFFLE } = settings();
       // A Music Assistant player takes its own play_media, which resolves e.g. Apple Music playlist links
       const viaMusicAssistant = "mass_player_type" in (ha.states[PLAYER]?.attributes || {});
@@ -455,11 +455,32 @@
     }
 
     function stop() {
-      if (!useSpeaker()) return musicBox.stop();
+      if (!useSpeaker()) return inPage.stop();
       ha.callService("media_player", "media_stop", settings().PLAYER);
     }
 
     return { play, stop, unlock: () => useSpeaker() || musicBox.unlock() };
+  })();
+
+  // In the page: a stream link plays itself (the default, a Christmas hits station); anything else
+  // (e.g. an Apple Music link) or a stream that won't play gets the music box.
+  const inPage = (() => {
+    let audio;
+    function start(id) {
+      if (!/^https?:\/\//.test(id) || /music\.apple\.com/.test(id)) return musicBox.start();
+      audio = new Audio(id);
+      return audio.play().catch(() => {
+        audio = null;
+        return musicBox.start();
+      });
+    }
+    function stop() {
+      audio?.removeAttribute("src"); // pausing alone would keep the stream downloading
+      audio?.load();
+      audio = null;
+      musicBox.stop();
+    }
+    return { start, stop };
   })();
 
   // Jingle Bells (traditional, public domain) as a music box: [note, beats].

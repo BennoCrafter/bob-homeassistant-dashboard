@@ -78,7 +78,9 @@ Holding the snowman plays `WINTER_MUSIC` on `WINTER_MUSIC.PLAYER` (panel:
   Assistant's entity for that speaker as the music speaker and paste the
   `music.apple.com` playlist link as media. The dashboard plays through
   `music_assistant.play_media` for such players.
-- Without a token or speaker, the page plays its own Jingle Bells music box.
+- Without a token or speaker, the page plays a stream link itself (the
+  default station plays songs like Last Christmas), and its own Jingle Bells
+  music box for other media or when the stream won't play.
 
 The panel warns when the chosen speaker can't play an Apple Music link.
 
