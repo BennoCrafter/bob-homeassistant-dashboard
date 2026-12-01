@@ -427,3 +427,117 @@ select.input option {
   position: relative;
   z-index: 5;
 }
+
+/* ---------- Backgrounds (panel/backgrounds.js, drawn by core/background.js) ---------- */
+.custom-bg {
+  position: relative;
+  overflow: hidden;
+}
+.cbg-image,
+.cbg-layer {
+  position: absolute;
+  inset: 0;
+}
+.cbg-image {
+  background-size: cover;
+  background-position: center;
+  transform: scale(1.08);
+}
+.cbg-grain {
+  mix-blend-mode: overlay;
+}
+.bg-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+}
+.bg-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+.bg-thumb {
+  aspect-ratio: 16 / 10;
+  border-radius: 12px;
+  border: 2px solid transparent;
+  display: grid;
+  place-items: center;
+  font-size: 1.6rem;
+}
+.bg-tile.active .bg-thumb {
+  border-color: var(--accent);
+}
+.bg-tile span {
+  font-size: 0.9rem;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bg-scene {
+  background: linear-gradient(#14130c 60%, #283420 85%), #14130c;
+}
+.bg-new {
+  background: var(--field-bg);
+  border: 2px dashed rgba(255, 255, 255, 0.25);
+}
+.bg-editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 18px;
+  margin-top: 18px;
+  padding: 16px;
+  border-radius: 18px;
+}
+.bg-preview {
+  aspect-ratio: 16 / 10;
+  border-radius: 14px;
+  position: sticky;
+  top: 80px;
+}
+.bg-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.bg-fields .field-label {
+  display: block;
+  margin-bottom: 4px;
+}
+.stops {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.blob {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 8px;
+  align-items: center;
+  padding: 8px;
+  border-radius: 12px;
+  background: var(--field-bg);
+}
+.blob .ranges {
+  display: grid;
+  gap: 2px;
+}
+.bg-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+@media (max-width: 640px) {
+  .bg-editor {
+    grid-template-columns: 1fr;
+  }
+  .bg-preview {
+    position: static;
+  }
+}

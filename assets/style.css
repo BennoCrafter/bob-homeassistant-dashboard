@@ -90,6 +90,34 @@ nav a:focus-visible {
   opacity: var(--grain, 0.75);
 }
 
+/* A custom background (core/background.js) replaces scene and paper, except in Christmas mode */
+.page-bg {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-scene);
+}
+.has-custom-bg:not(.winter) .bg,
+.has-custom-bg:not(.winter) .grain,
+.winter .page-bg {
+  display: none;
+}
+.custom-bg {
+  overflow: hidden;
+}
+.cbg-image,
+.cbg-layer {
+  position: absolute;
+  inset: 0;
+}
+.cbg-image {
+  background-size: cover;
+  background-position: center;
+  transform: scale(1.08); /* the blur's soft edges stay off-screen */
+}
+.cbg-grain {
+  mix-blend-mode: overlay;
+}
+
 /* ---------- Layout ---------- */
 .app {
   position: relative;

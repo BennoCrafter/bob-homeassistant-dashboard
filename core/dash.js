@@ -169,6 +169,7 @@ const dash = (() => {
   function start() {
     document.documentElement.lang = LANG;
     document.title = i18n.pageTitle;
+    background.applyToPage();
     mountViews();
     initNav();
     initSwipe();

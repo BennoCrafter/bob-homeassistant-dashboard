@@ -68,9 +68,15 @@ const settings = (() => {
         min: 0,
         max: 3600,
       }),
-      setting("BACKGROUND", "", "Background", "Pick or make one. Christmas mode still shows its night scene.", {
-        type: "backgrounds",
-      }),
+      setting(
+        "BACKGROUND",
+        { selected: "", list: [] },
+        "Background",
+        "Pick or make one. Christmas mode still shows its night scene.",
+        {
+          type: "backgrounds",
+        },
+      ),
     ]),
     section("nav", "Buttons", [
       setting(
