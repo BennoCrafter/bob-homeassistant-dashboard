@@ -402,17 +402,30 @@
     } else {
       say(view.t.musicOff);
       music.stop();
+      endShow();
     }
   }
 
   // ~45 s: a blizzard, the sleigh flies its usual route twice trailing
   // sparkles, then the greeting appears out of a star shower.
+  let showTimers = [];
+
   function celebrate() {
     if (reducedMotion.matches) return;
     snow.blizzard(18);
-    setTimeout(() => flySleigh(true), 3000);
-    setTimeout(() => flySleigh(true), 20000);
-    setTimeout(greet, 21000);
+    showTimers = [
+      setTimeout(() => flySleigh(true), 3000),
+      setTimeout(() => flySleigh(true), 20000),
+      setTimeout(greet, 21000),
+    ];
+  }
+
+  // Music off: the show stops too, the blizzard calms down.
+  function endShow() {
+    showTimers.forEach(clearTimeout);
+    showTimers = [];
+    snow.calm();
+    byId("greeting").classList.remove("show");
   }
 
   function greet() {
@@ -426,7 +439,7 @@
       star.style.setProperty("--dy", `${Math.sin(angle) * distance * 0.7}vh`);
       star.style.animationDelay = `${Math.random() * 0.25}s`;
     }
-    setTimeout(() => greeting.classList.remove("show"), 22000);
+    showTimers.push(setTimeout(() => greeting.classList.remove("show"), 22000));
   }
 
   // A short-lived decoration at (x, y) that removes itself when its animation ends.
@@ -715,8 +728,16 @@
     function blizzard(seconds) {
       const now = performance.now();
       storm = { start: now, end: now + seconds * 1000 };
-      const extra = flakes.length * 2;
+      fadeStart = null;
+      const extra = flakes.filter((flake) => !flake.extra).length * 2;
       for (let i = 0; i < extra; i++) flakes.push({ ...newFlake(Math.random() * innerHeight), extra: true });
+    }
+
+    // Ends a blizzard early: the extra flakes fade out over 1.5 s.
+    let fadeStart = null;
+    function calm() {
+      storm = null;
+      fadeStart = performance.now();
     }
 
     // A handful of flakes thrown up from (x, y) that fall back down.
@@ -760,6 +781,10 @@
         draw(flake);
       }
       flakes = flakes.filter((flake) => !flake.dead);
+      if (fadeStart !== null && time - fadeStart > 1500) {
+        flakes = flakes.filter((flake) => !flake.extra);
+        fadeStart = null;
+      }
       bursts = bursts.filter((flake) => flake.y < h + 10);
       for (const flake of bursts) {
         flake.vy = Math.min(flake.vy + 320 * dt, 60);
@@ -772,6 +797,7 @@
 
     function draw(flake) {
       ctx.globalAlpha = 0.45 + flake.r / 6;
+      if (flake.extra && fadeStart !== null) ctx.globalAlpha *= Math.max(0, 1 - (performance.now() - fadeStart) / 1500);
       if (!realSnow) {
         ctx.fillStyle = "#fff";
         ctx.beginPath();
@@ -801,6 +827,6 @@
       ctx.restore();
     }
 
-    return { init, run, setWeather, burst, blizzard };
+    return { init, run, setWeather, burst, blizzard, calm };
   })();
 })();
