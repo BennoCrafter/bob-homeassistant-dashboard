@@ -39,12 +39,17 @@ const dash = (() => {
   // Whether `name` is a swipeable view (i.e. listed in CONFIG.NAV).
   const hasView = (name) => viewOrder.includes(name);
 
+  // Track position for view `index`, shifted by `dragPx` while a finger drags it.
+  const trackTransform = (index, dragPx) => `translateX(calc(${-100 * index}% - ${8 * index}vw + ${dragPx}px))`;
+
   function showView(name) {
     const index = viewOrder.indexOf(name);
     if (index < 0) return;
     currentIndex = index;
+    document.body.dataset.view = name;
     views.forEach((view) => view.reset?.());
-    byId("track").style.transform = `translateX(calc(${-100 * index}% - ${8 * index}vw))`;
+    byId("track").style.transition = "";
+    byId("track").style.transform = trackTransform(index, 0);
     document.querySelectorAll("nav a").forEach((a) => a.classList.toggle("active", a.dataset.view === name));
   }
 
@@ -93,25 +98,59 @@ const dash = (() => {
     });
   }
 
+  // The track follows the finger; on release it moves on when dragged a fifth
+  // of the width or flicked, else springs back. It gives way at the first and
+  // last view. A drag also swallows the click that ends it, so swiping across
+  // a button (e.g. an action tile) doesn't press it.
   function initSwipe() {
-    let startX = null,
-      startY = 0;
-    const viewport = byId("viewport");
+    const viewport = byId("viewport"),
+      track = byId("track");
+    let drag = null; // { id, x, y, time, dx, horizontal }
+    let swallowClick = false;
+
     viewport.addEventListener("pointerdown", (e) => {
-      startX = e.clientX;
-      startY = e.clientY;
+      swallowClick = false;
+      if (e.isPrimary) drag = { id: e.pointerId, x: e.clientX, y: e.clientY, time: e.timeStamp, dx: 0, horizontal: null };
     });
-    viewport.addEventListener("pointerup", (e) => {
-      if (startX === null) return;
-      const dx = e.clientX - startX,
-        dy = e.clientY - startY;
-      startX = null;
-      const isHorizontalEnough = Math.abs(dx) >= 60 && Math.abs(dx) >= Math.abs(dy);
-      if (!isHorizontalEnough) return;
+    viewport.addEventListener("pointermove", (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const dx = e.clientX - drag.x,
+        dy = e.clientY - drag.y;
+      if (drag.horizontal === null) {
+        if (Math.hypot(dx, dy) < 10) return; // still a tap
+        drag.horizontal = Math.abs(dx) > Math.abs(dy);
+        if (!drag.horizontal) return (drag = null); // vertical: let the panel scroll
+        viewport.setPointerCapture(e.pointerId);
+        track.style.transition = "none";
+      }
+      const pastEnd = (dx > 0 && currentIndex === 0) || (dx < 0 && currentIndex === viewOrder.length - 1);
+      drag.dx = pastEnd ? dx / 4 : dx;
+      track.style.transform = trackTransform(currentIndex, drag.dx);
+    });
+    const release = (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const { dx, horizontal, time } = drag;
+      drag = null;
+      if (!horizontal) return;
+      swallowClick = true;
+      const flicked = Math.abs(dx) > 30 && Math.abs(dx) / (e.timeStamp - time) > 0.5; // px/ms
+      const moved = e.type === "pointerup" && (flicked || Math.abs(dx) > viewport.clientWidth / 5);
       const direction = dx < 0 ? 1 : -1; // swipe left -> next view, swipe right -> previous
-      const nextIndex = Math.min(viewOrder.length - 1, Math.max(0, currentIndex + direction));
+      const nextIndex = moved ? Math.min(viewOrder.length - 1, Math.max(0, currentIndex + direction)) : currentIndex;
       showView(viewOrder[nextIndex]);
-    });
+    };
+    viewport.addEventListener("pointerup", release);
+    viewport.addEventListener("pointercancel", release);
+    viewport.addEventListener(
+      "click",
+      (e) => {
+        if (!swallowClick) return;
+        swallowClick = false;
+        e.preventDefault();
+        e.stopPropagation();
+      },
+      true,
+    );
   }
 
   // Return to the home view after CONFIG.RETURN_HOME_AFTER seconds without input.
