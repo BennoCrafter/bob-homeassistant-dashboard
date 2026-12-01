@@ -27,6 +27,8 @@ const dash = (() => {
     return view;
   }
 
+  const getView = (name) => views.find((view) => view.name === name);
+
   // Redraws every view.
   function render() {
     views.forEach((view) => view.render());
@@ -184,5 +186,5 @@ const dash = (() => {
     });
   }
 
-  return { addView, showView, hasView, render, start };
+  return { addView, getView, showView, hasView, render, start };
 })();

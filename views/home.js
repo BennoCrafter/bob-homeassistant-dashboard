@@ -1,4 +1,5 @@
-// Home view: clock, date, weather button, and the open-sensors badge.
+// Home view: clock, date, weather button, and the open-sensors badge (or,
+// with two or more open, one card per open sensor).
 // (The alarm hint under the date belongs to views/alarm.js.)
 (() => {
   const { byId, esc, icon, round } = ui;
@@ -19,7 +20,8 @@
             <span class="title" id="badgeTitle">…</span>
           </span>
           <span class="sub" id="badgeSub"></span>
-        </button>`,
+        </button>
+        <div class="open-cards" id="openCards" hidden></div>`,
     },
 
     strings: {
@@ -40,10 +42,12 @@
     init() {
       byId("weatherBtn").setAttribute("aria-label", this.t.weatherLabel);
       byId("weatherBtn").addEventListener("click", () => dash.showView("weather"));
-      byId("badge").addEventListener("click", () => {
-        if (dash.hasView(CONFIG.BADGE_TARGET)) dash.showView(CONFIG.BADGE_TARGET);
-        else location.href = CONFIG.BADGE_TARGET;
+      byId("badge").addEventListener("click", () => openTarget());
+      byId("openCards").addEventListener("click", (e) => {
+        const card = e.target.closest("[data-id]");
+        if (card) openTarget(card.dataset.id);
       });
+      addEventListener("resize", renderBadge); // whether the cards fit in one row
       tickClock();
       setInterval(tickClock, 1000);
     },
@@ -56,11 +60,19 @@
 
   const clockFormat = new Intl.DateTimeFormat(CONFIG.LOCALE, { hour: "2-digit", minute: "2-digit" });
 
+  // BADGE_TARGET; for a card (sensorId) that sensor's detail, when the target is the sensors view.
+  function openTarget(sensorId) {
+    if (!dash.hasView(CONFIG.BADGE_TARGET)) return (location.href = CONFIG.BADGE_TARGET);
+    dash.showView(CONFIG.BADGE_TARGET);
+    if (sensorId && CONFIG.BADGE_TARGET === "sensors") dash.getView("sensors").openDetail(sensorId);
+  }
+
   function tickClock() {
     const now = new Date();
     // AM/PM as a small suffix, so a 12-hour time still fits on one line
     byId("clock").innerHTML = clockFormat
       .formatToParts(now)
+      .filter(({ type, value }) => type !== "literal" || value.trim()) // the clock-sized space; .ampm has its own margin
       .map(({ type, value }) => (type === "dayPeriod" ? `<span class="ampm">${esc(value)}</span>` : esc(value)))
       .join("");
     byId("date").textContent = now.toLocaleDateString(CONFIG.LOCALE, {
@@ -83,7 +95,8 @@
 
   // Hidden when everything is closed, otherwise shows what's open (styled per
   // CONFIG.BADGE_STYLE), or a setup hint when there are no sensors at all.
-  // While hidden, the clock block moves to the vertical middle.
+  // While hidden, the clock block moves to the vertical middle. Two or more
+  // open get a card each instead, if they fit in one row; the clock then shrinks.
   function renderBadge() {
     const ids = entities.sensorIds().sort(entities.compareSensors);
     const openIds = ids.filter((id) => entities.isOpen(ha.states[id]));
@@ -106,7 +119,44 @@
       }
     }
     const hidden = ids.length > 0 && !anyOpen;
-    byId("badge").hidden = hidden;
-    view.el.classList.toggle("is-centered", hidden);
+    const cards = byId("openCards");
+    cards.innerHTML = openIds.length > 1 ? openIds.map(openCard).join("") : "";
+    animateLayout(() => {
+      cards.hidden = !cards.innerHTML;
+      const useCards = !cards.hidden && cards.scrollWidth <= cards.clientWidth + 1; // +1: subpixel rounding
+      cards.hidden = !useCards;
+      byId("badge").hidden = hidden || useCards;
+      view.el.classList.toggle("is-centered", hidden);
+      view.el.classList.toggle("has-cards", useCards);
+    });
+  }
+
+  function openCard(id) {
+    return `<button type="button" class="open-card glass tile" data-id="${esc(id)}">
+      <span class="icon">${icon("unlock")}</span><span class="name">${esc(entities.nameOf(id))}</span></button>`;
+  }
+
+  // FLIP: the items keep their old place and size, then glide to where `change` put them.
+  function animateLayout(change) {
+    const items = [...view.el.children];
+    const before = items.map((el) => el.getBoundingClientRect());
+    change();
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    items.forEach((el, i) => {
+      const from = before[i],
+        to = el.getBoundingClientRect();
+      if (!from.height || !to.height) return; // appearing or leaving: their CSS fades them
+      const dx = from.left + from.width / 2 - (to.left + to.width / 2),
+        dy = from.top - to.top,
+        scale = from.height / to.height;
+      if (Math.abs(dx) < 1 && Math.abs(dy) < 1 && Math.abs(scale - 1) < 0.01) return;
+      el.animate(
+        [
+          { transformOrigin: "50% 0", transform: `translate(${dx}px, ${dy}px) scale(${scale})` },
+          { transformOrigin: "50% 0", transform: "none" },
+        ],
+        { duration: 600, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" },
+      );
+    });
   }
 })();

@@ -265,6 +265,7 @@ nav a.active .mdi {
   white-space: nowrap;
 }
 .clock .ampm {
+  margin-left: 0.25em;
   font-size: 0.3em;
   font-weight: 700;
   letter-spacing: 0.02em;
@@ -274,6 +275,9 @@ nav a.active .mdi {
 }
 .view[data-view="home"].is-centered .clock {
   margin-top: 0;
+}
+.view[data-view="home"].has-cards .clock {
+  font-size: calc(min(34vh, 21vw) * 0.7);
 }
 .date {
   font-size: min(6.6vh, 4.2vw);
@@ -382,6 +386,56 @@ nav a.active .mdi {
 }
 .badge.is-open .title {
   color: var(--open);
+}
+/* Two or more open: a card each, side by side (views/home.js falls back to the badge when they don't fit) */
+.open-cards {
+  margin-top: auto;
+  max-width: 100%;
+  display: flex;
+  gap: 1.6vw;
+}
+.badge,
+.open-cards {
+  animation: rise-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(4vh);
+  }
+}
+.open-card {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 1vw;
+  padding: 2.4vh 2.2vw;
+  border-radius: 20px;
+  background: var(--glass-bg);
+  font-size: min(5.6vh, 3.5vw);
+  font-weight: 700;
+  color: var(--open);
+  white-space: nowrap;
+}
+.open-card:active {
+  background: rgba(255, 255, 255, 0.16);
+}
+.open-card .icon {
+  width: 1.8em;
+  height: 1.8em;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(240, 166, 74, 0.2);
+}
+.open-card .icon .mdi {
+  font-size: 1.05em;
+}
+@media (prefers-reduced-motion: reduce) {
+  .badge,
+  .open-cards {
+    animation: none;
+  }
 }
 
 /* ---------- Sensors view ---------- */

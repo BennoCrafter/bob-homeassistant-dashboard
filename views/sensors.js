@@ -71,6 +71,7 @@
       if (detailId) renderDetail();
     },
 
+    openDetail, // the home view's open-sensor cards jump straight to one
     reset: closeDetail,
     onConnected: loadDetailHistory, // history may have gaps after a disconnect
   });
