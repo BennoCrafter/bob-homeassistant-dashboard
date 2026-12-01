@@ -53,9 +53,9 @@ const settings = (() => {
             options: ["wide", "grid", "flow"],
             previewView: "sensors",
           }),
-          setting("BADGE_STYLE", "list", {
+          setting("BADGE_STYLE", "cards", {
             type: "cards",
-            options: ["list", "compact"],
+            options: ["cards", "list", "compact"],
             previewView: "home",
             previewLink: "&demo=1&sensors=6&open=1",
           }),

@@ -454,6 +454,12 @@ const panel = (() => {
         );
       }),
     );
+    // In the narrow top bar's scrolling row, bring the current tab into view
+    const side = document.getElementById("side");
+    const tab = side.querySelector("a.active");
+    if (tab && side.scrollWidth > side.clientWidth)
+      side.scrollLeft +=
+        tab.getBoundingClientRect().left - side.getBoundingClientRect().left - (side.clientWidth - tab.offsetWidth) / 2;
     search.placeholder = T.search;
     document.getElementById("form").replaceChildren(current ? current.render() : renderSearch(query));
     updateWarnings();
@@ -576,6 +582,15 @@ const panel = (() => {
       search.value = "";
       render();
     });
+    // Narrow screens: the section tabs take the title's place in the sticky top bar, so they stay in view
+    const narrow = matchMedia("(max-width: 760px)");
+    const placeTabs = () => {
+      const side = document.getElementById("side");
+      if (narrow.matches) document.getElementById("title").after(side);
+      else document.querySelector(".side-wrap").append(side);
+    };
+    narrow.addEventListener("change", placeTabs);
+    placeTabs();
     // Saved only by the Save button or Cmd/Ctrl+S; any edit (typing, a choice, a list button) enables it
     const form = document.getElementById("form");
     form.addEventListener("input", () => {

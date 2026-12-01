@@ -283,7 +283,7 @@ LANGS.de = {
       },
       BADGE_STYLE: {
         label: "Offen-Anzeige (einer offen)",
-        options: { list: "Anzahl, Namen darunter", compact: "Name, mit Zähler-Blase" },
+        options: { cards: "Name als Blase", list: "Anzahl, Namen darunter", compact: "Name, mit Zähler-Blase" },
       },
       BADGE_TARGET: { label: "Offen-Anzeige öffnet", help: "Eine Ansicht hier (sensors) oder eine URL." },
       WEATHER: { label: "Wetter-Entität" },

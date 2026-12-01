@@ -221,8 +221,16 @@ h1 {
 }
 @media (max-width: 760px) {
   .top {
-    padding: 10px 16px;
-    flex-wrap: wrap;
+    gap: 8px;
+    padding: 6px;
+    border-radius: 16px;
+  }
+  .top h1 {
+    display: none;
+  }
+  .top .side {
+    flex: 1;
+    min-width: 0;
   }
   .layout {
     grid-template-columns: minmax(0, 1fr); /* the nav row scrolls instead of widening the page */
@@ -638,6 +646,9 @@ h1 {
     0 16px 36px rgba(0, 0, 0, 0.4);
 }
 .live-frame {
+  position: absolute; /* out of the flow, or its 1280 px would widen the stage on narrow screens */
+  top: 0;
+  left: 0;
   width: 1280px;
   height: 800px;
   border: 0;

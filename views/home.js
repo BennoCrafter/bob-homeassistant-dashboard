@@ -109,7 +109,7 @@
       (place ? `<span class="loc">${esc(place)}</span>` : "");
   }
 
-  // Two or more open get a card each, newest first, in up to two rows; the last card shows the count if some don't fit.
+  // Two or more open (or one, with BADGE_STYLE cards) get a card each, newest first, in up to two rows; the last card shows the count if some don't fit.
   let lastBadge;
   function renderBadge() {
     const ids = entities.sensorIds().sort(entities.compareSensors);
@@ -147,7 +147,7 @@
     // Nothing open, or no states yet (else "no sensors found" flashes up on every load)
     const hidden = !anyOpen && (ids.length > 0 || !Object.keys(ha.states).length);
     const cards = byId("openCards");
-    const useCards = newest.length > 1;
+    const useCards = newest.length > (CONFIG.BADGE_STYLE === "cards" ? 0 : 1);
     animateLayout(() => {
       cards.hidden = !useCards;
       // Drop the oldest while they need a third row or a name gets cut off, but always keep two
@@ -156,7 +156,7 @@
         setCards(newest.slice(0, shown));
         const rows = new Set([...cards.children].map((card) => card.offsetTop)).size;
         const cut = [...cards.querySelectorAll(".name")].some((name) => name.scrollWidth > name.clientWidth + 1); // +1: subpixel rounding
-        if (shown === 2 || (rows <= 2 && !cut)) break;
+        if (shown <= 2 || (rows <= 2 && !cut)) break;
         shown--;
       }
       // Like the compact badge: the number of open sensors, on the last card

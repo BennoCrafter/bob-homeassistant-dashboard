@@ -271,7 +271,7 @@ LANGS.en = {
       },
       BADGE_STYLE: {
         label: "Open sensors card (one open)",
-        options: { list: "Count, names below", compact: "Name, with a count bubble" },
+        options: { cards: "Name in a bubble", list: "Count, names below", compact: "Name, with a count bubble" },
       },
       BADGE_TARGET: { label: "Open sensors card opens", help: "An internal view (sensors) or a URL." },
       WEATHER: { label: "Weather entity" },
