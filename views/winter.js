@@ -190,7 +190,6 @@
       byId("date").insertAdjacentHTML("afterend", `<div class="eve-greeting eve-only">${esc(this.t.merry)}</div>`);
       addEventListener("resize", () => lights.update());
       initStars();
-      setTimeout(() => document.documentElement.classList.add("snow-settled"), 30000);
       snow.init(byId("snowfall"));
       apply();
       setInterval(apply, 10 * 60 * 1000); // the kiosk runs for weeks: switch on/off on 1 Dec and 7 Jan

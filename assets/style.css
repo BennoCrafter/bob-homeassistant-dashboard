@@ -1012,11 +1012,39 @@ nav a.active .mdi {
   fill: #303f57;
 }
 
-/* Snow settling on the cards and nav buttons. The viewport gets room above
+/* Snow settling on the cards and nav buttons. Its growth is one clock on the
+   root (--snow, --frost: 0 -> 1), so a cap drawn later - a re-rendered tile,
+   the badge coming back - joins in at the current depth instead of regrowing.
+   The viewport gets room above
    the panels, or its overflow clipping would cut the drifts off. */
 .winter .viewport {
   margin-top: -22px;
   padding-top: 22px;
+}
+@property --snow {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+@property --frost {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+.winter {
+  animation:
+    snow-grow 25s ease-out both,
+    frost-grow 30s ease-out both; /* the drips grow downward */
+}
+@keyframes snow-grow {
+  from {
+    --snow: 0;
+  }
+}
+@keyframes frost-grow {
+  from {
+    --frost: 0;
+  }
 }
 .winter .view:not([data-view="home"]),
 .winter .badge {
@@ -1034,7 +1062,7 @@ nav a.active .mdi {
   background: url("snowcap.svg") no-repeat;
   background-size: 100% 100%;
   transform-origin: 50% 80%;
-  animation: snow-settle 25s ease-out both;
+  transform: scaleY(var(--snow));
   pointer-events: none;
   z-index: 1;
 }
@@ -1047,14 +1075,8 @@ nav a.active .mdi {
   inset: -12% 0 0;
   background: url("snowcap-round.svg") no-repeat;
   background-size: 100% 100%;
-  clip-path: circle(60% at 50% 55.4%);
-  animation: snow-settle-round 25s ease-out both;
+  clip-path: circle(calc(41% + 19% * var(--snow)) at 50% 55.4%);
   pointer-events: none;
-}
-@keyframes snow-settle-round {
-  from {
-    clip-path: circle(41% at 50% 55.4%);
-  }
 }
 
 /* Tiles (sensors, actions, forecast days): snow on top, frozen drips and an
@@ -1078,7 +1100,7 @@ nav a.active .mdi {
   background: url("snowcap.svg") no-repeat;
   background-size: 100% 100%;
   transform-origin: 50% 80%;
-  animation: snow-settle 25s ease-out both;
+  transform: scaleY(var(--snow));
 }
 .winter .tile::after {
   top: -3px;
@@ -1089,24 +1111,13 @@ nav a.active .mdi {
     url("frost-left.svg") left top / 18px 70px no-repeat,
     url("frost-right.svg") right top / 18px 70px no-repeat;
   transform-origin: top;
-  animation: snow-settle 30s ease-out both; /* the drips grow downward */
-}
-/* Views redraw their tiles on every state change: once the first snow has
-   settled, new tiles get theirs at once instead of starting over */
-.snow-settled .tile::before,
-.snow-settled .tile::after {
-  animation: none;
+  transform: scaleY(var(--frost));
 }
 /* Real snow outside: deeper drifts */
 .winter.real-snow .view:not([data-view="home"])::before,
 .winter.real-snow .badge::before {
   top: -24px;
   height: 30px;
-}
-@keyframes snow-settle {
-  from {
-    transform: scaleY(0);
-  }
 }
 
 .winter .snowfall {
@@ -1623,11 +1634,7 @@ body:not([data-view="home"]) .snowman-spot {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .winter .view::before,
-  .winter .badge::before,
-  .winter nav a::before,
-  .winter .tile::before,
-  .winter .tile::after,
+  .winter,
   .snowman svg,
   .snowman svg *,
   .sleigh *,
