@@ -12,7 +12,7 @@ swipeable, no build step, no dependencies.
 2. Copy `config.example.js` to `config.js` and fill in:
    - `TOKEN` — a long-lived access token (HA profile → Security). Leave empty
      to run in **demo mode** with fake data, no Home Assistant needed.
-   - `WEATHER`, `SENSORS`, `ACTIONS`, `NAV`, `LOCALE`, `ALARM`, `WINTER` — see comments in
+   - `WEATHER`, `SENSORS`, `ACTIONS`, `NAV`, `LOCALE`, `ALARM`, `WINTER`, `WINTER_MUSIC` — see comments in
      `config.example.js` for what each does.
    - For the alarm clock (tap the clock), install `homeassistant/alarm.yaml`
      as a package and set your speaker + sound URLs in it.
