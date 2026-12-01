@@ -72,6 +72,11 @@ const CONFIG = {
     STOP: "script.alarm_stop",
   },
 
+  // Christmas mode: snow, a night scene, a sleigh and a snowman to tap.
+  // "auto" -> 1 Dec to 6 Jan, true -> always, false -> never. While WEATHER
+  // reports real snow, the flakes turn into crystals and drift with the wind.
+  WINTER: "auto",
+
   // Return to the home view after this many seconds without touch (0 = never)
   RETURN_HOME_AFTER: 30,
 };
