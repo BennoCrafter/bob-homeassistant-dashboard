@@ -108,6 +108,7 @@ const panel = (() => {
           {
             type: "button",
             "aria-haspopup": "listbox",
+            onmousedown: (e) => !list.hidden && e.preventDefault(), // an open list closes on the click, not on focusout
             onclick: () => (list.hidden ? open() : close()),
           },
           label,
@@ -189,12 +190,24 @@ const panel = (() => {
       };
       const tool = (icon, title, onclick, disabled = false) =>
         el("button.icon-btn", { type: "button", title, disabled, onclick }, mdi(icon));
+      let fresh = -1; // index of the row just added, which slides in
+      async function remove(i, rowEl) {
+        const row = rows[i];
+        if (
+          !(await modal(T.confirmRemove(row.name || row.label || row.entity || ""), { ok: T.remove, cancel: T.cancel }))
+        )
+          return;
+        await leave(rowEl);
+        rows.splice(i, 1);
+        update();
+        box.dispatchEvent(new Event("change", { bubbles: true })); // after the modal: the click's own check came too early
+      }
       function draw() {
         box.replaceChildren(
           ...rows.map((row, i) =>
             el(
               "div.list-row",
-              {},
+              { className: `list-row${i === fresh ? " enter" : ""}` },
               el(
                 "div.list-fields",
                 {},
@@ -216,7 +229,7 @@ const panel = (() => {
                 {},
                 tool("up", T.up, () => move(i, i - 1), i === 0),
                 tool("down", T.down, () => move(i, i + 1), i === rows.length - 1),
-                tool("delete", T.remove, () => (rows.splice(i, 1), update())),
+                tool("delete", T.remove, (e) => remove(i, e.target.closest(".list-row"))),
               ),
             ),
           ),
@@ -226,7 +239,9 @@ const panel = (() => {
               type: "button",
               onclick: () => {
                 rows.push(Object.fromEntries(item.fields.map((f) => [f.key, clone(f.default)])));
+                fresh = rows.length - 1;
                 update();
+                fresh = -1;
               },
             },
             mdi("plus"),
@@ -238,6 +253,15 @@ const panel = (() => {
       return box;
     },
   };
+
+  // Plays the .leaving collapse on `node`; resolves when it's done (at once with reduced motion)
+  function leave(node) {
+    if (!node || matchMedia("(prefers-reduced-motion: reduce)").matches) return Promise.resolve();
+    node.style.height = `${node.offsetHeight}px`;
+    node.offsetHeight; // reflow, so the height transitions from this px value instead of jumping
+    node.classList.add("leaving");
+    return new Promise((resolve) => setTimeout(resolve, 220));
+  }
 
   const control = (item, value, onChange) => (CONTROLS[typeOf(item)] || CONTROLS.text)(item, value, onChange);
 
@@ -329,6 +353,8 @@ const panel = (() => {
     document.getElementById("title").textContent = T.title;
     document.getElementById("openDashboard").textContent = T.openDashboard;
     document.getElementById("save").textContent = T.save;
+    document.getElementById("discard").textContent = T.discard;
+    document.getElementById("unsavedText").textContent = T.unsaved;
     document.getElementById("side").replaceChildren(
       ...pages.map((p) => {
         const active = p === current || current?.parent === p;
@@ -395,10 +421,19 @@ const panel = (() => {
     Object.fromEntries(items.filter((i) => !same(values[i.key], fileValues[i.key])).map((i) => [i.key, values[i.key]]));
   const dirty = () => !same(changes(), saved);
 
+  // The bottom bar with Discard / Save shows while something isn't saved
   function updateSave() {
     const isDirty = dirty();
-    document.getElementById("save").disabled = !isDirty;
+    document.getElementById("unsaved").classList.toggle("show", isDirty);
+    document.getElementById("unsaved").inert = !isDirty;
     if (isDirty && document.getElementById("status").classList.contains("ok")) setStatus("", "");
+  }
+
+  function discard() {
+    values = { ...clone(fileValues), ...clone(saved) };
+    if (langOf(values.LOCALE) !== lang) setLang(langOf(values.LOCALE));
+    else render();
+    updateSave();
   }
 
   function setStatus(state, message) {
@@ -477,10 +512,16 @@ const panel = (() => {
     form.addEventListener("change", updateSave);
     form.addEventListener("click", (e) => e.target.closest("button") && setTimeout(updateSave));
     document.getElementById("save").addEventListener("click", save);
+    document.getElementById("discard").addEventListener("click", discard);
+    updateSave();
+    // Cmd/Ctrl+S saves, Cmd/Ctrl+F searches the settings
     addEventListener("keydown", (e) => {
-      if (!(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== "s") return;
+      if (!(e.metaKey || e.ctrlKey)) return;
+      const key = e.key.toLowerCase();
+      if (key === "s") save();
+      else if (key === "f") search.select();
+      else return;
       e.preventDefault();
-      save();
     });
     addEventListener("beforeunload", (e) => dirty() && e.preventDefault());
   }
@@ -491,6 +532,7 @@ const panel = (() => {
     el,
     mdi,
     modal,
+    leave,
     control,
     start,
     updateWarnings,

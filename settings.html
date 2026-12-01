@@ -15,9 +15,13 @@
     <header class="top">
       <h1 id="title"></h1>
       <span class="status" id="status" role="status"></span>
-      <button class="btn primary" id="save" type="button" disabled></button>
       <a class="btn" id="openDashboard" href="./" target="_blank" rel="noopener"></a>
     </header>
+    <div class="unsaved" id="unsaved" role="region" aria-live="polite">
+      <span id="unsavedText"></span>
+      <button class="btn" id="discard" type="button"></button>
+      <button class="btn primary" id="save" type="button"></button>
+    </div>
     <div class="layout">
       <aside class="side-wrap">
         <input class="input search" id="search" type="search" autocomplete="off" />

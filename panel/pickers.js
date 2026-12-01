@@ -45,7 +45,8 @@
 
   CONTROLS.icon = (item, value, onChange) => {
     const preview = el("span.icon-preview", {}, mdi(value || "help"));
-    const grid = el("div.icon-grid", { hidden: true });
+    // mousedown keeps the focus in the input: Safari doesn't focus clicked buttons, so focusout would hide the grid first
+    const grid = el("div.icon-grid", { hidden: true, onmousedown: (e) => e.preventDefault() });
     const input = el("input.input", {
       type: "text",
       value: value ?? "",
