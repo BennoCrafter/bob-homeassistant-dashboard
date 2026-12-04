@@ -196,6 +196,7 @@ LANGS.en = {
       delete: "Delete",
       confirmDelete: (name) => `Delete "${name}"?`,
     },
+    alarmPreview: { play: "Preview", stop: "Stop", failed: "Didn't play." },
     dashboards: {
       title: "Dashboards",
       intro:
@@ -334,7 +335,10 @@ LANGS.en = {
         help: "Tap the clock to set it. The server rings it, so it needs server.py.",
       },
       "ALARM.PLAYER": { label: "Speaker", help: "Plays the alarm. Empty = only the ringing screen." },
-      "ALARM.VOLUME": { label: "Volume", help: "Set on the speaker before it plays." },
+      "ALARM.VOLUME": {
+        label: "Volume",
+        help: "Set on the speaker before it plays. Preview plays the alarm's sound at this volume for 10 s.",
+      },
       "ALARM.FALLBACK": { label: "Fallback", help: "If a sound hasn't started after 20 s, play the first one." },
       "ALARM.SNOOZE": { label: "Snooze", help: "How long Snooze waits before ringing again." },
       "ALARM.HINT_STYLE": {

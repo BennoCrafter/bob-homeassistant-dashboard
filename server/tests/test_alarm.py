@@ -120,6 +120,15 @@ class AlarmTest(unittest.TestCase):
         self.at(2 * 60)
         self.assertTrue(self.alarm.status()["ringing"])
 
+    def test_preview_plays_with_unsaved_settings(self):
+        self.alarm.preview({"ALARM.PLAYER": "media_player.kitchen", "ALARM.VOLUME": 0.8, "ALARM.SOUNDS": SOUNDS})
+        self.assertIn(("media_player", "volume_set", {"entity_id": "media_player.kitchen", "volume_level": 0.8}), self.ha.calls)
+        self.assertEqual(self.plays(), ["http://waves"])  # the alarm's sound
+        self.alarm.stop_preview("media_player.kitchen")
+        self.assertEqual(self.ha.calls[-1], ("media_player", "media_stop", {"entity_id": "media_player.kitchen"}))
+        with self.assertRaises(ValueError):
+            self.alarm.preview({"ALARM.PLAYER": "light.x", "ALARM.VOLUME": 0.5, "ALARM.SOUNDS": SOUNDS})
+
     def test_switching_off_cancels_snooze(self):
         self.at(60)
         self.alarm.snooze()

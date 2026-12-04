@@ -26,7 +26,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
 
-from alarm import TICK, Alarm, read_config
+from alarm import PREVIEW, TICK, Alarm, read_config
 
 ROOT = Path(__file__).resolve().parent.parent  # the project: the page files
 MAX_SETTINGS = 512 * 1024
@@ -320,6 +320,19 @@ background:#ffffff14;text-align:center}}</style>{links}"""
                 return
             self.store.save(values)
             return self.send_json({"version": self.store.version()})
+        if path in ("/api/alarm/preview", "/api/alarm/preview/stop"):  # the panel's: needs its password
+            if not self.check_write() or (body := self.read_json(MAX_SETTINGS)) is None:
+                return
+            try:
+                if path.endswith("/stop"):
+                    self.alarm.stop_preview(body.get("ALARM.PLAYER"))
+                else:
+                    self.alarm.preview(body)
+            except ValueError as error:
+                return self.send_json({"error": str(error)}, 400)
+            except Exception as error:  # Home Assistant didn't take it
+                return self.send_json({"error": str(error)}, 502)
+            return self.send_json({"seconds": PREVIEW})
         if path in ("/api/alarm", "/api/alarm/stop", "/api/alarm/snooze"):
             if self.headers.get("X-Dashboard") != "1":
                 return self.send_json({"error": "missing X-Dashboard header"}, 403)

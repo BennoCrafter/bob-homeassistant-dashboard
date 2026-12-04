@@ -48,6 +48,8 @@ that time (`TZ` in `compose.yml`, default Europe/Berlin): it plays the sound on
 the speaker chosen in the panel under *Alarm* through Home Assistant's REST API
 (needs `HA_URL` and `TOKEN`). Ringing ends with *Stop*, when the speaker stops
 by itself, or after 30 minutes; *Snooze* rings again after the panel's snooze time (9 minutes).
+*Preview* next to the panel's volume plays the alarm's sound for 10 seconds, so
+you hear how loud it is.
 
 ### Several dashboards
 

@@ -145,7 +145,7 @@ const settings = (() => {
       group("speaker", [
         setting("ALARM.ENABLED", true),
         setting("ALARM.PLAYER", "", speaker("ALARM.PLAYER")),
-        setting("ALARM.VOLUME", 0.3, { type: "range", min: 0, max: 1, step: 0.05 }),
+        setting("ALARM.VOLUME", 0.3, { type: "alarmVolume", min: 0, max: 1, step: 0.05 }),
         setting("ALARM.FALLBACK", true),
         setting("ALARM.SNOOZE", 9, { unit: "min", min: 1, max: 30 }),
       ]),
