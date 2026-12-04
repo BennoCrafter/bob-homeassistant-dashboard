@@ -1176,3 +1176,37 @@ h1 {
     flex-wrap: wrap;
   }
 }
+
+/* Speakers (panel/speaker.js): picker + Probehören, percent volume, ▶ beside a sound's link */
+.speaker-field,
+.media-field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.speaker-field > .input,
+.media-field > .input {
+  flex: 1;
+  min-width: 10em;
+}
+.preview-btn {
+  font-variant-numeric: tabular-nums;
+}
+.preview-btn[data-state="playing"] {
+  border-color: var(--accent);
+}
+.preview-btn[data-state="loading"] .mdi {
+  animation: spin 0.9s linear infinite;
+}
+.preview-note:empty {
+  display: none;
+}
+.input.num.percent {
+  width: 5.5em;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

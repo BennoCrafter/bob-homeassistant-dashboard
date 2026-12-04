@@ -42,6 +42,7 @@ const ha = (() => {
   // then Music Assistant's own play_media for its players, which resolves e.g. Apple Music links.
   // Resolves once Home Assistant accepted the call.
   function play(player, { media, type = "music", volume, shuffle = false }) {
+    if (!isConnected()) return Promise.reject(new Error("no connection to Home Assistant"));
     const call = (domain, service, data) =>
       request({ type: "call_service", domain, service, service_data: data, target: { entity_id: player } });
     const viaMusicAssistant = "mass_player_type" in (states[player]?.attributes || {});

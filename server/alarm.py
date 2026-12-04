@@ -15,7 +15,6 @@ from pathlib import Path
 
 RING_MAX = 30 * 60
 START_TIMEOUT = 20
-PREVIEW = 10
 TICK = 2
 
 # Same defaults as the ALARM.* settings in core/settings.js: the panel only saves what differs
@@ -75,7 +74,6 @@ class Alarm:
         self.ringing = None  # while ringing: {"since", "sound", "playing", "fell_back"}
         self.snooze_until = None
         self.last_ring = None  # "YYYY-MM-DD HH:MM" it last rang for, so a minute rings once
-        self.preview_timer = None
 
     # ---------- state ----------
     def load(self) -> dict:
@@ -167,39 +165,6 @@ class Alarm:
                 ha.service("media_player", "media_stop", {"entity_id": config["ALARM.PLAYER"]})
             except Exception as error:
                 self.log(f"alarm: stopping the speaker failed: {error}")
-
-    def preview(self, changes: dict) -> None:
-        """Plays the alarm's sound for PREVIEW seconds with the panel's not yet saved ALARM.PLAYER,
-        ALARM.VOLUME and ALARM.SOUNDS, so you hear how loud it'll be."""
-        player, volume, sounds = changes.get("ALARM.PLAYER"), changes.get("ALARM.VOLUME"), changes.get("ALARM.SOUNDS")
-        if not isinstance(player, str) or not player.startswith("media_player."):
-            raise ValueError("ALARM.PLAYER must be a media_player")
-        if not isinstance(volume, (int, float)) or not 0 <= volume <= 1:
-            raise ValueError("ALARM.VOLUME must be 0 to 1")
-        if not isinstance(sounds, list) or not all(isinstance(s, dict) and isinstance(s.get("media"), str) for s in sounds):
-            raise ValueError("ALARM.SOUNDS must be a list of sounds")
-        config = {**self.config(), "ALARM.PLAYER": player, "ALARM.VOLUME": volume, "ALARM.SOUNDS": sounds}
-        with self.lock:
-            if self.ringing:
-                raise ValueError("the alarm is ringing")
-            sound, ha = self._sound(config, self.load()["sound"]), self._ha(config)
-            if not sound or not ha:
-                raise ValueError("needs a sound, and the HA URL and token saved")
-            self.stop_preview()
-            self._play(config, sound)
-            self.preview_timer = threading.Timer(PREVIEW, self.stop_preview, [player])
-            self.preview_timer.start()
-
-    def stop_preview(self, player: str | None = None) -> None:
-        if self.preview_timer:
-            self.preview_timer.cancel()
-        self.preview_timer = None
-        config = self.config()
-        if player and not self.ringing and (ha := self._ha({**config, "ALARM.PLAYER": player})):
-            try:
-                ha.service("media_player", "media_stop", {"entity_id": player})
-            except Exception as error:
-                self.log(f"alarm: stopping the preview failed: {error}")
 
     def stop(self) -> dict:
         with self.lock:

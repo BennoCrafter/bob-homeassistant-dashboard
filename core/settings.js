@@ -15,14 +15,28 @@ const settings = (() => {
   };
   const group = (id, items, meta = {}) => ({ id, groupItems: items, ...meta });
   const entity = (domain) => ({ type: "entity", domain });
-  // Notes under a speaker field whether it's a Music Assistant player (plays e.g. Apple Music links)
-  const speaker = (key) => ({
+  // A speaker with Probehören (panel/speaker.js): it plays sound(values) at volumeKey's volume.
+  // Notes under it whether it's a Music Assistant player (plays e.g. Apple Music links).
+  const speaker = (key, volumeKey, sound) => ({
     ...entity("media_player"),
+    type: "speaker",
+    volumeKey,
+    sound,
     check(values, states) {
       const player = states[values[key]]?.attributes;
       if (player) return "mass_player_type" in player ? "info.musicAssistant" : "info.noMusicAssistant";
     },
   });
+
+  // The alarm's chosen sound (alarm.json, via the server), else the first: what the alarm speaker previews
+  async function alarmSound(values) {
+    const alarm = await fetch("api/alarm", { cache: "no-store" })
+      .then((res) => res.json())
+      .catch(() => ({}));
+    const sounds = values["ALARM.SOUNDS"] || [];
+    const sound = sounds.find((s) => s.name === alarm.sound) || sounds[0];
+    return sound && { media: sound.media, type: sound.type, shuffle: sound.shuffle };
+  }
 
   const SECTIONS = [
     section("connection", [
@@ -144,8 +158,8 @@ const settings = (() => {
       // Defaults also in alarm.py's DEFAULTS: the server rings with them
       group("speaker", [
         setting("ALARM.ENABLED", true),
-        setting("ALARM.PLAYER", "", speaker("ALARM.PLAYER")),
-        setting("ALARM.VOLUME", 0.3, { type: "alarmVolume", min: 0, max: 1, step: 0.05 }),
+        setting("ALARM.PLAYER", "", speaker("ALARM.PLAYER", "ALARM.VOLUME", alarmSound)),
+        setting("ALARM.VOLUME", 0.3, { type: "volume" }),
         setting("ALARM.FALLBACK", true),
         setting("ALARM.SNOOZE", 9, { unit: "min", min: 1, max: 30 }),
       ]),
@@ -158,7 +172,7 @@ const settings = (() => {
             fields: [
               setting("name", ""),
               setting("icon", "", { type: "icon" }),
-              setting("media", "", { wide: true }),
+              setting("media", "", { type: "media", wide: true, playerKey: "ALARM.PLAYER", volumeKey: "ALARM.VOLUME" }),
               setting("shuffle", false),
             ],
             check(values, states) {
@@ -180,7 +194,14 @@ const settings = (() => {
     ]),
     section("winter", [
       setting("WINTER", "auto", { options: ["auto", true, false] }),
-      setting("WINTER_MUSIC.PLAYER", "media_player.bedroom", speaker("WINTER_MUSIC.PLAYER")),
+      setting(
+        "WINTER_MUSIC.PLAYER",
+        "media_player.bedroom",
+        speaker("WINTER_MUSIC.PLAYER", "WINTER_MUSIC.VOLUME", (values) => ({
+          media: values["WINTER_MUSIC.ID"],
+          shuffle: values["WINTER_MUSIC.SHUFFLE"],
+        })),
+      ),
       setting("WINTER_MUSIC.ID", "https://s1-webradio.antenne.de/weihnachts-hits", {
         check(values, states) {
           const player = states[values["WINTER_MUSIC.PLAYER"]]?.attributes;
@@ -190,7 +211,7 @@ const settings = (() => {
             return "appleMusic";
         },
       }),
-      setting("WINTER_MUSIC.VOLUME", 0.3, { type: "range", min: 0, max: 1, step: 0.05 }),
+      setting("WINTER_MUSIC.VOLUME", 0.3, { type: "volume" }),
       setting("WINTER_MUSIC.SHUFFLE", false),
     ]),
     section("demo", [

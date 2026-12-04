@@ -202,7 +202,14 @@ LANGS.de = {
       delete: "Löschen",
       confirmDelete: (name) => `„${name}" löschen?`,
     },
-    alarmPreview: { play: "Probehören", stop: "Stopp", failed: "Hat nicht gespielt." },
+    speaker: {
+      play: "Probehören",
+      loading: "Lädt …",
+      stop: (seconds) => `Stopp · ${seconds} s`,
+      missing: "Erst Lautsprecher und Medium wählen.",
+      failed: "Hat nicht gespielt:",
+      noAnswer: "der Lautsprecher antwortet nicht.",
+    },
     dashboards: {
       title: "Dashboards",
       intro:
@@ -346,10 +353,13 @@ LANGS.de = {
         label: "Wecker",
         help: "Zum Stellen auf die Uhr tippen. Der Server weckt, braucht also server.py.",
       },
-      "ALARM.PLAYER": { label: "Lautsprecher", help: "Spielt den Wecker. Leer = nur der Weck-Bildschirm." },
+      "ALARM.PLAYER": {
+        label: "Lautsprecher",
+        help: "Spielt den Wecker. Leer = nur der Weck-Bildschirm. Probehören spielt den Weckton 10 s lang.",
+      },
       "ALARM.VOLUME": {
         label: "Lautstärke",
-        help: "Wird am Lautsprecher gesetzt, bevor er spielt. Probehören spielt den Weckton 10 s in dieser Lautstärke.",
+        help: "Wird am Lautsprecher gesetzt, bevor er spielt. Läuft Probehören, hörst du die Änderung sofort.",
       },
       "ALARM.FALLBACK": { label: "Ersatz-Ton", help: "Startet ein Ton nach 20 s nicht, spielt der erste." },
       "ALARM.SNOOZE": { label: "Schlummern", help: "So lange wartet Schlummern, bevor er wieder klingelt." },
