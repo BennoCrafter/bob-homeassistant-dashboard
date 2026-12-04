@@ -70,7 +70,8 @@ class ServerTest(unittest.TestCase):
         self.assertEqual(self.request("GET", "/api/settings", password="wrong")[0], 401)
         self.assertEqual(self.request("GET", "/api/settings", password="pw")[0], 200)
         self.assertEqual(self.save({"x": 1})[0], 401)
-        self.assertEqual(self.request("GET", "/settings")[0], 401)
+        self.assertEqual(self.request("GET", "/settings/default/")[0], 401)
+        self.assertEqual(self.request("GET", "/settings")[0], 200)  # the chooser
         self.assertEqual(self.request("GET", "/api/settings.js")[0], 200)  # the kiosk needs no password
 
     def test_writes_need_header(self):
@@ -130,7 +131,14 @@ class ServerTest(unittest.TestCase):
             except urllib.error.HTTPError as e:
                 return e
         self.assertIn(b'href="/kitchen/"', get("/").read())  # several: a chooser
-        self.assertIn(b'href="/kitchen/settings"', get("/settings").read())
+        self.assertIn(b'href="/settings/kitchen/"', get("/settings").read())
+        self.assertIn(b'href="/settings/default/"', get("/settings/").read())
+        self.assertEqual(get("/settings?dashboard=kitchen").headers["Location"], "/settings/kitchen/?dashboard=kitchen")
+        self.assertEqual(get("/settings/kitchen").headers["Location"], "/settings/kitchen/")
+        self.assertEqual(get("/kitchen/settings").headers["Location"], "/settings/kitchen/")  # its old address
+        self.assertIn(b"panel/panel.js", get("/settings/kitchen/").read())
+        self.assertEqual(get("/settings/kitchen/panel/panel.js").status, 200)
+        self.assertEqual(get("/settings/nope/").status, 404)
         self.assertEqual(get("/?dashboard=kitchen&view=x").headers["Location"], "/kitchen/?dashboard=kitchen&view=x")
         self.assertEqual(get("/kitchen").headers["Location"], "/kitchen/")
         cookie = get("/kitchen/").headers["Set-Cookie"].split(";")[0]

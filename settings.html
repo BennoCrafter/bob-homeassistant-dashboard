@@ -9,7 +9,9 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="assets/vendor/mdi/css/materialdesignicons.min.css" />
-    <link rel="stylesheet" href="panel/panel.css" />
+    <script>
+      document.write('<link rel="stylesheet" href="panel/panel.css?v=' + Date.now() + '">');
+    </script>
   </head>
   <body>
     <header class="top">
@@ -30,27 +32,35 @@
       <main id="form"></main>
     </div>
 
-    <!-- The dashboard's own settings list, texts and Home Assistant connection -->
-    <script src="api/settings.js"></script>
-    <script src="core/settings.js"></script>
-    <script src="lang/en.js"></script>
-    <script src="lang/de.js"></script>
-    <script src="core/i18n.js"></script>
-    <script src="assets/icons.js"></script>
-    <script src="core/ui.js"></script>
-    <script src="core/entities.js"></script>
-    <script src="core/ha-client.js"></script>
-    <script src="core/demo.js"></script>
-    <script src="core/background.js"></script>
-    <script src="panel/panel.js"></script>
-    <script src="panel/pickers.js"></script>
-    <script src="panel/livepreview.js"></script>
-    <script src="panel/previews.js"></script>
-    <script src="panel/home.js"></script>
-    <script src="panel/backgrounds.js"></script>
-    <script src="panel/link.js"></script>
-    <script src="panel/dashboards.js"></script>
-    <script src="panel/alarmpreview.js"></script>
+    <script>
+      // The dashboard's own settings list, texts and Home Assistant connection, then the panel. Each
+      // with a fresh ?v=, so a browser never mixes cached old files with a new server (as index.html).
+      var ASSET_V = Date.now();
+      [
+        "api/settings.js",
+        "core/settings.js",
+        "lang/en.js",
+        "lang/de.js",
+        "core/i18n.js",
+        "assets/icons.js",
+        "core/ui.js",
+        "core/entities.js",
+        "core/ha-client.js",
+        "core/demo.js",
+        "core/background.js",
+        "panel/panel.js",
+        "panel/pickers.js",
+        "panel/livepreview.js",
+        "panel/previews.js",
+        "panel/home.js",
+        "panel/backgrounds.js",
+        "panel/link.js",
+        "panel/dashboards.js",
+        "panel/alarmpreview.js",
+      ].forEach(function (src) {
+        document.write('<script src="' + src + "?v=" + ASSET_V + '"><\/script>');
+      });
+    </script>
     <script>
       panel.start();
     </script>

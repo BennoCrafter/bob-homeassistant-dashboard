@@ -268,6 +268,10 @@ const panel = (() => {
   const control = (item, value, onChange) => (CONTROLS[typeOf(item)] || CONTROLS.text)(item, value, onChange);
 
   /* ---------- Pages ---------- */
+  // The panel is at /settings/<name>/, that dashboard's page at /<name>/
+  const DASHBOARD = location.pathname.split("/")[2] || "default";
+  const dashboardUrl = (query = "") => new URL(`/${DASHBOARD}/${query}`, location.href).href;
+
   const PAGES = []; // { id, label: () => text, render: () => element }, listed after the settings sections
 
   let checks = []; // [item, warning element] for the settings on screen with a check()
@@ -436,10 +440,9 @@ const panel = (() => {
     shownPage = current?.id;
     checks = [];
     document.documentElement.lang = lang;
-    // Under /bedroom/settings: which dashboard these settings are for
-    const dashboard = location.pathname.split("/").at(-2);
-    document.getElementById("title").textContent = dashboard ? `${T.title} · ${dashboard}` : T.title;
+    document.getElementById("title").textContent = `${T.title} · ${DASHBOARD}`;
     document.getElementById("openDashboard").textContent = T.openDashboard;
+    document.getElementById("openDashboard").href = dashboardUrl();
     document.getElementById("save").textContent = T.save;
     document.getElementById("discard").textContent = T.discard;
     document.getElementById("unsavedText").textContent = T.unsaved;
@@ -632,6 +635,7 @@ const panel = (() => {
     start,
     updateWarnings,
     texts: () => T,
+    dashboardUrl,
     values: () => values,
   };
 })();

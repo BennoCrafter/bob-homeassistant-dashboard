@@ -9,7 +9,7 @@ standard library) serves it, keeps its settings and runs the alarm clock.
 ## Setup
 
 1. `docker compose up -d --build`
-2. Open `http://<docker-host>:8004/settings`, set the Home Assistant URL
+2. Open `http://<docker-host>:8004/settings/default/`, set the Home Assistant URL
    (e.g. `http://192.168.1.10:8123`) and a long-lived access token (HA profile
    → Security) under *Verbindung*, and the rest, and save. Without a token the
    dashboard runs in **demo mode** with fake data.
@@ -60,10 +60,11 @@ it, for snoozing and for the optional sleep time, with placeholders like
 One server can run several dashboards, e.g. one per Echo, each with its own
 settings, password, alarm and backgrounds. Make one in the panel under
 *Dashboards* (a copy of the current one) and open it at
-`http://<docker-host>:8004/<name>/`, its panel at `/<name>/settings`. The
+`http://<docker-host>:8004/<name>/`, its panel at `/settings/<name>/`. The
 default one keeps `./data`; the others live in `./data/dashboards/<name>/`.
-Plain `/` (and `/settings`) opens `?dashboard=<name>`, else the dashboard that
-browser opened last, else a chooser.
+`/settings` lists the dashboards to pick a panel. Plain `/` opens
+`?dashboard=<name>`, else the dashboard that browser opened last, else a
+chooser.
 
 ### Links with options
 

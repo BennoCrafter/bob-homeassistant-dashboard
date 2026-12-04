@@ -16,7 +16,7 @@
     frame.addEventListener("load", () => send()); // dash.start() has run by then
     const load = (extra = "", show = shown) => {
       shown = show;
-      frame.src = `./?view=${show}&preview=1${extra}`;
+      frame.src = panel.dashboardUrl(`?view=${show}&preview=1${extra}`);
     };
     load(initial);
     // The frame is a 1280×800 screen scaled to the stage's width

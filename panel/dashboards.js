@@ -40,7 +40,7 @@
             "div.row-control",
             {},
             el("a.btn", { href: base(name), target: "_blank", rel: "noopener" }, mdi("open-in-new"), T().open),
-            name !== current && el("a.btn", { href: `${base(name)}settings` }, mdi("cog"), T().settings),
+            name !== current && el("a.btn", { href: `/settings/${name}/` }, mdi("cog"), T().settings),
           ),
         ),
       ),

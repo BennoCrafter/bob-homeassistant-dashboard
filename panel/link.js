@@ -17,7 +17,7 @@
       if (options.ring) params.set("ring", "1");
     }
     const query = params.toString();
-    return new URL(`./${query ? `?${query}` : ""}`, location.href).href;
+    return panel.dashboardUrl(query ? `?${query}` : "");
   }
 
   // navigator.clipboard needs https; the panel usually runs on plain http in the LAN

@@ -155,22 +155,37 @@ class Handler(SimpleHTTPRequestHandler):
     dashboards: Dashboards
     # Per request, set by route():
     name = "default"
-    prefix = ""  # "/bedroom", or "" for the default dashboard at /
+    prefix = ""  # "/bedroom" or "/settings/bedroom", or "" for the default dashboard at /
+    panel = False  # under /settings/<name>/
     store: Store
     alarm: Alarm
     cookie = None  # a Set-Cookie value to send
 
     def route(self) -> bool:
-        """Points store and alarm at the dashboard the path starts with (/bedroom/...) and strips that
-        prefix; any other path is the default dashboard's. False if it answered (a redirect) itself."""
-        first, slash, rest = self.path.lstrip("/").partition("/")
-        found = self.dashboards.get(first.split("?")[0]) if DASHBOARD_NAME.match(first.split("?")[0]) else None
+        """Points store and alarm at a dashboard: /bedroom/... is its page, /settings/bedroom/... its panel
+        (the prefix is stripped, so their relative URLs just work); any other path is the default
+        dashboard's page. False if it answered itself (a redirect, the chooser, a 404)."""
+        path, _, search = self.path.partition("?")
+        search = f"?{search}" if search else ""
+        parts = path.split("/")[1:]  # "/settings/bedroom/api/x" -> ["settings", "bedroom", "api", "x"]
+        if parts[0] == "settings" and parts[1:] in ([], [""]):  # /settings, /settings/: which panel?
+            return self.choose("/settings/{}/", search)
+        depth = 2 if parts[0] == "settings" else 1
+        name = parts[depth - 1]
+        found = self.dashboards.get(name) if DASHBOARD_NAME.match(name) else None
+        if not found and depth == 2:
+            self.send_error(404)
+            return False
         if found:
-            name, _, query = first.partition("?")
-            if not slash:  # /bedroom: its relative links need /bedroom/
-                self.redirect(f"/{name}/" + (f"?{query}" if query else ""))
+            if len(parts) == depth:  # /bedroom: its relative links need /bedroom/
+                self.redirect(f"{path}/{search}")
                 return False
-            self.name, self.prefix, self.path = name, f"/{name}", "/" + rest
+            if depth == 1 and parts[1:] == ["settings"]:  # where its panel used to be
+                self.redirect(f"/settings/{name}/{search}")
+                return False
+            self.name, self.panel = name, depth == 2
+            self.prefix = "/" + "/".join(parts[:depth])
+            self.path = "/" + "/".join(parts[depth:]) + search
         else:
             found = self.dashboards.get("default")
         self.store, self.alarm = found
@@ -179,6 +194,8 @@ class Handler(SimpleHTTPRequestHandler):
     def end_headers(self):
         if self.cookie:
             self.send_header("Set-Cookie", self.cookie)
+        if self.path.split("?")[0].endswith(".html"):  # the pages: always fresh, their scripts carry a ?v=
+            self.send_header("Cache-Control", "no-cache")
         super().end_headers()
 
     # ---------- helpers ----------
@@ -228,22 +245,30 @@ class Handler(SimpleHTTPRequestHandler):
             return self.send_json({"error": "expected an object"}, 400)
         return value
 
-    def pick(self, page: str) -> bool:
-        """At bare / or /settings: ?dashboard=, else this browser's last dashboard (a cookie), else a
-        chooser when there are several. False if it answered itself."""
+    def pick(self) -> bool:
+        """At bare /: ?dashboard=, else this browser's last dashboard (a cookie), else the chooser when
+        there are several. False if it answered itself."""
         search = urlsplit(self.path).query
-        query = parse_qs(search)
         names = self.dashboards.names()
-        wanted = (query.get("dashboard") or [None])[0]
-        if not wanted and page == "":
+        wanted = (parse_qs(search).get("dashboard") or [None])[0]
+        if not wanted:
             cookie = SimpleCookie(self.headers.get("Cookie") or "").get("dashboard")
             wanted = cookie and cookie.value
         if wanted in names and wanted != "default":
-            self.redirect(f"/{wanted}/{page}" + (f"?{search}" if search else ""))
+            self.redirect(f"/{wanted}/" + (f"?{search}" if search else ""))
             return False
         if wanted == "default" or len(names) == 1:
             return True
-        links = "".join(f'<a href="/{n}/{page}">{n}</a>' for n in names)
+        return self.choose("/{}/", "")
+
+    def choose(self, page: str, search: str) -> bool:
+        """The dashboards, each a link to page.format(name); ?dashboard=<name> goes straight there."""
+        names = self.dashboards.names()
+        wanted = (parse_qs(search[1:]).get("dashboard") or [None])[0]
+        if wanted in names:
+            self.redirect(page.format(wanted) + search)
+            return False
+        links = "".join(f'<a href="{page.format(n)}">{n}</a>' for n in names)
         html = f"""<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dashboards</title><style>body{{margin:0;min-height:100vh;display:grid;place-content:center;gap:12px;background:#14130c;
 font:600 22px system-ui,sans-serif}}a{{color:#f4ecd8;text-decoration:none;padding:16px 40px;border-radius:14px;
@@ -264,11 +289,17 @@ background:#ffffff14;text-align:center}}</style>{links}"""
             return
         # Normalised first, or /data/backgrounds/../settings.json would pass the checks below
         path = posixpath.normpath(unquote(self.path.split("?")[0]))
-        if path in ("/", "/index.html"):
-            if not self.prefix and not self.pick(""):
+        if self.panel and path in ("/", "/index.html", "/settings.html"):
+            if not self.check_auth():
                 return
-            if self.prefix:  # remembered, so bare / opens it next time
+            self.path = "/settings.html"
+        elif path in ("/", "/index.html"):
+            if not self.prefix and not self.pick():
+                return
+            if self.prefix and "preview=1" not in self.path:  # remembered, so bare / opens it next time
                 self.cookie = f"dashboard={self.name}; Path=/; Max-Age=315360000; SameSite=Lax"
+        elif path == "/settings.html":
+            return self.redirect("/settings")
         if path == "/api/settings.js":
             values = json.dumps(self.store.load(), ensure_ascii=False).replace("</", "<\\/")
             script = f"var SAVED_SETTINGS = {values};\nvar SETTINGS_VERSION = {json.dumps(self.store.version())};\n"
@@ -281,14 +312,6 @@ background:#ffffff14;text-align:center}}</style>{links}"""
             return self.send_json(self.alarm.status())
         if path == "/api/dashboards":
             return self.check_auth() and self.send_json({"names": self.dashboards.names(), "current": self.name})
-        if self.path.split("?")[0] == "/settings/":  # its relative links need /settings
-            return self.redirect(self.prefix + "/settings")
-        if path in ("/settings", "/settings.html"):
-            if not self.prefix and not self.pick("settings"):
-                return
-            if not self.check_auth():
-                return
-            self.path = "/settings.html"
         # Only the page's own files: not the data folder (bar the images), the server, git, or an old
         # config.js left over from before the panel, which may still hold a token
         top = path.lstrip("/").split("/")[0]
@@ -314,7 +337,7 @@ background:#ffffff14;text-align:center}}</style>{links}"""
                     self.dashboards.create(body.get("name"), self.name)
             except ValueError as error:
                 return self.send_json({"error": str(error)}, 400)
-            return self.send_json({"url": f"/{body['name']}/settings"})
+            return self.send_json({"url": f"/settings/{body['name']}/"})
         if path == "/api/settings":
             if not self.check_write() or (values := self.read_json(MAX_SETTINGS)) is None:
                 return
