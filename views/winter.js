@@ -438,23 +438,10 @@
     function play() {
       if (!useSpeaker()) return inPage.start(settings().ID);
       const { PLAYER, TYPE, ID, VOLUME, SHUFFLE } = settings();
-      // A Music Assistant player takes its own play_media, which resolves e.g. Apple Music playlist links
-      const viaMusicAssistant = "mass_player_type" in (ha.states[PLAYER]?.attributes || {});
-      const call = (domain, service, data) =>
-        ha.request({ type: "call_service", domain, service, service_data: data, target: { entity_id: PLAYER } });
-      // Not every speaker takes a volume or shuffle (a stream has nothing to shuffle): play anyway
-      return call("media_player", "volume_set", { volume_level: VOLUME })
-        .catch(() => {})
-        .then(() => call("media_player", "shuffle_set", { shuffle: !!SHUFFLE }).catch(() => {}))
-        .then(() =>
-          viaMusicAssistant
-            ? call("music_assistant", "play_media", { media_id: ID, enqueue: "replace" })
-            : call("media_player", "play_media", { media_content_type: TYPE, media_content_id: ID }),
-        )
-        .catch((error) => {
-          ha.logError(`Christmas music on ${PLAYER} failed: ${error?.message || error?.code || error}`);
-          throw error;
-        });
+      return ha.play(PLAYER, { media: ID, type: TYPE, volume: VOLUME, shuffle: SHUFFLE }).catch((error) => {
+        ha.logError(`Christmas music on ${PLAYER} failed: ${error?.message || error?.code || error}`);
+        throw error;
+      });
     }
 
     function stop() {

@@ -37,6 +37,24 @@ const ha = (() => {
     );
   }
 
+  // Plays media on a speaker, the same way everywhere (Christmas music, the panel's previews; alarm.py
+  // too): volume and shuffle first, which not every speaker takes (a stream has nothing to shuffle),
+  // then Music Assistant's own play_media for its players, which resolves e.g. Apple Music links.
+  // Resolves once Home Assistant accepted the call.
+  function play(player, { media, type = "music", volume, shuffle = false }) {
+    const call = (domain, service, data) =>
+      request({ type: "call_service", domain, service, service_data: data, target: { entity_id: player } });
+    const viaMusicAssistant = "mass_player_type" in (states[player]?.attributes || {});
+    return (volume == null ? Promise.resolve() : call("media_player", "volume_set", { volume_level: volume }))
+      .catch(() => {})
+      .then(() => call("media_player", "shuffle_set", { shuffle: !!shuffle }).catch(() => {}))
+      .then(() =>
+        viaMusicAssistant
+          ? call("music_assistant", "play_media", { media_id: media, enqueue: "replace" })
+          : call("media_player", "play_media", { media_content_type: type, media_content_id: media }),
+      );
+  }
+
   // Writes to HA's system log (Settings → System → Logs, logger "bob_dashboard").
   function logError(message) {
     console.error(message);
@@ -152,6 +170,7 @@ const ha = (() => {
     on,
     start,
     callService,
+    play,
     loadHistory,
     request,
     logError,
