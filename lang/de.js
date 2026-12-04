@@ -202,6 +202,48 @@ LANGS.de = {
       delete: "Löschen",
       confirmDelete: (name) => `„${name}" löschen?`,
     },
+    onboarding: {
+      title: "Erste Schritte",
+      intro: "Richte dieses Dashboard Schritt für Schritt ein. Jeder Schritt wird gespeichert, sobald du weitergehst.",
+      progress: (n, of) => `Schritt ${n} von ${of}`,
+      steps: {
+        language: { title: "Sprache", intro: "Für das Dashboard und diese Einstellungen." },
+        connection: {
+          title: "Home Assistant",
+          intro: "Seine Adresse und ein langlebiger Zugriffstoken (HA-Profil → Sicherheit → Langlebige Token).",
+        },
+        sensors: {
+          title: "Türen & Fenster",
+          intro: "Die Sensoren, die Home Assistant kennt. Entferne den Haken bei denen, die du nicht sehen willst.",
+        },
+        speaker: {
+          title: "Wecker-Lautsprecher",
+          intro: "Welcher Lautsprecher dich weckt. Hör probe, wie laut er ist.",
+        },
+        done: {
+          title: "Fertig",
+          intro: "Öffne diesen Link auf dem Gerät, das das Dashboard zeigt, z. B. dem Echo Show.",
+        },
+      },
+      testButton: "Verbindung testen",
+      testing: "Verbinde …",
+      test: {
+        ok: "✓ Verbunden.",
+        badToken: "Home Assistant antwortet, aber der Token stimmt nicht.",
+        unreachable: "Home Assistant ist unter dieser Adresse nicht erreichbar.",
+      },
+      noSensors:
+        "Home Assistant kennt keine Tür- oder Fenstersensoren. Andere kannst du später unter Türen & Fenster wählen.",
+      notConnected: "Noch nicht mit Home Assistant verbunden: geh einen Schritt zurück und prüf die Verbindung.",
+      copy: "Kopieren",
+      open: "Öffnen",
+      skip: "Überspringen",
+      back: "Zurück",
+      next: "Weiter",
+      finish: "Fertig",
+      setUp: "Einrichten",
+      start: "Assistenten starten",
+    },
     speaker: {
       play: "Probehören",
       loading: "Lädt …",

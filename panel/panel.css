@@ -1210,3 +1210,79 @@ h1 {
     transform: rotate(360deg);
   }
 }
+
+/* Onboarding (panel/onboarding.js): the wizard and the First steps checklist */
+.modal.wizard {
+  width: min(560px, calc(100vw - 32px));
+}
+.modal h3 {
+  margin: 0 0 4px;
+  font-size: 1.25rem;
+}
+.wizard-progress {
+  margin: 0 0 6px !important;
+  color: var(--muted);
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.wizard-body {
+  display: grid;
+  gap: 16px;
+  margin: 18px 0 22px;
+}
+.wizard-field {
+  display: grid;
+  gap: 6px;
+}
+.wizard-label {
+  font-weight: 600;
+}
+.wizard-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.wizard-result {
+  margin: 0 !important;
+}
+.wizard-result.ok {
+  color: var(--ok);
+}
+.wizard-result.error {
+  color: var(--error);
+}
+.wizard-list {
+  display: grid;
+  gap: 2px;
+  max-height: 45vh;
+  overflow-y: auto;
+}
+.wizard-check {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 10px;
+  align-items: center;
+  padding: 6px 4px;
+}
+.wizard-check .help {
+  grid-column: 2;
+}
+.wizard-skip {
+  margin-right: auto;
+}
+.setup-row label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.setup-row label .mdi {
+  color: var(--muted);
+}
+.setup-row .setup-done .mdi {
+  color: var(--ok);
+}
+.setup-start {
+  margin-top: 18px;
+}

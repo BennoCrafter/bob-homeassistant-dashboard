@@ -272,7 +272,10 @@ const panel = (() => {
   const DASHBOARD = location.pathname.split("/")[2] || "default";
   const dashboardUrl = (query = "") => new URL(`/${DASHBOARD}/${query}`, location.href).href;
 
-  const PAGES = []; // { id, label: () => text, render: () => element }, listed after the settings sections
+  // { id, label: () => text, render: () => element }, listed after the settings sections; with `top`
+  // before them, and `hidden()` true leaves it out of the sidebar (a link to it still works)
+  const PAGES = [];
+  const allPages = () => [...PAGES.filter((p) => p.top), ...sectionPages(), ...PAGES.filter((p) => !p.top)];
 
   let checks = []; // [item, warning element] for the settings on screen with a check()
 
@@ -404,8 +407,10 @@ const panel = (() => {
 
   // The page a hash shows ("sensors" or one of its groups, "sensors-look"); null while searching
   function pageFor(hash) {
-    const pages = [...sectionPages(), ...PAGES];
-    return pages.find((p) => p.id === hash || p.subs?.some((sub) => sub.id === hash)) || pages[0];
+    const pages = allPages();
+    return (
+      pages.find((p) => p.id === hash || p.subs?.some((sub) => sub.id === hash)) || pages.find((p) => !p.hidden?.())
+    );
   }
   let shownPage = null;
 
@@ -433,7 +438,7 @@ const panel = (() => {
   }
 
   function render() {
-    const pages = [...sectionPages(), ...PAGES];
+    const pages = allPages().filter((p) => !p.hidden?.());
     const search = document.getElementById("search");
     const query = search.value.trim();
     const current = query ? null : pageFor(location.hash.slice(1));
@@ -622,6 +627,7 @@ const panel = (() => {
     addEventListener("scroll", frost, { passive: true });
     addEventListener("scroll", watchGroups, { passive: true });
     frost();
+    dispatchEvent(new Event("panel-ready")); // e.g. the onboarding opens now
   }
 
   return {
@@ -635,6 +641,16 @@ const panel = (() => {
     start,
     updateWarnings,
     texts: () => T,
+    saved: () => saved,
+    setLang,
+    render,
+    // The onboarding saves step by step: these values, saved at once
+    commit(patch) {
+      Object.assign(values, clone(patch));
+      render();
+      save();
+      return saving;
+    },
     dashboardUrl,
     values: () => values,
   };
