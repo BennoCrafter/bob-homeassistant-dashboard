@@ -1001,6 +1001,12 @@ nav a.active .mdi {
 .alarm-time .colon {
   padding-bottom: 0.1em;
 }
+.alarm-next {
+  margin-top: -1vh;
+  text-align: center;
+  font-size: min(4vh, 2.6vw);
+  color: rgba(255, 255, 255, 0.7);
+}
 .alarm-toggle {
   flex: none;
   display: flex;

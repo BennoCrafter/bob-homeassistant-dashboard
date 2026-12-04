@@ -173,6 +173,8 @@ const settings = (() => {
       group("screen", [
         setting("ALARM.HINT_STYLE", "chip", { options: ["chip", "line", "icon"] }),
         setting("ALARM.HINT_TEXT", "{{time}} · {{day}}"),
+        setting("ALARM.SLEEP", false),
+        setting("ALARM.SLEEP_TEXT", ""),
       ]),
     ]),
     section("winter", [

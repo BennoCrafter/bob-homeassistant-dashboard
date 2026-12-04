@@ -93,6 +93,8 @@ LANGS.en = {
     snooze: "Snooze",
     today: "today",
     tomorrow: "tomorrow",
+    next: (day, left) => `Rings ${day}, in ${left}`,
+    sleep: "Sleep: {{sleep}}",
     duration: (h, m) => (h ? `${h} h ${m} min` : `${m} min`),
     missing: "No speaker chosen: the alarm only shows here. Pick one in the settings under Alarm.",
   },
@@ -341,6 +343,11 @@ LANGS.en = {
       "ALARM.HINT_TEXT": {
         label: "Its text",
         help: "{{time}} = alarm time, {{day}} = today/tomorrow, {{in}} = time left, e.g. 7 h 30 min. Not with the icon.",
+      },
+      "ALARM.SLEEP": { label: "Sleep time", help: "The alarm menu shows how long you'd sleep if you went to bed now." },
+      "ALARM.SLEEP_TEXT": {
+        label: "Its text",
+        help: "{{sleep}} = sleep time, {{time}} = alarm time. Empty = \"Sleep: {{sleep}}\".",
       },
       "ALARM.SOUNDS": {
         label: "Sounds",

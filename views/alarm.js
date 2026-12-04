@@ -53,6 +53,7 @@
               <span class="colon">:</span>
               <div class="spin"><button type="button" data-unit="m" data-step="1"></button><span id="alarmMM">--</span><button type="button" data-unit="m" data-step="-1"></button></div>
             </div>
+            <div class="alarm-next" id="alarmNext" aria-live="polite"></div>
             <div class="d-label" id="alarmSoundLabel"></div>
             <div class="grid alarm-sounds" id="alarmSounds"></div>
           </div>
@@ -116,6 +117,7 @@
           ringing_sound: sound,
         };
         view.render();
+        setInterval(() => view.render(), 30000); // the "in 7 h 30 min" texts
       } else {
         poll();
         setInterval(poll, 3000);
@@ -219,6 +221,16 @@
     const [hh, mm] = (draftTime || alarmTime()?.hhmm || "--:--").split(":");
     byId("alarmHH").textContent = hh;
     byId("alarmMM").textContent = mm;
+    // When it rings next, as you set it (the draft too); and the sleep time, if the panel wants it
+    const next = byId("alarmNext");
+    next.hidden = !(isAlarmOn() || draftTime) || hh === "--";
+    if (next.hidden) return;
+    const date = new Date();
+    date.setHours(+hh, +mm, 0, 0);
+    const values = placeholders(date);
+    next.replaceChildren(view.t.next(values.day, values.in));
+    if (alarmConfig.SLEEP)
+      next.append(document.createElement("br"), fill(alarmConfig.SLEEP_TEXT || view.t.sleep, { ...values, sleep: values.in }));
   }
 
   function stepTime(unit, dir) {
