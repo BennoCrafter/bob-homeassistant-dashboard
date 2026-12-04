@@ -161,7 +161,7 @@
         byId("ringTime").textContent = ui.timeOfDay(new Date());
         closeAlarmMenu();
       }
-      byId("alarmRing").hidden = !ringing;
+      ringing ? show(byId("alarmRing")) : hide(byId("alarmRing"));
 
       const sounds = alarmConfig.SOUNDS || [];
       const selected = sounds.some((s) => s.name === alarm?.sound) ? alarm.sound : sounds[0]?.name;
@@ -206,8 +206,25 @@
     return { hhmm: `${match[1]}:${match[2]}`, date };
   }
 
+  // An overlay in and out, with its CSS animation (.closing); at once with reduced motion
+  function show(node) {
+    node.classList.remove("closing");
+    node.hidden = false;
+  }
+  function hide(node) {
+    if (node.hidden || node.classList.contains("closing")) return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return (node.hidden = true);
+    node.classList.add("closing");
+    node.addEventListener("animationend", function end(e) {
+      if (e.target !== node) return;
+      node.removeEventListener("animationend", end);
+      if (node.classList.contains("closing")) node.hidden = true; // not if shown again meanwhile
+      node.classList.remove("closing");
+    });
+  }
+
   function openAlarmMenu() {
-    byId("alarmMenu").hidden = false;
+    show(byId("alarmMenu"));
   }
   function closeAlarmMenu() {
     if (sendTimer) {
@@ -215,7 +232,7 @@
       sendDraftTime();
     }
     draftTime = null;
-    byId("alarmMenu").hidden = true;
+    hide(byId("alarmMenu"));
   }
 
   /* ---------- Time spinners ---------- */

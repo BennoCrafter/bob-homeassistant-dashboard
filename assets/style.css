@@ -1180,11 +1180,38 @@ nav a.active .mdi {
     transform: rotate(14deg);
   }
 }
+/* Opening and closing (.closing: alarm.js hides it when this ends) */
+.alarm-menu:not([hidden]) {
+  animation: overlay-in 0.2s ease-out;
+}
+.alarm-menu:not([hidden]) .alarm-panel,
+.alarm-ring:not([hidden]) {
+  animation: overlay-in 0.2s ease-out;
+  --from-scale: 0.96;
+}
+.alarm-menu.closing,
+.alarm-menu.closing .alarm-panel,
+.alarm-ring.closing {
+  animation: overlay-out 0.2s ease-in forwards;
+}
+@keyframes overlay-in {
+  from {
+    opacity: 0;
+    transform: scale(var(--from-scale, 1));
+  }
+}
+@keyframes overlay-out {
+  to {
+    opacity: 0;
+    transform: scale(var(--from-scale, 1));
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .ring-pulse,
   .ring-pulse::before,
-  .ring-pulse::after {
-    animation: none;
+  .ring-pulse::after,
+  :is(.alarm-menu, .alarm-ring, .alarm-panel) {
+    animation: none !important;
   }
 }
 
