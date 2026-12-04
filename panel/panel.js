@@ -436,7 +436,9 @@ const panel = (() => {
     shownPage = current?.id;
     checks = [];
     document.documentElement.lang = lang;
-    document.getElementById("title").textContent = T.title;
+    // Under /bedroom/settings: which dashboard these settings are for
+    const dashboard = location.pathname.split("/").at(-2);
+    document.getElementById("title").textContent = dashboard ? `${T.title} · ${dashboard}` : T.title;
     document.getElementById("openDashboard").textContent = T.openDashboard;
     document.getElementById("save").textContent = T.save;
     document.getElementById("discard").textContent = T.discard;

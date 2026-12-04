@@ -190,6 +190,24 @@ LANGS.en = {
       delete: "Delete",
       confirmDelete: (name) => `Delete "${name}"?`,
     },
+    dashboards: {
+      title: "Dashboards",
+      intro:
+        "Several dashboards on this server, e.g. one per Echo, each with its own settings, password and alarm. Each one opens at its own address.",
+      current: "this one",
+      open: "Open",
+      settings: "Settings",
+      copy: "New dashboard",
+      copyHelp: "A copy of this one under a new name (lowercase letters, digits, -). Its alarm starts switched off.",
+      create: "Create",
+      rename: "Rename",
+      renameHelp: "Its address changes too: update the link on its device.",
+      renameButton: "Rename",
+      delete: "Delete",
+      deleteHelp: "Removes its settings, alarm and backgrounds.",
+      confirmDelete: (name) => `Delete dashboard "${name}" with all its settings?`,
+      failed: "Didn't work.",
+    },
     link: {
       title: "Link",
       intro:

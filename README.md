@@ -49,6 +49,16 @@ the speaker chosen in the panel under *Alarm* through Home Assistant's REST API
 (needs `HA_URL` and `TOKEN`). Ringing ends with *Stop*, when the speaker stops
 by itself, or after 30 minutes; *Snooze* rings again in 9 minutes.
 
+### Several dashboards
+
+One server can run several dashboards, e.g. one per Echo, each with its own
+settings, password, alarm and backgrounds. Make one in the panel under
+*Dashboards* (a copy of the current one) and open it at
+`http://<docker-host>:8004/<name>/`, its panel at `/<name>/settings`. The
+default one keeps `./data`; the others live in `./data/dashboards/<name>/`.
+Plain `/` (and `/settings`) opens `?dashboard=<name>`, else the dashboard that
+browser opened last, else a chooser.
+
 ### Links with options
 
 The panel's *Link* page builds these; they work on any dashboard URL:

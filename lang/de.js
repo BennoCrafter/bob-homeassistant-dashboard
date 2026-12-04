@@ -196,6 +196,24 @@ LANGS.de = {
       delete: "Löschen",
       confirmDelete: (name) => `„${name}" löschen?`,
     },
+    dashboards: {
+      title: "Dashboards",
+      intro:
+        "Mehrere Dashboards auf diesem Server, z. B. eins pro Echo, jedes mit eigenen Einstellungen, Passwort und Wecker. Jedes hat seine eigene Adresse.",
+      current: "dieses",
+      open: "Öffnen",
+      settings: "Einstellungen",
+      copy: "Neues Dashboard",
+      copyHelp: "Eine Kopie von diesem unter neuem Namen (Kleinbuchstaben, Ziffern, -). Sein Wecker ist zunächst aus.",
+      create: "Erstellen",
+      rename: "Umbenennen",
+      renameHelp: "Seine Adresse ändert sich mit: den Link auf seinem Gerät anpassen.",
+      renameButton: "Umbenennen",
+      delete: "Löschen",
+      deleteHelp: "Entfernt seine Einstellungen, seinen Wecker und seine Hintergründe.",
+      confirmDelete: (name) => `Dashboard „${name}“ mit allen Einstellungen löschen?`,
+      failed: "Hat nicht geklappt.",
+    },
     link: {
       title: "Link",
       intro:
