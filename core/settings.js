@@ -169,6 +169,11 @@ const settings = (() => {
           },
         ),
       ]),
+      // How the dashboard shows the alarm; texts take {{placeholders}} (alarm.js fill())
+      group("screen", [
+        setting("ALARM.HINT_STYLE", "chip", { options: ["chip", "line", "icon"] }),
+        setting("ALARM.HINT_TEXT", "{{time}} · {{day}}"),
+      ]),
     ]),
     section("winter", [
       setting("WINTER", "auto", { options: ["auto", true, false] }),

@@ -91,7 +91,9 @@ LANGS.en = {
     minutes: "Minutes",
     stop: "Stop alarm",
     snooze: "Snooze",
-    at: (time) => `Alarm ${time}`,
+    today: "today",
+    tomorrow: "tomorrow",
+    duration: (h, m) => (h ? `${h} h ${m} min` : `${m} min`),
     missing: "No speaker chosen: the alarm only shows here. Pick one in the settings under Alarm.",
   },
 
@@ -259,6 +261,7 @@ LANGS.en = {
       "home.background": "Background",
       "alarm.speaker": "Speaker",
       "alarm.sounds": "Sounds",
+      "alarm.screen": "On the dashboard",
     },
     settings: {
       HA_URL: { label: "Home Assistant URL", help: "Empty = the Home Assistant that serves this page." },
@@ -330,6 +333,15 @@ LANGS.en = {
       "ALARM.VOLUME": { label: "Volume", help: "Set on the speaker before it plays." },
       "ALARM.FALLBACK": { label: "Fallback", help: "If a sound hasn't started after 20 s, play the first one." },
       "ALARM.SNOOZE": { label: "Snooze", help: "How long Snooze waits before ringing again." },
+      "ALARM.HINT_STYLE": {
+        label: "Alarm on the home screen",
+        help: "While the alarm is on.",
+        options: { chip: "Small card in the corner", line: "Line under the clock", icon: "Icon beside the clock" },
+      },
+      "ALARM.HINT_TEXT": {
+        label: "Its text",
+        help: "{{time}} = alarm time, {{day}} = today/tomorrow, {{in}} = time left, e.g. 7 h 30 min. Not with the icon.",
+      },
       "ALARM.SOUNDS": {
         label: "Sounds",
         help: "Shown as tiles in the alarm menu. A music.apple.com link needs a Music Assistant speaker.",

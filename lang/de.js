@@ -97,7 +97,9 @@ LANGS.de = {
     minutes: "Minuten",
     stop: "Wecker stoppen",
     snooze: "Schlummern",
-    at: (time) => `Wecker ${time}`,
+    today: "heute",
+    tomorrow: "morgen",
+    duration: (h, m) => (h ? `${h} h ${m} min` : `${m} min`),
     missing: "Kein Lautsprecher gewählt: Der Wecker zeigt sich nur hier. In den Einstellungen unter Wecker wählen.",
   },
 
@@ -265,6 +267,7 @@ LANGS.de = {
       "home.background": "Hintergrund",
       "alarm.speaker": "Lautsprecher",
       "alarm.sounds": "Wecktöne",
+      "alarm.screen": "Auf dem Dashboard",
     },
     settings: {
       HA_URL: { label: "Home-Assistant-URL", help: "Leer = das Home Assistant, das diese Seite ausliefert." },
@@ -342,6 +345,15 @@ LANGS.de = {
       "ALARM.VOLUME": { label: "Lautstärke", help: "Wird am Lautsprecher gesetzt, bevor er spielt." },
       "ALARM.FALLBACK": { label: "Ersatz-Ton", help: "Startet ein Ton nach 20 s nicht, spielt der erste." },
       "ALARM.SNOOZE": { label: "Schlummern", help: "So lange wartet Schlummern, bevor er wieder klingelt." },
+      "ALARM.HINT_STYLE": {
+        label: "Wecker auf dem Startbildschirm",
+        help: "Solange der Wecker an ist.",
+        options: { chip: "Kleine Karte in der Ecke", line: "Zeile unter der Uhr", icon: "Symbol neben der Uhr" },
+      },
+      "ALARM.HINT_TEXT": {
+        label: "Sein Text",
+        help: "{{time}} = Weckzeit, {{day}} = heute/morgen, {{in}} = Zeit bis dahin, z. B. 7 h 30 min. Nicht beim Symbol.",
+      },
       "ALARM.SOUNDS": {
         label: "Wecktöne",
         help: "Als Kacheln im Wecker-Menü. Ein music.apple.com-Link braucht einen Music-Assistant-Lautsprecher.",

@@ -887,10 +887,44 @@ nav a.active .mdi {
   display: flex;
   align-items: center;
   gap: 0.35em;
+  max-width: 100%;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.alarm-hint span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* ALARM.HINT_STYLE */
+.alarm-hint[data-style="line"] {
   margin-top: 0.6vh;
   font-size: min(4.2vh, 2.7vw);
-  font-weight: 600;
-  color: var(--accent);
+  color: rgba(255, 255, 255, 0.6);
+}
+.view[data-view="home"] {
+  position: relative;
+}
+.alarm-hint[data-style="chip"] {
+  position: absolute;
+  top: 2vh;
+  left: 2vw;
+  max-width: 40vw;
+  padding: 0.4em 0.9em;
+  border-radius: 999px;
+  font-size: min(3.6vh, 2.3vw);
+  background: rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.85);
+}
+.clock.has-alarm::before {
+  content: "\F0020"; /* mdi-alarm */
+  font-family: "Material Design Icons";
+  position: absolute;
+  left: 100%;
+  top: 0.12em;
+  margin-left: 0.25em;
+  font-size: 0.22em;
+  font-weight: normal;
+  opacity: 0.6;
 }
 .alarm-menu {
   position: fixed;

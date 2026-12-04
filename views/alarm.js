@@ -132,9 +132,13 @@
       const time = alarmTime();
       const isOn = isAlarmOn();
 
-      byId("alarmHint").hidden = !(isOn && time);
+      const style = alarmConfig.HINT_STYLE;
+      const hint = byId("alarmHint");
+      hint.hidden = !(isOn && time) || style === "icon";
+      hint.dataset.style = style;
+      byId("clock").classList.toggle("has-alarm", !!(isOn && time) && style === "icon");
       if (isOn && time)
-        byId("alarmHint").innerHTML = `${icon("alarm")}<span>${esc(view.t.at(ui.timeOfDay(time.date)))}</span>`;
+        hint.innerHTML = `${icon("alarm")}<span>${esc(fill(alarmConfig.HINT_TEXT, placeholders(time.date)))}</span>`;
 
       byId("alarmMissing").hidden = !!alarmConfig.PLAYER;
       if (draftTime && !sendTimer && time?.hhmm === draftTime) draftTime = null; // the server caught up
@@ -166,6 +170,22 @@
 
   const isAlarmOn = () => !!alarm?.on;
   const isRinging = () => !!alarm?.ringing;
+
+  // {{name}} in a text from the panel, from `values`; an unknown one stays as typed
+  const fill = (text, values) => String(text || "").replace(/\{\{\s*(\w+)\s*\}\}/g, (all, key) => values[key] ?? all);
+
+  // The texts' placeholders for an alarm at `date`'s time of day: it rings next today or tomorrow
+  function placeholders(date) {
+    const now = new Date();
+    const next = new Date(date);
+    if (next <= now) next.setDate(next.getDate() + 1);
+    const minutes = Math.ceil((next - now) / 60000);
+    return {
+      time: ui.timeOfDay(next),
+      day: next.getDate() === now.getDate() ? view.t.today : view.t.tomorrow,
+      in: view.t.duration(Math.floor(minutes / 60), minutes % 60),
+    };
+  }
 
   // The alarm's time ("07:00") as { hhmm: "07:00", date }, or null until the server answered.
   function alarmTime() {
