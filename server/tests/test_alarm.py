@@ -107,17 +107,24 @@ class AlarmTest(unittest.TestCase):
         self.at(60)
         self.alarm.snooze()
         self.assertFalse(self.alarm.status()["ringing"])
-        self.at(alarm.SNOOZE - 10)
+        self.at(9 * 60 - 10)
         self.assertFalse(self.alarm.status()["ringing"])
         self.at(10)
         self.assertTrue(self.alarm.status()["ringing"])
         self.assertEqual(self.plays(), ["http://waves", "http://waves"])
 
+    def test_snooze_length_setting(self):
+        self.config["ALARM.SNOOZE"] = 2
+        self.at(60)
+        self.alarm.snooze()
+        self.at(2 * 60)
+        self.assertTrue(self.alarm.status()["ringing"])
+
     def test_switching_off_cancels_snooze(self):
         self.at(60)
         self.alarm.snooze()
         self.alarm.update({"on": False})
-        self.at(alarm.SNOOZE)
+        self.at(9 * 60)
         self.assertFalse(self.alarm.status()["ringing"])
 
     def test_music_assistant_player(self):

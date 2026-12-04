@@ -47,7 +47,7 @@ sound. The server keeps the alarm (`data/alarm.json`) and rings it every day at
 that time (`TZ` in `compose.yml`, default Europe/Berlin): it plays the sound on
 the speaker chosen in the panel under *Alarm* through Home Assistant's REST API
 (needs `HA_URL` and `TOKEN`). Ringing ends with *Stop*, when the speaker stops
-by itself, or after 30 minutes; *Snooze* rings again in 9 minutes.
+by itself, or after 30 minutes; *Snooze* rings again after the panel's snooze time (9 minutes).
 
 ### Several dashboards
 

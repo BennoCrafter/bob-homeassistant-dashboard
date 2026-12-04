@@ -329,6 +329,7 @@ LANGS.en = {
       "ALARM.PLAYER": { label: "Speaker", help: "Plays the alarm. Empty = only the ringing screen." },
       "ALARM.VOLUME": { label: "Volume", help: "Set on the speaker before it plays." },
       "ALARM.FALLBACK": { label: "Fallback", help: "If a sound hasn't started after 20 s, play the first one." },
+      "ALARM.SNOOZE": { label: "Snooze", help: "How long Snooze waits before ringing again." },
       "ALARM.SOUNDS": {
         label: "Sounds",
         help: "Shown as tiles in the alarm menu. A music.apple.com link needs a Music Assistant speaker.",

@@ -341,6 +341,7 @@ LANGS.de = {
       "ALARM.PLAYER": { label: "Lautsprecher", help: "Spielt den Wecker. Leer = nur der Weck-Bildschirm." },
       "ALARM.VOLUME": { label: "Lautstärke", help: "Wird am Lautsprecher gesetzt, bevor er spielt." },
       "ALARM.FALLBACK": { label: "Ersatz-Ton", help: "Startet ein Ton nach 20 s nicht, spielt der erste." },
+      "ALARM.SNOOZE": { label: "Schlummern", help: "So lange wartet Schlummern, bevor er wieder klingelt." },
       "ALARM.SOUNDS": {
         label: "Wecktöne",
         help: "Als Kacheln im Wecker-Menü. Ein music.apple.com-Link braucht einen Music-Assistant-Lautsprecher.",

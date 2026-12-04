@@ -2,7 +2,7 @@
 Home Assistant speaker over HA's REST API. The dashboard reads and sets it through /api/alarm.
 
 Ringing ends on stop(), when the speaker stops by itself, or after RING_MAX; snooze() rings again
-after SNOOZE. A sound that hasn't started after START_TIMEOUT falls back to the first one.
+after ALARM.SNOOZE minutes. A sound that hasn't started after START_TIMEOUT falls back to the first one.
 """
 
 import json
@@ -14,7 +14,6 @@ import urllib.request
 from pathlib import Path
 
 RING_MAX = 30 * 60
-SNOOZE = 9 * 60
 START_TIMEOUT = 20
 TICK = 2
 
@@ -24,6 +23,7 @@ DEFAULTS = {
     "ALARM.PLAYER": "",
     "ALARM.VOLUME": 0.3,
     "ALARM.FALLBACK": True,
+    "ALARM.SNOOZE": 9,
     "ALARM.SOUNDS": [
         {"name": "Radio", "icon": "radio", "media": "https://liveradio.swr.de/sw282p3/swr3/play.mp3", "shuffle": False}
     ],
@@ -177,7 +177,7 @@ class Alarm:
         with self.lock:
             if self.ringing:
                 self._end(stop_speaker=True)
-                self.snooze_until = self.now() + SNOOZE
+                self.snooze_until = self.now() + self.config()["ALARM.SNOOZE"] * 60
         return self.status()
 
     def tick(self) -> None:
