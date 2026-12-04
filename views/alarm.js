@@ -12,7 +12,8 @@
 
   function post(path, body) {
     if (sample) {
-      if (path) alarm = { ...alarm, ringing: false };
+      const snoozed_until = path === "/snooze" ? Date.now() / 1000 + alarmConfig.SNOOZE * 60 : null;
+      if (path) alarm = { ...alarm, ringing: false, snoozed_until };
       else alarm = { ...alarm, ...body };
       return Promise.resolve(view.render());
     }
@@ -106,6 +107,7 @@
         if (tile) post("", { sound: tile.dataset.option });
       });
       byId("ringStop").addEventListener("click", () => post("/stop"));
+      byId("alarmHint").addEventListener("click", (e) => e.target.closest("#snoozeStop") && post("/stop"));
       byId("ringSnooze").addEventListener("click", () => post("/snooze"));
       if (sample) {
         const sound = alarmConfig.SOUNDS?.[0]?.name || "";
@@ -134,12 +136,18 @@
       const time = alarmTime();
       const isOn = isAlarmOn();
 
+      // While snoozing the hint says so, with a Stop button: as the line, the others have no room
       const style = alarmConfig.HINT_STYLE;
       const hint = byId("alarmHint");
-      hint.hidden = !(isOn && time) || style === "icon";
-      hint.dataset.style = style;
-      byId("clock").classList.toggle("has-alarm", !!(isOn && time) && style === "icon");
-      if (isOn && time)
+      const snoozed = alarm?.snoozed_until && !alarm.ringing ? new Date(alarm.snoozed_until * 1000) : null;
+      hint.hidden = !snoozed && (!(isOn && time) || style === "icon");
+      hint.dataset.style = snoozed ? "line" : style;
+      hint.classList.toggle("is-snoozed", !!snoozed);
+      byId("clock").classList.toggle("has-alarm", !snoozed && !!(isOn && time) && style === "icon");
+      if (snoozed)
+        hint.innerHTML = `${icon("alarm-snooze")}<span>${esc(fill(alarmConfig.SNOOZE_TEXT || view.t.snoozed, placeholders(snoozed)))}</span>
+          <button type="button" class="hint-stop" id="snoozeStop">${esc(view.t.snoozeStop)}</button>`;
+      else if (isOn && time)
         hint.innerHTML = `${icon("alarm")}<span>${esc(fill(alarmConfig.HINT_TEXT, placeholders(time.date)))}</span>`;
 
       byId("alarmMissing").hidden = !!alarmConfig.PLAYER;

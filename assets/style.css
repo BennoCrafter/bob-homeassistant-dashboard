@@ -908,12 +908,23 @@ nav a.active .mdi {
   position: absolute;
   top: 2vh;
   left: 2vw;
-  max-width: 40vw;
+  max-width: 26vw; /* clear of the clock's digits */
   padding: 0.4em 0.9em;
   border-radius: 999px;
   font-size: min(3.6vh, 2.3vw);
   background: rgba(255, 255, 255, 0.1);
   color: rgba(255, 255, 255, 0.85);
+}
+.alarm-hint.is-snoozed {
+  color: #fff;
+}
+.hint-stop {
+  margin-left: 0.4em;
+  padding: 0.3em 0.9em;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 700;
 }
 .clock.has-alarm::before {
   content: "\F0020"; /* mdi-alarm */

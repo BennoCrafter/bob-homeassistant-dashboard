@@ -101,6 +101,8 @@ LANGS.de = {
     tomorrow: "morgen",
     next: (day, left) => `Klingelt ${day}, in ${left}`,
     sleep: "Schlaf: {{sleep}}",
+    snoozed: "Schlummert · {{time}} ({{in}})",
+    snoozeStop: "Stopp",
     duration: (h, m) => (h ? `${h} h ${m} min` : `${m} min`),
     missing: "Kein Lautsprecher gewählt: Der Wecker zeigt sich nur hier. In den Einstellungen unter Wecker wählen.",
   },
@@ -355,6 +357,10 @@ LANGS.de = {
       "ALARM.HINT_TEXT": {
         label: "Sein Text",
         help: "{{time}} = Weckzeit, {{day}} = heute/morgen, {{in}} = Zeit bis dahin, z. B. 7 h 30 min. Nicht beim Symbol.",
+      },
+      "ALARM.SNOOZE_TEXT": {
+        label: "Beim Schlummern",
+        help: "Steht statt des Weckers da, mit einem Stopp-Knopf. {{time}} = klingelt wieder um, {{in}} = Zeit bis dahin. Leer = „Schlummert · {{time}} ({{in}})“.",
       },
       "ALARM.SLEEP": { label: "Schlafdauer", help: "Das Weckermenü zeigt, wie lange du schläfst, wenn du jetzt ins Bett gehst." },
       "ALARM.SLEEP_TEXT": {
