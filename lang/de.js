@@ -366,7 +366,10 @@ LANGS.de = {
         label: "Beim Schlummern",
         help: "Steht statt des Weckers da, mit einem Stopp-Knopf. {{time}} = klingelt wieder um, {{in}} = Zeit bis dahin. Leer = „Schlummert · {{time}} ({{in}})“.",
       },
-      "ALARM.SLEEP": { label: "Schlafdauer", help: "Das Weckermenü zeigt, wie lange du schläfst, wenn du jetzt ins Bett gehst." },
+      "ALARM.SLEEP": {
+        label: "Schlafdauer",
+        help: "Das Weckermenü zeigt, wie lange du schläfst, wenn du jetzt ins Bett gehst.",
+      },
       "ALARM.SLEEP_TEXT": {
         label: "Ihr Text",
         help: "{{sleep}} = Schlafdauer, {{time}} = Weckzeit. Leer = „Schlaf: {{sleep}}“.",

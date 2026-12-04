@@ -352,12 +352,12 @@ LANGS.en = {
       },
       "ALARM.SNOOZE_TEXT": {
         label: "While snoozing",
-        help: "Shown in place of the alarm, with a Stop button. {{time}} = rings again at, {{in}} = time left. Empty = \"Snoozed · {{time}} ({{in}})\".",
+        help: 'Shown in place of the alarm, with a Stop button. {{time}} = rings again at, {{in}} = time left. Empty = "Snoozed · {{time}} ({{in}})".',
       },
       "ALARM.SLEEP": { label: "Sleep time", help: "The alarm menu shows how long you'd sleep if you went to bed now." },
       "ALARM.SLEEP_TEXT": {
         label: "Its text",
-        help: "{{sleep}} = sleep time, {{time}} = alarm time. Empty = \"Sleep: {{sleep}}\".",
+        help: '{{sleep}} = sleep time, {{time}} = alarm time. Empty = "Sleep: {{sleep}}".',
       },
       "ALARM.SOUNDS": {
         label: "Sounds",

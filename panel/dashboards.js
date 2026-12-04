@@ -14,7 +14,10 @@
     const page = el("section.page", {}, el("h2", {}, T().title), el("p.help", {}, T().intro));
     fetch("api/dashboards", { cache: "no-store" })
       .then((res) => res.json())
-      .then(({ names, current }) => draw(page, names, current), () => {});
+      .then(
+        ({ names, current }) => draw(page, names, current),
+        () => {},
+      );
     return page;
   }
 

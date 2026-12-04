@@ -255,7 +255,10 @@
     const values = placeholders(date);
     next.replaceChildren(view.t.next(values.day, values.in));
     if (alarmConfig.SLEEP)
-      next.append(document.createElement("br"), fill(alarmConfig.SLEEP_TEXT || view.t.sleep, { ...values, sleep: values.in }));
+      next.append(
+        document.createElement("br"),
+        fill(alarmConfig.SLEEP_TEXT || view.t.sleep, { ...values, sleep: values.in }),
+      );
   }
 
   function stepTime(unit, dir) {
