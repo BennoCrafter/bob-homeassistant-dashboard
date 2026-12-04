@@ -1055,6 +1055,38 @@ nav a.active .mdi {
 .alarm-sounds {
   margin-top: 0;
 }
+/* Landscape (Echo Show): too short for one column. Time on the left, sounds on the right */
+@media (min-aspect-ratio: 4/3) {
+  .alarm-panel {
+    display: grid;
+    width: min(100%, 1400px);
+    grid-template-columns: 1.2fr 1fr;
+    grid-template-rows: auto auto auto 1fr auto;
+    grid-template-areas: "head head" "missing missing" "time label" "time sounds" "next sounds";
+    column-gap: 2.6vw;
+    align-items: start;
+  }
+  .alarm-head {
+    grid-area: head;
+  }
+  #alarmMissing {
+    grid-area: missing;
+  }
+  .alarm-time {
+    grid-area: time;
+    align-self: stretch;
+  }
+  .alarm-next {
+    grid-area: next;
+    margin-top: 0;
+  }
+  #alarmSoundLabel {
+    grid-area: label;
+  }
+  .alarm-sounds {
+    grid-area: sounds;
+  }
+}
 .sound {
   display: flex;
   flex-direction: column;
