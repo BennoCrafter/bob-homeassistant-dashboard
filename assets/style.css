@@ -1466,8 +1466,8 @@ nav a.active .mdi {
 .winter .snowman-spot {
   display: block;
   position: fixed;
-  left: 4vw;
-  bottom: 1.5vh;
+  left: max(4vw, 24px); /* room for the charge ring and its glow on small screens */
+  bottom: calc(1.5vh + 8px);
   z-index: var(--z-snow);
   transition: opacity 0.3s ease;
 }
@@ -1624,7 +1624,7 @@ body:not([data-view="home"]) .snowman-spot {
 .charge-ring {
   position: absolute;
   left: -15%;
-  bottom: -1vh;
+  bottom: -6px;
   width: 130%;
   overflow: visible;
   opacity: 0;
