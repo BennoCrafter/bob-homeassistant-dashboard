@@ -103,6 +103,53 @@ class ServerTest(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertIn(b"<html", body)
 
+    def test_dashboards(self):
+        self.save({"LOCATION": "Home", "PANEL_PASSWORD": "pw"}, password="")
+        self.request("POST", "/api/alarm", json.dumps({"on": True}).encode())
+        new = lambda name: self.request("POST", "/api/dashboards", json.dumps({"name": name}).encode(), password="pw")
+        self.assertEqual(new("bedroom")[0], 200)
+        for taken in ("bedroom", "assets", "api", "default", "Bad Name"):
+            self.assertEqual(new(taken)[0], 400, taken)
+        # A full copy (password too), but its own: changes stay there
+        self.assertEqual(self.request("GET", "/bedroom/api/settings")[0], 401)
+        status, body = self.request("GET", "/bedroom/api/settings", password="pw")
+        self.assertEqual(json.loads(body)["LOCATION"], "Home")
+        self.assertFalse(json.loads(self.request("GET", "/bedroom/api/alarm")[1])["on"])  # copied switched off
+        self.request("POST", "/bedroom/api/settings", json.dumps({"LOCATION": "Bed"}).encode(), password="pw")
+        self.assertIn(b'"Home"', self.request("GET", "/api/settings.js")[1])
+        self.assertIn(b'"Bed"', self.request("GET", "/bedroom/api/settings.js")[1])
+        self.assertEqual(self.request("GET", "/bedroom/assets/style.css")[0], 200)
+        self.assertEqual(self.request("GET", "/data/dashboards/bedroom/settings.json")[0], 404)
+
+    def test_picking_a_dashboard(self):
+        self.request("POST", "/api/dashboards", json.dumps({"name": "kitchen"}).encode())
+        opener = urllib.request.build_opener(NoRedirect)
+        def get(path, cookie=""):
+            try:
+                return opener.open(urllib.request.Request(self.base + path, headers={"Cookie": cookie}))
+            except urllib.error.HTTPError as e:
+                return e
+        self.assertIn(b'href="/kitchen/"', get("/").read())  # several: a chooser
+        self.assertIn(b'href="/kitchen/settings"', get("/settings").read())
+        self.assertEqual(get("/?dashboard=kitchen&view=x").headers["Location"], "/kitchen/?dashboard=kitchen&view=x")
+        self.assertEqual(get("/kitchen").headers["Location"], "/kitchen/")
+        cookie = get("/kitchen/").headers["Set-Cookie"].split(";")[0]
+        self.assertEqual(get("/", cookie).headers["Location"], "/kitchen/")  # remembered
+        self.assertIn(b"<html", get("/", "dashboard=default").read())
+
+    def test_rename_and_delete(self):
+        self.request("POST", "/api/dashboards", json.dumps({"name": "a"}).encode())
+        self.assertEqual(self.request("POST", "/a/api/dashboards/rename", json.dumps({"name": "b"}).encode())[0], 200)
+        self.assertEqual(self.request("GET", "/a/api/settings.js")[0], 404)
+        self.assertEqual(self.request("DELETE", "/b/api/dashboards")[0], 200)
+        self.assertEqual(self.request("GET", "/b/")[0], 404)
+        self.assertEqual(self.request("DELETE", "/api/dashboards")[0], 400)  # never the default one
+
+
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *args):
+        return None
+
 
 if __name__ == "__main__":
     unittest.main()

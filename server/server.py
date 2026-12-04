@@ -1,6 +1,10 @@
 """Dashboard server (stdlib only): serves the page, stores the settings panel's values in DATA and
 runs the alarm clock (alarm.py).
 
+Dashboards: the default one lives in DATA, each other one in DATA/dashboards/<name>/ with its own
+settings, password, alarm and backgrounds, served under /<name>/ (the server strips the prefix, so the
+page's relative URLs just work).
+
 Auth: PANEL_PASSWORD via HTTP Basic (empty = none); /api/alarm is open, the kiosk sets it. Writes
 also need the header X-Dashboard: 1, which a form on another site can't send (CSRF).
 """
@@ -13,19 +17,23 @@ import os
 import posixpath
 import re
 import secrets
+import shutil
 import threading
+import time
+from http.cookies import SimpleCookie
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import unquote
+from urllib.parse import parse_qs, unquote, urlsplit
 
-from alarm import Alarm, read_config
+from alarm import TICK, Alarm, read_config
 
 ROOT = Path(__file__).resolve().parent.parent  # the project: the page files
 MAX_SETTINGS = 512 * 1024
 MAX_IMAGE = 10 * 1024 * 1024
 IMAGE_TYPES = {"image/webp": ".webp", "image/jpeg": ".jpg", "image/png": ".png"}
 BACKGROUND_NAME = re.compile(r"^[a-f0-9]{16}\.(webp|jpg|png)$")
+DASHBOARD_NAME = re.compile(r"^[a-z0-9][a-z0-9-]{0,31}$")
 
 
 class Store:
@@ -59,6 +67,78 @@ class Store:
         return name
 
 
+class Dashboards:
+    """Every dashboard's Store and Alarm, opened on first use."""
+
+    def __init__(self, data: Path, make_alarm):
+        self.data = data
+        self.make_alarm = make_alarm  # (folder) -> Alarm
+        self.lock = threading.Lock()
+        self.open = {}  # name -> (Store, Alarm)
+
+    def folder(self, name: str) -> Path:
+        return self.data if name == "default" else self.data / "dashboards" / name
+
+    def names(self) -> list[str]:
+        folders = (self.data / "dashboards").glob("*")
+        return ["default"] + sorted(f.name for f in folders if f.is_dir() and DASHBOARD_NAME.match(f.name))
+
+    def get(self, name: str):
+        """(Store, Alarm) of that dashboard, or None if there's none of that name."""
+        with self.lock:
+            if name not in self.open:
+                if name != "default" and not (DASHBOARD_NAME.match(name) and self.folder(name).is_dir()):
+                    return None
+                self.open[name] = (Store(self.folder(name)), self.make_alarm(self.folder(name)))
+            return self.open[name]
+
+    def check_new(self, name) -> None:
+        # Not a name the page's own files or routes use, or /assets/ would turn into a dashboard
+        if not isinstance(name, str) or not DASHBOARD_NAME.match(name) or name in ("api", "settings", "default"):
+            raise ValueError("name: lowercase letters, digits and -, up to 32")
+        if (ROOT / name).exists() or name in self.names():
+            raise ValueError("name taken")
+
+    def create(self, name: str, source: str) -> None:
+        """A full copy of `source` (settings, backgrounds, alarm switched off)."""
+        self.check_new(name)
+        new, old = self.folder(name), self.folder(source)
+        new.mkdir(parents=True)
+        for file in ("settings.json", "alarm.json"):
+            if (old / file).exists():
+                shutil.copy(old / file, new / file)
+        if (old / "backgrounds").is_dir():
+            shutil.copytree(old / "backgrounds", new / "backgrounds")
+        self.get(name)[1].update({"on": False})  # two alarms on one speaker would ring together
+
+    def rename(self, name: str, new_name: str) -> None:
+        if name == "default":
+            raise ValueError("the default dashboard keeps its name")
+        self.check_new(new_name)
+        with self.lock:
+            store, alarm = self.open.pop(name)
+            alarm.stop()
+            os.rename(self.folder(name), self.folder(new_name))
+
+    def delete(self, name: str) -> None:
+        if name == "default":
+            raise ValueError("the default dashboard can't be deleted")
+        with self.lock:
+            store, alarm = self.open.pop(name)
+            alarm.stop()
+            shutil.rmtree(self.folder(name))
+
+    def run_alarms(self) -> None:
+        while True:
+            for name in self.names():
+                try:
+                    if found := self.get(name):
+                        found[1].tick()
+                except Exception as error:  # keep ringing tomorrow, whatever went wrong today
+                    print(f"alarm ({name}): {error}")
+            time.sleep(TICK)
+
+
 def authorized(header: str | None, password: str) -> bool:
     if not password:
         return True
@@ -72,8 +152,34 @@ def authorized(header: str | None, password: str) -> bool:
 
 
 class Handler(SimpleHTTPRequestHandler):
+    dashboards: Dashboards
+    # Per request, set by route():
+    name = "default"
+    prefix = ""  # "/bedroom", or "" for the default dashboard at /
     store: Store
     alarm: Alarm
+    cookie = None  # a Set-Cookie value to send
+
+    def route(self) -> bool:
+        """Points store and alarm at the dashboard the path starts with (/bedroom/...) and strips that
+        prefix; any other path is the default dashboard's. False if it answered (a redirect) itself."""
+        first, slash, rest = self.path.lstrip("/").partition("/")
+        found = self.dashboards.get(first.split("?")[0]) if DASHBOARD_NAME.match(first.split("?")[0]) else None
+        if found:
+            name, _, query = first.partition("?")
+            if not slash:  # /bedroom: its relative links need /bedroom/
+                self.redirect(f"/{name}/" + (f"?{query}" if query else ""))
+                return False
+            self.name, self.prefix, self.path = name, f"/{name}", "/" + rest
+        else:
+            found = self.dashboards.get("default")
+        self.store, self.alarm = found
+        return True
+
+    def end_headers(self):
+        if self.cookie:
+            self.send_header("Set-Cookie", self.cookie)
+        super().end_headers()
 
     # ---------- helpers ----------
     def send_json(self, value, status=200):
@@ -87,11 +193,18 @@ class Handler(SimpleHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def redirect(self, location: str):
+        self.send_response(302)
+        self.send_header("Location", location)
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
     def check_auth(self) -> bool:
         if authorized(self.headers.get("Authorization"), self.store.load().get("PANEL_PASSWORD") or ""):
             return True
         self.send_response(401)
-        self.send_header("WWW-Authenticate", 'Basic realm="Dashboard settings"')
+        realm = "Dashboard settings" + ("" if self.name == "default" else f" ({self.name})")
+        self.send_header("WWW-Authenticate", f'Basic realm="{realm}"')
         self.send_header("Content-Length", "0")
         self.end_headers()
         return False
@@ -102,6 +215,42 @@ class Handler(SimpleHTTPRequestHandler):
             return False
         return self.check_auth()
 
+    def read_json(self, limit: int):
+        """The body as a JSON object, or None after answering an error."""
+        body = self.read_body(limit)
+        if body is None:
+            return None
+        try:
+            value = json.loads(body)
+        except ValueError:
+            return self.send_json({"error": "not JSON"}, 400)
+        if not isinstance(value, dict):
+            return self.send_json({"error": "expected an object"}, 400)
+        return value
+
+    def pick(self, page: str) -> bool:
+        """At bare / or /settings: ?dashboard=, else this browser's last dashboard (a cookie), else a
+        chooser when there are several. False if it answered itself."""
+        search = urlsplit(self.path).query
+        query = parse_qs(search)
+        names = self.dashboards.names()
+        wanted = (query.get("dashboard") or [None])[0]
+        if not wanted and page == "":
+            cookie = SimpleCookie(self.headers.get("Cookie") or "").get("dashboard")
+            wanted = cookie and cookie.value
+        if wanted in names and wanted != "default":
+            self.redirect(f"/{wanted}/{page}" + (f"?{search}" if search else ""))
+            return False
+        if wanted == "default" or len(names) == 1:
+            return True
+        links = "".join(f'<a href="/{n}/{page}">{n}</a>' for n in names)
+        html = f"""<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboards</title><style>body{{margin:0;min-height:100vh;display:grid;place-content:center;gap:12px;background:#14130c;
+font:600 22px system-ui,sans-serif}}a{{color:#f4ecd8;text-decoration:none;padding:16px 40px;border-radius:14px;
+background:#ffffff14;text-align:center}}</style>{links}"""
+        self.send_body(html.encode(), "text/html; charset=utf-8")
+        return False
+
     def read_body(self, limit: int) -> bytes | None:
         length = int(self.headers.get("Content-Length") or 0)
         if length > limit:
@@ -111,8 +260,15 @@ class Handler(SimpleHTTPRequestHandler):
 
     # ---------- routes ----------
     def do_GET(self):
+        if not self.route():
+            return
         # Normalised first, or /data/backgrounds/../settings.json would pass the checks below
         path = posixpath.normpath(unquote(self.path.split("?")[0]))
+        if path in ("/", "/index.html"):
+            if not self.prefix and not self.pick(""):
+                return
+            if self.prefix:  # remembered, so bare / opens it next time
+                self.cookie = f"dashboard={self.name}; Path=/; Max-Age=315360000; SameSite=Lax"
         if path == "/api/settings.js":
             values = json.dumps(self.store.load(), ensure_ascii=False).replace("</", "<\\/")
             script = f"var SAVED_SETTINGS = {values};\nvar SETTINGS_VERSION = {json.dumps(self.store.version())};\n"
@@ -123,12 +279,13 @@ class Handler(SimpleHTTPRequestHandler):
             return self.check_auth() and self.send_json(self.store.load())
         if path == "/api/alarm":
             return self.send_json(self.alarm.status())
+        if path == "/api/dashboards":
+            return self.check_auth() and self.send_json({"names": self.dashboards.names(), "current": self.name})
         if self.path.split("?")[0] == "/settings/":  # its relative links need /settings
-            self.send_response(301)
-            self.send_header("Location", "/settings")
-            self.send_header("Content-Length", "0")
-            return self.end_headers()
+            return self.redirect(self.prefix + "/settings")
         if path in ("/settings", "/settings.html"):
+            if not self.prefix and not self.pick("settings"):
+                return
             if not self.check_auth():
                 return
             self.path = "/settings.html"
@@ -143,19 +300,24 @@ class Handler(SimpleHTTPRequestHandler):
         return super().do_GET()
 
     def do_POST(self):
+        if not self.route():
+            return
         path = self.path.split("?")[0]
-        if path == "/api/settings":
-            if not self.check_write():
-                return
-            body = self.read_body(MAX_SETTINGS)
-            if body is None:
+        if path in ("/api/dashboards", "/api/dashboards/rename"):
+            # New: a copy of this dashboard. Rename: this one.
+            if not self.check_write() or (body := self.read_json(4096)) is None:
                 return
             try:
-                values = json.loads(body)
-            except ValueError:
-                return self.send_json({"error": "not JSON"}, 400)
-            if not isinstance(values, dict):
-                return self.send_json({"error": "expected an object"}, 400)
+                if path.endswith("/rename"):
+                    self.dashboards.rename(self.name, body.get("name"))
+                else:
+                    self.dashboards.create(body.get("name"), self.name)
+            except ValueError as error:
+                return self.send_json({"error": str(error)}, 400)
+            return self.send_json({"url": f"/{body['name']}/settings"})
+        if path == "/api/settings":
+            if not self.check_write() or (values := self.read_json(MAX_SETTINGS)) is None:
+                return
             self.store.save(values)
             return self.send_json({"version": self.store.version()})
         if path in ("/api/alarm", "/api/alarm/stop", "/api/alarm/snooze"):
@@ -189,7 +351,17 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_error(404)
 
     def do_DELETE(self):
+        if not self.route():
+            return
         path = self.path.split("?")[0]
+        if path == "/api/dashboards":  # this one
+            if not self.check_write():
+                return
+            try:
+                self.dashboards.delete(self.name)
+            except ValueError as error:
+                return self.send_json({"error": str(error)}, 400)
+            return self.send_json({"url": "/settings"})
         if not path.startswith("/api/backgrounds/"):
             return self.send_error(404)
         if not self.check_write():
@@ -204,12 +376,12 @@ class Handler(SimpleHTTPRequestHandler):
         pass  # quiet: the kiosk polls /api/version every 10s
 
 
-def make_server(port: int, data: Path, alarm: Alarm | None = None) -> ThreadingHTTPServer:
-    store = Store(data)
-    alarm = alarm or Alarm(data, lambda: read_config(data))
-    handler = type("BoundHandler", (Handler,), {"store": store, "alarm": alarm})
+def make_server(port: int, data: Path, make_alarm=None) -> ThreadingHTTPServer:
+    make_alarm = make_alarm or (lambda folder: Alarm(folder, lambda: read_config(folder)))
+    dashboards = Dashboards(data, make_alarm)
+    handler = type("BoundHandler", (Handler,), {"dashboards": dashboards})
     httpd = ThreadingHTTPServer(("", port), partial(handler, directory=str(ROOT)))
-    httpd.alarm = alarm
+    httpd.dashboards = dashboards
     return httpd
 
 
@@ -220,5 +392,5 @@ if __name__ == "__main__":
     args = parser.parse_args()
     print(f"Dashboard on http://localhost:{args.port}/ (settings: /settings)")
     httpd = make_server(args.port, args.data)
-    threading.Thread(target=httpd.alarm.run_forever, daemon=True).start()
+    threading.Thread(target=httpd.dashboards.run_alarms, daemon=True).start()
     httpd.serve_forever()

@@ -218,11 +218,3 @@ class Alarm:
                         self._play(config, first)
                     except Exception as error:
                         self.log(f"alarm: playing {first['name']} failed: {error}")
-
-    def run_forever(self) -> None:
-        while True:
-            try:
-                self.tick()
-            except Exception as error:  # keep ringing tomorrow, whatever went wrong today
-                self.log(f"alarm: {error}")
-            time.sleep(TICK)
