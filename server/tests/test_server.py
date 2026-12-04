@@ -145,6 +145,15 @@ class ServerTest(unittest.TestCase):
         self.assertEqual(get("/", cookie).headers["Location"], "/kitchen/")  # remembered
         self.assertIn(b"<html", get("/", "dashboard=default").read())
 
+    def test_new_dashboard_empty_or_copy_of_another(self):
+        self.save({"LOCATION": "Home"})
+        post = lambda path, body: self.request("POST", path, json.dumps(body).encode())
+        self.assertEqual(post("/api/dashboards", {"name": "a", "from": None})[0], 200)
+        self.assertEqual(json.loads(self.request("GET", "/a/api/settings")[1]), {})  # empty: onboarding
+        self.assertEqual(post("/a/api/dashboards", {"name": "b", "from": "default"})[0], 200)
+        self.assertEqual(json.loads(self.request("GET", "/b/api/settings")[1])["LOCATION"], "Home")
+        self.assertEqual(post("/api/dashboards", {"name": "c", "from": "nope"})[0], 400)
+
     def test_rename_and_delete(self):
         self.request("POST", "/api/dashboards", json.dumps({"name": "a"}).encode())
         self.assertEqual(self.request("POST", "/a/api/dashboards/rename", json.dumps({"name": "b"}).encode())[0], 200)

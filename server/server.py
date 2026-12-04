@@ -99,11 +99,16 @@ class Dashboards:
         if (ROOT / name).exists() or name in self.names():
             raise ValueError("name taken")
 
-    def create(self, name: str, source: str) -> None:
-        """A full copy of `source` (settings, backgrounds, alarm switched off)."""
+    def create(self, name: str, source: str | None) -> None:
+        """A full copy of `source` (settings, backgrounds, alarm switched off), or an empty one (None)."""
         self.check_new(name)
-        new, old = self.folder(name), self.folder(source)
+        if source is not None and source not in self.names():
+            raise ValueError("no dashboard to copy of that name")
+        new = self.folder(name)
         new.mkdir(parents=True)
+        if source is None:
+            return
+        old = self.folder(source)
         for file in ("settings.json", "alarm.json"):
             if (old / file).exists():
                 shutil.copy(old / file, new / file)
@@ -327,14 +332,15 @@ background:#ffffff14;text-align:center}}</style>{links}"""
             return
         path = self.path.split("?")[0]
         if path in ("/api/dashboards", "/api/dashboards/rename"):
-            # New: a copy of this dashboard. Rename: this one.
+            # New: a copy of body["from"] (this one if left out, none if null). Rename: this one. A copy
+            # carries its source's password, so copying one you can't open gives you nothing.
             if not self.check_write() or (body := self.read_json(4096)) is None:
                 return
             try:
                 if path.endswith("/rename"):
                     self.dashboards.rename(self.name, body.get("name"))
                 else:
-                    self.dashboards.create(body.get("name"), self.name)
+                    self.dashboards.create(body.get("name"), body.get("from", self.name))
             except ValueError as error:
                 return self.send_json({"error": str(error)}, 400)
             return self.send_json({"url": f"/settings/{body['name']}/"})
