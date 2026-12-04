@@ -842,10 +842,18 @@ nav a.active .mdi {
 }
 .wx-days {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(13vw, 110px), 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr)); /* portrait: even rows, no lone last day */
   gap: 1.2vw;
   margin-top: auto;
   padding-top: 2.4vh;
+}
+/* Landscape has no height for a second row: all days in one, narrower */
+@media (min-aspect-ratio: 1/1) {
+  .wx-days {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+  }
 }
 .day {
   display: flex;
