@@ -184,13 +184,22 @@ const settings = (() => {
         ),
       ]),
       // How the dashboard shows the alarm; texts take {{placeholders}} (alarm.js fill())
-      group("screen", [
-        setting("ALARM.HINT_STYLE", "chip", { options: ["chip", "line", "icon"] }),
-        setting("ALARM.HINT_TEXT", "{{time}} · {{day}}"),
-        setting("ALARM.SNOOZE_TEXT", ""),
-        setting("ALARM.SLEEP", false),
-        setting("ALARM.SLEEP_TEXT", ""),
-      ]),
+      group(
+        "screen",
+        [
+          setting("ALARM.HINT_STYLE", "chip", {
+            type: "cards",
+            options: ["chip", "line", "icon"],
+            previewView: "home",
+            previewLink: "&demo=1&alarm=07:30",
+          }),
+          setting("ALARM.HINT_TEXT", "{{time}} · {{day}}"),
+          setting("ALARM.SNOOZE_TEXT", ""),
+          setting("ALARM.SLEEP", false),
+          setting("ALARM.SLEEP_TEXT", ""),
+        ],
+        { preview: true },
+      ),
     ]),
     section("winter", [
       setting("WINTER", "auto", { options: ["auto", true, false] }),
@@ -343,5 +352,5 @@ const settings = (() => {
     }
   }
 
-  return { SECTIONS, saved, apply };
+  return { SECTIONS, saved, apply, setPath };
 })();

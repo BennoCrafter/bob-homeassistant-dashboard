@@ -229,7 +229,8 @@ const dash = (() => {
     if (new URLSearchParams(location.search).has("preview"))
       addEventListener("message", (e) => {
         if (e.origin !== location.origin || e.data?.type !== "preview") return;
-        Object.assign(CONFIG, e.data.config);
+        // Keys as the panel has them: "ALARM.HINT_STYLE" is CONFIG.ALARM.HINT_STYLE
+        for (const [key, value] of Object.entries(e.data.config)) settings.setPath(CONFIG, key, value);
         background.applyToPage();
         views.forEach((view) => view.onPreview?.());
         if (e.data.view && hasView(e.data.view)) showView(e.data.view);
