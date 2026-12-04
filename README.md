@@ -50,6 +50,10 @@ the speaker chosen in the panel under *Alarm* through Home Assistant's REST API
 by itself, or after 30 minutes; *Snooze* rings again after the panel's snooze time (9 minutes).
 *Preview* next to the panel's volume plays the alarm's sound for 10 seconds, so
 you hear how loud it is.
+Under *Alarm → On the dashboard* the panel sets how the home screen shows the
+alarm (a card in the corner, a line under the clock or an icon) and the texts for
+it, for snoozing and for the optional sleep time, with placeholders like
+`{{time}}`, `{{day}}` and `{{in}}`.
 
 ### Several dashboards
 
@@ -120,7 +124,8 @@ core/
   demo.js           demo.*     fake data without a token (or forced), set up by CONFIG.DEMO
   background.js     background.* draws custom backgrounds (kiosk and panel previews)
   dash.js           dash.*     view registry, navigation, startup
-panel/              the settings panel: form builder, pickers, background editor, link builder
+panel/              the settings panel: form builder, pickers, background editor, link builder,
+                    dashboards page, alarm preview
 views/              one self-contained file per view: home, weather, sensors, actions, alarm, winter
 assets/             style.css, icon tables, weather icons, vendored MDI font
 ```
