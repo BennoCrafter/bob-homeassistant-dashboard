@@ -912,14 +912,19 @@ nav a.active .mdi {
 .view[data-view="home"] {
   position: relative;
 }
+/* The chip gets a strip of its own above the view's content, so it never covers the clock */
+.view[data-view="home"]:has(.alarm-hint[data-style="chip"]:not([hidden])) {
+  --chip-size: min(3.4vh, 3.6vw);
+  padding-top: calc(var(--chip-size) * 2.2);
+}
 .alarm-hint[data-style="chip"] {
   position: absolute;
-  top: 2vh;
-  left: 2vw;
-  max-width: 26vw; /* clear of the clock's digits */
+  top: 0;
+  left: 0;
+  max-width: 100%;
   padding: 0.4em 0.9em;
   border-radius: 999px;
-  font-size: min(3.6vh, 2.3vw);
+  font-size: var(--chip-size);
   background: rgba(255, 255, 255, 0.1);
   color: rgba(255, 255, 255, 0.85);
 }
