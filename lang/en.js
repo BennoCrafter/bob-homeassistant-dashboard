@@ -201,7 +201,7 @@ LANGS.en = {
       title: "Dashboards",
       intro:
         "Several dashboards on this server, e.g. one per Echo, each with its own settings, password and alarm. Each one opens at its own address.",
-      current: "this one",
+      current: "selected",
       open: "Open",
       settings: "Settings",
       copy: "New dashboard",

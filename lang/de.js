@@ -207,7 +207,7 @@ LANGS.de = {
       title: "Dashboards",
       intro:
         "Mehrere Dashboards auf diesem Server, z. B. eins pro Echo, jedes mit eigenen Einstellungen, Passwort und Wecker. Jedes hat seine eigene Adresse.",
-      current: "dieses",
+      current: "ausgewählt",
       open: "Öffnen",
       settings: "Einstellungen",
       copy: "Neues Dashboard",

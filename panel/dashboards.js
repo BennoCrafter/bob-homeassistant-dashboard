@@ -52,56 +52,59 @@
         el("div.row-text", {}, el("label", {}, label), el("p.help", {}, help)),
         el("div.row-control", {}, el("div.link-out", {}, ...control)),
       );
+    // Hidden rows are `false`: the DOM's own append() would print them as text
     page.append(
-      list,
-      row(T().copy, T().copyHelp, [
-        copyName,
-        el(
-          "button.btn.primary",
-          {
-            type: "button",
-            onclick: async () => {
-              const res = await send("POST", "api/dashboards", { name: copyName.value.trim() });
-              res.ok ? (location.href = res.url) : fail(res);
-            },
-          },
-          mdi("content-copy"),
-          T().create,
-        ),
-      ]),
-      current !== "default" &&
-        row(T().rename, T().renameHelp, [
-          newName,
+      ...[
+        list,
+        row(T().copy, T().copyHelp, [
+          copyName,
           el(
-            "button.btn",
+            "button.btn.primary",
             {
               type: "button",
               onclick: async () => {
-                const res = await send("POST", "api/dashboards/rename", { name: newName.value.trim() });
+                const res = await send("POST", "api/dashboards", { name: copyName.value.trim() });
                 res.ok ? (location.href = res.url) : fail(res);
               },
             },
-            T().renameButton,
+            mdi("content-copy"),
+            T().create,
           ),
         ]),
-      current !== "default" &&
-        row(T().delete, T().deleteHelp, [
-          el(
-            "button.btn",
-            {
-              type: "button",
-              onclick: async () => {
-                if (!(await modal(T().confirmDelete(current), { ok: T().delete, cancel: panel.texts().cancel })))
-                  return;
-                const res = await send("DELETE", "api/dashboards");
-                res.ok ? (location.href = res.url) : fail(res);
+        current !== "default" &&
+          row(T().rename, T().renameHelp, [
+            newName,
+            el(
+              "button.btn",
+              {
+                type: "button",
+                onclick: async () => {
+                  const res = await send("POST", "api/dashboards/rename", { name: newName.value.trim() });
+                  res.ok ? (location.href = res.url) : fail(res);
+                },
               },
-            },
-            mdi("delete"),
-            T().delete,
-          ),
-        ]),
-      error,
+              T().renameButton,
+            ),
+          ]),
+        current !== "default" &&
+          row(T().delete, T().deleteHelp, [
+            el(
+              "button.btn",
+              {
+                type: "button",
+                onclick: async () => {
+                  if (!(await modal(T().confirmDelete(current), { ok: T().delete, cancel: panel.texts().cancel })))
+                    return;
+                  const res = await send("DELETE", "api/dashboards");
+                  res.ok ? (location.href = res.url) : fail(res);
+                },
+              },
+              mdi("delete"),
+              T().delete,
+            ),
+          ]),
+        error,
+      ].filter(Boolean),
     );
   }
 

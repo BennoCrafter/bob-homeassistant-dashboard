@@ -58,39 +58,42 @@
       });
 
     function draw() {
+      // Hidden rows are `false`: the DOM's own replaceChildren() would print them as text
       page.replaceChildren(
-        el("h2", {}, T().title),
-        el("p.help", {}, T().intro),
-        row(
-          "view",
-          CONTROLS.select(
-            { options: ["home", "sensors", "actions", "weather"], labels: T().views },
-            options.view,
-            set("view"),
+        ...[
+          el("h2", {}, T().title),
+          el("p.help", {}, T().intro),
+          row(
+            "view",
+            CONTROLS.select(
+              { options: ["home", "sensors", "actions", "weather"], labels: T().views },
+              options.view,
+              set("view"),
+            ),
           ),
-        ),
-        row(
-          "date",
-          el("input.input.date", { type: "date", value: options.date, oninput: (e) => set("date")(e.target.value) }),
-        ),
-        row("demo", CONTROLS.toggle({}, options.demo, set("demo", true))),
-        options.demo && row("sensors", number("sensors")),
-        options.demo && row("open", number("open")),
-        options.demo && row("alarm", CONTROLS.toggle({}, options.alarm, set("alarm"))),
-        options.demo && row("ring", CONTROLS.toggle({}, options.ring, set("ring"))),
-        el(
-          "div.link-out",
-          {},
-          output,
+          row(
+            "date",
+            el("input.input.date", { type: "date", value: options.date, oninput: (e) => set("date")(e.target.value) }),
+          ),
+          row("demo", CONTROLS.toggle({}, options.demo, set("demo", true))),
+          options.demo && row("sensors", number("sensors")),
+          options.demo && row("open", number("open")),
+          options.demo && row("alarm", CONTROLS.toggle({}, options.alarm, set("alarm"))),
+          options.demo && row("ring", CONTROLS.toggle({}, options.ring, set("ring"))),
           el(
-            "button.btn",
-            { type: "button", onclick: () => copy(output).then(() => (copied.textContent = T().copied)) },
-            mdi("content-copy"),
-            T().copy,
+            "div.link-out",
+            {},
+            output,
+            el(
+              "button.btn",
+              { type: "button", onclick: () => copy(output).then(() => (copied.textContent = T().copied)) },
+              mdi("content-copy"),
+              T().copy,
+            ),
+            open,
           ),
-          open,
-        ),
-        copied,
+          copied,
+        ].filter(Boolean),
       );
       update();
     }
