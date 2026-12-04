@@ -9,10 +9,12 @@ standard library) serves it, keeps its settings and runs the alarm clock.
 ## Setup
 
 1. `docker compose up -d --build`
-2. Open `http://<docker-host>:8004/settings/default/`, set the Home Assistant URL
-   (e.g. `http://192.168.1.10:8123`) and a long-lived access token (HA profile
-   → Security) under *Verbindung*, and the rest, and save. Without a token the
-   dashboard runs in **demo mode** with fake data.
+2. Open `http://<docker-host>:8004/settings/default/`: an assistant walks
+   through the language, the Home Assistant URL (e.g. `http://192.168.1.10:8123`)
+   and a long-lived access token (HA profile → Security), with a connection
+   test, the door and window sensors and the alarm speaker. *First steps* in
+   the panel shows what's still missing. Without a token the dashboard runs in
+   **demo mode** with fake data.
 3. Show `http://<docker-host>:8004/` on the tablet. It reloads by itself a
    moment after the panel saves.
 
@@ -48,8 +50,9 @@ that time (`TZ` in `compose.yml`, default Europe/Berlin): it plays the sound on
 the speaker chosen in the panel under *Alarm* through Home Assistant's REST API
 (needs `HA_URL` and `TOKEN`). Ringing ends with *Stop*, when the speaker stops
 by itself, or after 30 minutes; *Snooze* rings again after the panel's snooze time (9 minutes).
-*Preview* next to the panel's volume plays the alarm's sound for 10 seconds, so
-you hear how loud it is.
+*Probehören* next to the panel's alarm speaker plays the alarm's sound for 10
+seconds (▶ beside each sound plays that one); moving the volume meanwhile
+changes it at once. The Christmas speaker has the same.
 Under *Alarm → On the dashboard* the panel sets how the home screen shows the
 alarm (a card in the corner, a line under the clock or an icon) and the texts for
 it, for snoozing and for the optional sleep time, with placeholders like
@@ -59,7 +62,7 @@ it, for snoozing and for the optional sleep time, with placeholders like
 
 One server can run several dashboards, e.g. one per Echo, each with its own
 settings, password, alarm and backgrounds. Make one in the panel under
-*Dashboards* (a copy of the current one) and open it at
+*Dashboards* (a copy of any dashboard, or empty with the assistant) and open it at
 `http://<docker-host>:8004/<name>/`, its panel at `/settings/<name>/`. The
 default one keeps `./data`; the others live in `./data/dashboards/<name>/`.
 `/settings` lists the dashboards to pick a panel. Plain `/` opens
