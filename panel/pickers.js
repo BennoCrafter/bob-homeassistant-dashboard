@@ -5,6 +5,8 @@
   const T = () => panel.texts();
   const domainOf = entities.domainOf;
   const nameOf = (id) => ha.states[id]?.attributes?.friendly_name || id;
+  // No token: the panel's connection runs on demo entities, offered only once demo mode is switched on
+  const noHA = () => !CONFIG.TOKEN && !panel.values()["DEMO.FORCE"];
 
   /* ---------- Entities ---------- */
   // One <datalist> per domain filter, refilled on every state change
@@ -20,7 +22,7 @@
     return lists.get(key).list;
   }
   function fill({ list, domains }) {
-    const ids = Object.keys(ha.states)
+    const ids = Object.keys(noHA() ? {} : ha.states)
       .filter((id) => !domains.length || domains.includes(domainOf(id)))
       .sort();
     const tag = (id) => ("mass_player_type" in (ha.states[id].attributes || {}) ? " · Music Assistant" : "");
@@ -32,7 +34,7 @@
       type: "text",
       value: value ?? "",
       list: datalistFor(item.domain).id,
-      placeholder: item.domain ? `${[].concat(item.domain)[0]}.…` : "domain.name",
+      placeholder: noHA() ? T().noHAEntity : item.domain ? `${[].concat(item.domain)[0]}.…` : "domain.name",
       autocomplete: "off",
       spellcheck: false,
       oninput: (e) => onChange(e.target.value.trim()),
@@ -95,7 +97,32 @@
     const emit = () => onChange([...chosen.values()]);
     let order = []; // rows keep their place while sensors are switched on and off
 
+    // Without Home Assistant: why there are none, and demo mode to try it with sample sensors
+    const demoToggle = () =>
+      !CONFIG.TOKEN &&
+      el(
+        "div.demo-try",
+        {},
+        CONTROLS.toggle({}, panel.values()["DEMO.FORCE"], (on) => {
+          panel.values()["DEMO.FORCE"] = on;
+          lists.forEach(fill);
+          panel.render();
+        }),
+        el("span", {}, el("strong", {}, T().tryDemo), el("span.help", {}, T().tryDemoHelp)),
+      );
+
     function draw() {
+      if (noHA())
+        return box.replaceChildren(
+          el(
+            "div.no-ha",
+            {},
+            mdi("lan-disconnect"),
+            el("p", {}, T().noHA),
+            el("button.btn.primary", { type: "button", onclick: () => panel.openWizard(1) }, T().noHASetUp),
+          ),
+          demoToggle(),
+        );
       const found = Object.keys(ha.states).filter(
         (id) =>
           domainOf(id) === "binary_sensor" && entities.OPENING_CLASSES.includes(ha.states[id].attributes?.device_class),
@@ -186,6 +213,7 @@
           ),
         ),
         ids.length ? "" : el("p.help", {}, T().noSensorsFound),
+        demoToggle(),
       );
     }
     draw();

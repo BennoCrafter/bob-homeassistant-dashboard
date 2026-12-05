@@ -141,7 +141,7 @@
         ];
       },
       sensors: () => {
-        const found = openingSensors();
+        const found = connected ? openingSensors() : []; // never the demo ones
         if (!found.length) return [el("p.help", {}, connected ? T().noSensors : T().notConnected)];
         if (!draft.SENSORS?.length) draft.SENSORS = found.map((entity) => ({ entity })); // all ticked
         const chosen = new Set(draft.SENSORS.map((s) => s.entity));

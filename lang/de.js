@@ -155,6 +155,11 @@ LANGS.de = {
     show: "Anzeigen",
     otherEntity: "Andere Entität (z. B. ein sensor.*, der offen/zu meldet):",
     noSensorsFound: "Noch keine Tür-/Fenstersensoren in Home Assistant gefunden.",
+    noHA: "Keine Verbindung zu Home Assistant, also noch keine Sensoren. Richte zuerst Home Assistant ein.",
+    noHASetUp: "Home Assistant einrichten",
+    noHAEntity: "Erst Home Assistant einrichten",
+    tryDemo: "Demo-Modus ausprobieren",
+    tryDemoHelp: "Unechte Beispiel-Sensoren und -Daten, bis Home Assistant verbunden ist.",
     home: {
       preview: "Vorschau des Startbildschirms",
       position: "Position",

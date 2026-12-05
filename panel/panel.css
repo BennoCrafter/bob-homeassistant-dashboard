@@ -1685,3 +1685,30 @@ h1 {
     animation: none;
   }
 }
+
+/* Doors & windows without Home Assistant (panel/pickers.js): why none, and demo mode to try */
+.no-ha {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  padding: 18px;
+  border-radius: 12px;
+  background: var(--field-bg);
+}
+.no-ha p {
+  margin: 0;
+}
+.no-ha > .mdi {
+  font-size: 1.6rem;
+  color: var(--muted);
+}
+.demo-try {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+  font-size: 0.9rem;
+}
+.demo-try > span {
+  display: grid;
+}
