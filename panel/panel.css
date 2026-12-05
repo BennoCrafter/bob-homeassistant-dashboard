@@ -1159,7 +1159,7 @@ h1 {
   }
 }
 
-/* ---------- Link builder (panel/link.js) ---------- */
+/* ---------- Demo link (panel/link.js) ---------- */
 .link-out {
   display: flex;
   gap: 8px;
@@ -1169,9 +1169,6 @@ h1 {
   flex: 1;
   font-family: ui-monospace, "SF Mono", Menlo, monospace;
   font-size: 0.85rem;
-}
-.input.date {
-  width: auto;
 }
 @media (max-width: 760px) {
   .link-out {

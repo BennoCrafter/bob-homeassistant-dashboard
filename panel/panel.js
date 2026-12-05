@@ -275,6 +275,8 @@ const panel = (() => {
   // { id, label: () => text, render: () => element }, listed after the settings sections; with `top`
   // before them, and `hidden()` true leaves it out of the sidebar (a link to it still works)
   const PAGES = [];
+  // A block after a section's settings: { demo: () => element }
+  const SECTION_EXTRAS = {};
   const allPages = () => [...PAGES.filter((p) => p.top), ...sectionPages(), ...PAGES.filter((p) => !p.top)];
 
   let checks = []; // [item, warning element] for the settings on screen with a check()
@@ -401,7 +403,9 @@ const panel = (() => {
                   );
                 }),
               )
-            : renderSettings(s),
+            : SECTION_EXTRAS[s.id]
+              ? el("div.results", {}, renderSettings(s), SECTION_EXTRAS[s.id]())
+              : renderSettings(s),
       };
     });
 
@@ -633,6 +637,7 @@ const panel = (() => {
   return {
     CONTROLS,
     PAGES,
+    SECTION_EXTRAS,
     el,
     mdi,
     modal,

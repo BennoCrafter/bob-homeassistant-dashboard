@@ -71,7 +71,7 @@ chooser.
 
 ### Links with options
 
-The panel's *Link* page builds these; they work on any dashboard URL:
+They work on any dashboard URL; the *Demo-Link* block on the panel's *Demo* page builds the demo ones:
 
 | Parameter | Effect |
 | --- | --- |
@@ -128,7 +128,7 @@ core/
   demo.js           demo.*     fake data without a token (or forced), set up by CONFIG.DEMO
   background.js     background.* draws custom backgrounds (kiosk and panel previews)
   dash.js           dash.*     view registry, navigation, startup
-panel/              the settings panel: form builder, pickers, background editor, link builder,
+panel/              the settings panel: form builder, pickers, background editor, demo link,
                     dashboards page, alarm preview
 views/              one self-contained file per view: home, weather, sensors, actions, alarm, winter
 assets/             style.css, icon tables, weather icons, vendored MDI font
@@ -203,7 +203,8 @@ It shows up in the panel with a matching control (the default's type picks
 it, or `meta.type`: entity, icon, color, range, list, ...), and its value is
 `CONFIG.NIGHT_DIM` everywhere. Then use it where it should make a difference.
 A new kind of control is one function in `CONTROLS` (`panel/panel.js`); a new
-panel page that isn't settings goes into `panel.PAGES` (see `panel/link.js`).
+panel page that isn't settings goes into `panel.PAGES` (see `panel/dashboards.js`), a block after a
+section's settings into `panel.SECTION_EXTRAS` (see `panel/link.js`).
 
 ### Other extension points
 
