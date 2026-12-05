@@ -187,6 +187,8 @@ class Handler(SimpleHTTPRequestHandler):
         depth = 2 if parts[0] == "settings" else 1
         name = parts[depth - 1]
         found = self.dashboards.get(name) if DASHBOARD_NAME.match(name) else None
+        if not found and depth == 2 and name == "default":  # an old bookmark: it's a named one now
+            return self.redirect(f"/settings/{search}")
         if not found and depth == 2:
             self.send_error(404)
             return False

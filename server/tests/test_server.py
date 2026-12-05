@@ -167,6 +167,7 @@ class ServerTest(unittest.TestCase):
         self.assertIn(b"panel/panel.js", get("/settings/kitchen/").read())
         self.assertEqual(get("/settings/kitchen/panel/panel.js").status, 200)
         self.assertEqual(get("/settings/nope/").status, 404)
+        self.assertEqual(get("/settings/default/").headers["Location"], "/settings/")
         self.assertEqual(get("/?dashboard=kitchen&view=x").headers["Location"], "/kitchen/?dashboard=kitchen&view=x")
         self.assertEqual(get("/kitchen").headers["Location"], "/kitchen/")
         cookie = get("/kitchen/").headers["Set-Cookie"].split(";")[0]
