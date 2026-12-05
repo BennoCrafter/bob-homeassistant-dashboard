@@ -237,7 +237,7 @@ LANGS.de = {
         unreachable: "Home Assistant ist unter dieser Adresse nicht erreichbar.",
       },
       noSensors:
-        "Home Assistant kennt keine Tür- oder Fenstersensoren. Andere kannst du später unter Türen & Fenster wählen.",
+        "Home Assistant kennt keine Tür- oder Fenstersensoren. Andere kannst du später unter Sensoren wählen.",
       copy: "Kopieren",
       open: "Öffnen",
       skip: "Überspringen",
@@ -311,7 +311,7 @@ LANGS.de = {
     },
     sections: {
       connection: "Verbindung",
-      sensors: "Türen & Fenster",
+      sensors: "Sensoren",
       home: "Start & Wetter",
       start: "Startbildschirm",
       nav: "Knöpfe",
@@ -322,7 +322,7 @@ LANGS.de = {
       panel: "Panel",
     },
     groups: {
-      "sensors.list": "Sensoren",
+      "sensors.list": "Auswahl",
       "sensors.look": "Darstellung",
       "sensors.advanced": "Erweitert",
       "home.weather": "Wetter & Verhalten",
@@ -386,7 +386,7 @@ LANGS.de = {
         options: {
           "": "– (URL verwenden)",
           home: "Start",
-          sensors: "Türen & Fenster",
+          sensors: "Sensoren",
           actions: "Aktionen",
           weather: "Wetter",
         },
@@ -468,7 +468,7 @@ LANGS.de = {
       },
       "DEMO.SENSORS": {
         label: "Unechte Sensoren",
-        help: "Nur solange unter Türen & Fenster keine Sensoren gewählt sind.",
+        help: "Nur solange unter Sensoren keine Sensoren gewählt sind.",
       },
       "DEMO.SENSORS.name": { label: "Name" },
       "DEMO.SENSORS.type": { label: "Typ", options: { door: "Tür", window: "Fenster", garage_door: "Garagentor" } },
