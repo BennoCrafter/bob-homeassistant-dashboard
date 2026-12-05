@@ -238,7 +238,6 @@ LANGS.de = {
       },
       noSensors:
         "Home Assistant kennt keine Tür- oder Fenstersensoren. Andere kannst du später unter Türen & Fenster wählen.",
-      notConnected: "Noch nicht mit Home Assistant verbunden: geh einen Schritt zurück und prüf die Verbindung.",
       copy: "Kopieren",
       open: "Öffnen",
       skip: "Überspringen",

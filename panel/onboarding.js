@@ -41,8 +41,8 @@
   // The language has no `done`: there always is one (the default isn't saved), so the banner skips it.
   const STEPS = [
     { id: "language", keys: ["LOCALE"] },
-    { id: "connection", keys: ["HA_URL", "TOKEN"], reconnect: true, done: (s) => !!s.TOKEN && connected },
-    { id: "sensors", keys: ["SENSORS"], done: (s) => !!s.SENSORS?.length },
+    { id: "connection", keys: ["HA_URL", "TOKEN", "DEMO.FORCE"], reconnect: true, done: (s) => !!s.TOKEN && connected },
+    { id: "sensors", keys: ["SENSORS", "DEMO.FORCE"], done: (s) => !!s.SENSORS?.length },
     { id: "speaker", keys: ["ALARM.PLAYER", "ALARM.VOLUME"], done: (s) => !!s["ALARM.PLAYER"] },
     { id: "done", keys: [] },
   ];
@@ -141,12 +141,34 @@
         ];
       },
       sensors: () => {
-        const found = ha.isDemo() ? [] : openingSensors(); // never the demo ones
-        if (!found.length)
-          return [el("p.help", {}, ha.isDemo() ? T().notConnected : statesIn ? T().noSensors : T().testing)];
-        if (!draft.SENSORS?.length) draft.SENSORS = found.map((entity) => ({ entity })); // all ticked
+        // Without Home Assistant: why there are none, and demo mode to try it with the demo sensors
+        const noHA = !CONFIG.TOKEN;
+        const demo = noHA && draft["DEMO.FORCE"];
+        const intro = noHA && [
+          el(
+            "div.no-ha",
+            {},
+            mdi("lan-disconnect"),
+            el("p", {}, panel.texts().noHA),
+            el("button.btn", { type: "button", onclick: () => go(1, -1) }, panel.texts().noHASetUp),
+          ),
+          el(
+            "div.demo-try",
+            {},
+            panel.CONTROLS.toggle({}, demo, (on) => {
+              draft["DEMO.FORCE"] = on;
+              draw();
+            }),
+            el("span", {}, el("strong", {}, panel.texts().tryDemo), el("span.help", {}, panel.texts().tryDemoHelp)),
+          ),
+        ];
+        const found = noHA && !demo ? [] : openingSensors(); // without a token ha.states are demo ones
+        if (!found.length) return intro || [el("p.help", {}, statesIn ? T().noSensors : T().testing)];
+        // Nothing chosen among these (or the demo ones, now that HA is there): all ticked
+        if (!draft.SENSORS?.some((s) => found.includes(s.entity))) draft.SENSORS = found.map((entity) => ({ entity }));
         const chosen = new Set(draft.SENSORS.map((s) => s.entity));
         return [
+          ...(intro || []),
           el(
             "div.wizard-list",
             {},
@@ -199,6 +221,7 @@
 
     async function next() {
       const current = STEPS[step];
+      if (current.reconnect && draft.TOKEN) draft["DEMO.FORCE"] = false; // demo was only until HA is there
       if (current.keys.length) await panel.commit(pick(draft, current.keys));
       if (step === STEPS.length - 1) return finish();
       step++;
@@ -209,6 +232,11 @@
         ha.restart();
       }
       draw(1);
+    }
+    function go(to, dir) {
+      step = to;
+      remember(sessionStorage, STEP_KEY, step);
+      draw(dir);
     }
     function finish() {
       remember(localStorage, SKIP_KEY, "1");
@@ -232,11 +260,7 @@
               "button.btn",
               {
                 type: "button",
-                onclick: () => {
-                  step--;
-                  remember(sessionStorage, STEP_KEY, step);
-                  draw(-1);
-                },
+                onclick: () => go(step - 1, -1),
               },
               T().back,
             ),

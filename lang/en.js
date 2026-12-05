@@ -225,7 +225,6 @@ LANGS.en = {
         unreachable: "Home Assistant isn't reachable at this address.",
       },
       noSensors: "Home Assistant has no door or window sensors. You can add others later under Doors & windows.",
-      notConnected: "Not connected to Home Assistant yet: go back a step and check the connection.",
       copy: "Copy",
       open: "Open",
       skip: "Skip",
