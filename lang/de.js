@@ -236,8 +236,7 @@ LANGS.de = {
         badToken: "Home Assistant antwortet, aber der Token stimmt nicht.",
         unreachable: "Home Assistant ist unter dieser Adresse nicht erreichbar.",
       },
-      noSensors:
-        "Home Assistant kennt keine Tür- oder Fenstersensoren. Andere kannst du später unter Sensoren wählen.",
+      noSensors: "Home Assistant kennt keine Tür- oder Fenstersensoren. Andere kannst du später unter Sensoren wählen.",
       copy: "Kopieren",
       open: "Öffnen",
       skip: "Überspringen",
