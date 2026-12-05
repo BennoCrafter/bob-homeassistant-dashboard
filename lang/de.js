@@ -204,8 +204,7 @@ LANGS.de = {
     },
     onboarding: {
       title: "Erste Schritte",
-      intro: "Richte dieses Dashboard Schritt für Schritt ein. Jeder Schritt wird gespeichert, sobald du weitergehst.",
-      progress: (n, of) => `Schritt ${n} von ${of}`,
+      progress: (n, of) => `${n} von ${of} erledigt`,
       steps: {
         language: { title: "Sprache", intro: "Für das Dashboard und diese Einstellungen." },
         connection: {
@@ -242,7 +241,7 @@ LANGS.de = {
       next: "Weiter",
       finish: "Fertig",
       setUp: "Einrichten",
-      start: "Assistenten starten",
+      resume: "Weiter einrichten",
     },
     speaker: {
       play: "Probehören",
@@ -266,7 +265,6 @@ LANGS.de = {
       settings: "Einstellungen",
       copy: "Neues Dashboard",
       copyHelp: "Für ein weiteres Gerät: als Kopie eines Dashboards oder leer, mit Einrichtung.",
-      setupHelp: "Sprache, Home Assistant, Sensoren und Wecker Schritt für Schritt.",
       newTitle: "Neues Dashboard",
       name: "Name",
       nameHelp: "Kleinbuchstaben, Ziffern und -, z. B. schlafzimmer. Er steht in der Adresse.",

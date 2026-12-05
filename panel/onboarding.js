@@ -1,7 +1,7 @@
 // First steps for a dashboard: a wizard that opens while no Home Assistant token is saved (each step
-// is saved when you go on), and the "First steps" checklist at the top of the sidebar until all done.
+// is saved when you go on), and the "First steps" banner above the panel until all is done.
 (() => {
-  const { el, mdi, control } = panel;
+  const { el, mdi, control, wizardStep } = panel;
   const T = () => panel.texts().onboarding;
   const DASHBOARD = location.pathname.split("/")[2];
   const STEP_KEY = `onboarding-step:${DASHBOARD}`; // sessionStorage: the step to resume after a reload
@@ -37,15 +37,17 @@
       )
       .sort();
 
-  // `reload`: the panel's Home Assistant connection only picks up a new URL and token on a reload
+  // `reload`: the panel's Home Assistant connection only picks up a new URL and token on a reload.
+  // The language has no `done`: there always is one (the default isn't saved), so the banner skips it.
   const STEPS = [
-    { id: "language", keys: ["LOCALE"], done: (s) => "LOCALE" in s },
+    { id: "language", keys: ["LOCALE"] },
     { id: "connection", keys: ["HA_URL", "TOKEN"], reload: true, done: (s) => !!s.TOKEN && connected },
     { id: "sensors", keys: ["SENSORS"], done: (s) => !!s.SENSORS?.length },
     { id: "speaker", keys: ["ALARM.PLAYER", "ALARM.VOLUME"], done: (s) => !!s["ALARM.PLAYER"] },
     { id: "done", keys: [] },
   ];
-  const allDone = () => STEPS.every((step) => !step.done || step.done(panel.saved()));
+  const checked = () => STEPS.filter((step) => step.done);
+  const firstOpen = () => STEPS.findIndex((step) => step.done && !step.done(panel.saved()));
 
   // Opens the URL and token as given and logs in: "ok", "badToken" or "unreachable"
   function testConnection(url, token) {
@@ -78,6 +80,18 @@
     const dialog = el("dialog.modal.wizard");
     let step = index;
     remember(sessionStorage, STEP_KEY, step);
+    // Nothing chosen yet: the browser's language, as the setup screen before had it
+    if (!("LOCALE" in panel.saved())) {
+      const browser = navigator.language.slice(0, 2);
+      const locale = Object.values(LANGS)
+        .flatMap((l) => Object.keys(l.locales || {}))
+        .find((l) => l.startsWith(browser));
+      if (locale && locale !== draft.LOCALE) {
+        draft.LOCALE = locale;
+        panel.commit({ LOCALE: locale });
+        panel.setLang(langOf(locale));
+      }
+    }
 
     const field = (key, onChange = (v) => (draft[key] = v)) => {
       const texts = panel.texts().settings[key] || {};
@@ -189,25 +203,25 @@
       step++;
       remember(sessionStorage, STEP_KEY, step);
       if (current.reload) return location.reload();
-      draw();
+      draw(1);
     }
     function finish() {
       remember(localStorage, SKIP_KEY, "1");
       dialog.close();
     }
 
-    function draw() {
+    function draw(dir = 0) {
       const { id } = STEPS[step];
       const last = step === STEPS.length - 1;
-      dialog.replaceChildren(
-        el("p.wizard-progress", {}, T().progress(step + 1, STEPS.length)),
-        el("h3", {}, T().steps[id].title),
-        el("p.help", {}, T().steps[id].intro),
-        el("div.wizard-body", {}, bodies[id]()),
-        el(
-          "div.modal-buttons",
-          {},
-          !last && el("button.btn.wizard-skip", { type: "button", onclick: finish }, T().skip),
+      wizardStep(dialog, {
+        index: step,
+        count: STEPS.length,
+        dir,
+        title: T().steps[id].title,
+        intro: T().steps[id].intro,
+        body: bodies[id](),
+        buttons: [
+          !last && el("button.wizard-skip", { type: "button", onclick: finish }, T().skip),
           step > 0 &&
             el(
               "button.btn",
@@ -216,17 +230,17 @@
                 onclick: () => {
                   step--;
                   remember(sessionStorage, STEP_KEY, step);
-                  draw();
+                  draw(-1);
                 },
               },
               T().back,
             ),
           el("button.btn.primary", { type: "button", onclick: next }, last ? T().finish : T().next),
-        ),
-      );
+        ],
+      });
     }
 
-    // Esc or Skip: closed for now; the checklist stays until everything is set
+    // Esc or Skip: closed for now; the banner stays until everything is set
     dialog.addEventListener("close", () => {
       remember(sessionStorage, STEP_KEY, null);
       dialog.remove();
@@ -244,50 +258,31 @@
     else if (!panel.saved().TOKEN && !recall(localStorage, SKIP_KEY)) openWizard();
   });
 
-  /* ---------- Checklist ---------- */
-  panel.PAGES.push({
-    id: "setup",
-    top: true,
-    icon: "flag-checkered",
-    label: () => T().title,
-    hidden: allDone,
-    render() {
-      const saved = panel.saved();
-      return el(
-        "section.page",
+  /* ---------- Banner ---------- */
+  function drawBanner() {
+    const banner = document.getElementById("setupBanner");
+    const saved = panel.saved();
+    const steps = checked();
+    const done = steps.filter((step) => step.done(saved)).length;
+    banner.hidden = done === steps.length;
+    if (banner.hidden) return;
+    banner.replaceChildren(
+      mdi("flag-checkered"),
+      el("strong", {}, T().title),
+      el(
+        "span.setup-dots",
         {},
-        el("h2", {}, T().title),
-        el("p.help", {}, T().intro),
-        STEPS.filter((step) => step.done).map((step, index) =>
-          el(
-            "div.row.setup-row",
-            {},
-            el(
-              "div.row-text",
-              {},
-              el(
-                "label",
-                { className: step.done(saved) ? "setup-done" : "" },
-                mdi(step.done(saved) ? "check-circle" : "circle-outline"),
-                T().steps[step.id].title,
-              ),
-              el("p.help", {}, T().steps[step.id].intro),
-            ),
-            el(
-              "div.row-control",
-              {},
-              el("button.btn", { type: "button", onclick: () => openWizard(index) }, T().setUp),
-            ),
-          ),
-        ),
-        el(
-          "div.setup-start",
-          {},
-          el("button.btn.primary", { type: "button", onclick: () => openWizard(0) }, mdi("play"), T().start),
-        ),
-      );
-    },
-  });
+        steps.map((step) => el("span", { className: step.done(saved) ? "done" : "", title: T().steps[step.id].title })),
+      ),
+      el("span.help", {}, T().progress(done, steps.length)),
+      el(
+        "button.btn.primary",
+        { type: "button", onclick: () => openWizard(done ? firstOpen() : 0) },
+        done ? T().resume : T().setUp,
+      ),
+    );
+  }
+  addEventListener("panel-render", drawBanner);
 
   panel.openWizard = openWizard;
 })();

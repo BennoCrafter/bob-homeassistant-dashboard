@@ -480,6 +480,7 @@ const panel = (() => {
     document.getElementById("form").replaceChildren(current ? current.render() : renderSearch(query));
     updateWarnings();
     watchGroups();
+    dispatchEvent(new Event("panel-render")); // e.g. the First steps banner
   }
 
   function setLang(code) {

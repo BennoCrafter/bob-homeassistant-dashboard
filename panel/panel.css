@@ -1640,3 +1640,48 @@ h1 {
     animation: none;
   }
 }
+
+/* The First steps banner (panel/onboarding.js) above the layout until every step is done */
+.setup-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  width: min(1352px, calc(100% - 24px));
+  margin: 14px auto 0;
+  padding: 10px 10px 10px 20px;
+  border-radius: 16px;
+  background:
+    linear-gradient(100deg, color-mix(in srgb, var(--gold) 14%, transparent), transparent 60%), var(--surface);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 35%, transparent);
+  animation: rise 0.4s ease both;
+}
+.setup-banner > .mdi {
+  font-size: 1.3rem;
+  color: var(--gold);
+}
+.setup-banner .help {
+  margin: 0;
+}
+.setup-banner .btn {
+  margin-left: auto;
+}
+.setup-dots {
+  display: flex;
+  gap: 6px;
+}
+.setup-dots span {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+}
+.setup-dots .done {
+  background: var(--gold);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--gold) 60%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .setup-banner {
+    animation: none;
+  }
+}

@@ -198,8 +198,7 @@ LANGS.en = {
     },
     onboarding: {
       title: "First steps",
-      intro: "Set up this dashboard step by step. Each step is saved as soon as you go on.",
-      progress: (n, of) => `Step ${n} of ${of}`,
+      progress: (n, of) => `${n} of ${of} done`,
       steps: {
         language: { title: "Language", intro: "For the dashboard and these settings." },
         connection: {
@@ -229,7 +228,7 @@ LANGS.en = {
       next: "Next",
       finish: "Done",
       setUp: "Set up",
-      start: "Start the assistant",
+      resume: "Continue setup",
     },
     speaker: {
       play: "Preview",
@@ -253,7 +252,6 @@ LANGS.en = {
       settings: "Settings",
       copy: "New dashboard",
       copyHelp: "For another device: as a copy of a dashboard, or empty with the setup.",
-      setupHelp: "Language, Home Assistant, sensors and alarm, step by step.",
       newTitle: "New dashboard",
       name: "Name",
       nameHelp: "Lowercase letters, digits and -, e.g. bedroom. It's part of the address.",
