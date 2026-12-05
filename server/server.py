@@ -1,9 +1,9 @@
 """Dashboard server (stdlib only): serves the page, stores the settings panel's values in DATA and
 runs the alarm clock (alarm.py).
 
-Dashboards: the default one lives in DATA, each other one in DATA/dashboards/<name>/ with its own
-settings, password, alarm and backgrounds, served under /<name>/ (the server strips the prefix, so the
-page's relative URLs just work).
+Dashboards: each in DATA/dashboards/<name>/ with its own settings, password, alarm and backgrounds,
+served under /<name>/ (the server strips the prefix, so the page's relative URLs just work). / opens
+the only one, the remembered one or a chooser; with none, the panel's setup screen.
 
 Auth: PANEL_PASSWORD via HTTP Basic (empty = none); /api/alarm is open, the kiosk sets it. Writes
 also need the header X-Dashboard: 1, which a form on another site can't send (CSRF).
@@ -75,26 +75,37 @@ class Dashboards:
         self.make_alarm = make_alarm  # (folder) -> Alarm
         self.lock = threading.Lock()
         self.open = {}  # name -> (Store, Alarm)
+        self.migrate()
+
+    def migrate(self) -> None:
+        """The default dashboard once lived in DATA itself: it moves to DATA/dashboards/zuhause."""
+        new = self.folder("zuhause")
+        if not any((self.data / f).exists() for f in ("settings.json", "alarm.json")) or new.exists():
+            return  # nothing to move, or never over a zuhause made since (the old files stay put)
+        new.mkdir(parents=True)
+        for file in ("settings.json", "alarm.json", "backgrounds"):
+            if (self.data / file).exists():
+                os.rename(self.data / file, new / file)
 
     def folder(self, name: str) -> Path:
-        return self.data if name == "default" else self.data / "dashboards" / name
+        return self.data / "dashboards" / name
 
     def names(self) -> list[str]:
         folders = (self.data / "dashboards").glob("*")
-        return ["default"] + sorted(f.name for f in folders if f.is_dir() and DASHBOARD_NAME.match(f.name))
+        return sorted(f.name for f in folders if f.is_dir() and DASHBOARD_NAME.match(f.name))
 
     def get(self, name: str):
         """(Store, Alarm) of that dashboard, or None if there's none of that name."""
         with self.lock:
             if name not in self.open:
-                if name != "default" and not (DASHBOARD_NAME.match(name) and self.folder(name).is_dir()):
+                if not (DASHBOARD_NAME.match(name) and self.folder(name).is_dir()):
                     return None
                 self.open[name] = (Store(self.folder(name)), self.make_alarm(self.folder(name)))
             return self.open[name]
 
     def check_new(self, name) -> None:
         # Not a name the page's own files or routes use, or /assets/ would turn into a dashboard
-        if not isinstance(name, str) or not DASHBOARD_NAME.match(name) or name in ("api", "settings", "default"):
+        if not isinstance(name, str) or not DASHBOARD_NAME.match(name) or name in ("api", "settings"):
             raise ValueError("name: lowercase letters, digits and -, up to 32")
         if (ROOT / name).exists() or name in self.names():
             raise ValueError("name taken")
@@ -117,8 +128,6 @@ class Dashboards:
         self.get(name)[1].update({"on": False})  # two alarms on one speaker would ring together
 
     def rename(self, name: str, new_name: str) -> None:
-        if name == "default":
-            raise ValueError("the default dashboard keeps its name")
         self.check_new(new_name)
         with self.lock:
             store, alarm = self.open.pop(name)
@@ -126,8 +135,6 @@ class Dashboards:
             os.rename(self.folder(name), self.folder(new_name))
 
     def delete(self, name: str) -> None:
-        if name == "default":
-            raise ValueError("the default dashboard can't be deleted")
         with self.lock:
             store, alarm = self.open.pop(name)
             alarm.stop()
@@ -159,22 +166,24 @@ def authorized(header: str | None, password: str) -> bool:
 class Handler(SimpleHTTPRequestHandler):
     dashboards: Dashboards
     # Per request, set by route():
-    name = "default"
-    prefix = ""  # "/bedroom" or "/settings/bedroom", or "" for the default dashboard at /
+    name = None
+    prefix = ""  # "/bedroom" or "/settings/bedroom", or "" outside any dashboard
     panel = False  # under /settings/<name>/
-    store: Store
-    alarm: Alarm
+    store: Store | None = None  # None outside any dashboard: the page's files, the chooser
+    alarm: Alarm | None = None
     cookie = None  # a Set-Cookie value to send
 
     def route(self) -> bool:
         """Points store and alarm at a dashboard: /bedroom/... is its page, /settings/bedroom/... its panel
-        (the prefix is stripped, so their relative URLs just work); any other path is the default
-        dashboard's page. False if it answered itself (a redirect, the chooser, a 404)."""
+        (the prefix is stripped, so their relative URLs just work); any other path belongs to no
+        dashboard. False if it answered itself (a redirect, the chooser, a 404)."""
         path, _, search = self.path.partition("?")
         search = f"?{search}" if search else ""
         parts = path.split("/")[1:]  # "/settings/bedroom/api/x" -> ["settings", "bedroom", "api", "x"]
         if parts[0] == "settings" and parts[1:] in ([], [""]):  # /settings, /settings/: which panel?
             return self.choose("/settings/{}/", search)
+        if path == "/":
+            return self.choose("/{}/", search)
         depth = 2 if parts[0] == "settings" else 1
         name = parts[depth - 1]
         found = self.dashboards.get(name) if DASHBOARD_NAME.match(name) else None
@@ -191,9 +200,7 @@ class Handler(SimpleHTTPRequestHandler):
             self.name, self.panel = name, depth == 2
             self.prefix = "/" + "/".join(parts[:depth])
             self.path = "/" + "/".join(parts[depth:]) + search
-        else:
-            found = self.dashboards.get("default")
-        self.store, self.alarm = found
+            self.store, self.alarm = found
         return True
 
     def end_headers(self):
@@ -225,7 +232,7 @@ class Handler(SimpleHTTPRequestHandler):
         if authorized(self.headers.get("Authorization"), self.store.load().get("PANEL_PASSWORD") or ""):
             return True
         self.send_response(401)
-        realm = "Dashboard settings" + ("" if self.name == "default" else f" ({self.name})")
+        realm = f"Dashboard settings ({self.name})"
         self.send_header("WWW-Authenticate", f'Basic realm="{realm}"')
         self.send_header("Content-Length", "0")
         self.end_headers()
@@ -250,36 +257,21 @@ class Handler(SimpleHTTPRequestHandler):
             return self.send_json({"error": "expected an object"}, 400)
         return value
 
-    def pick(self) -> bool:
-        """At bare /: ?dashboard=, else this browser's last dashboard (a cookie), else the chooser when
-        there are several. False if it answered itself."""
-        search = urlsplit(self.path).query
-        names = self.dashboards.names()
-        wanted = (parse_qs(search).get("dashboard") or [None])[0]
-        if not wanted:
-            cookie = SimpleCookie(self.headers.get("Cookie") or "").get("dashboard")
-            wanted = cookie and cookie.value
-        if wanted in names and wanted != "default":
-            self.redirect(f"/{wanted}/" + (f"?{search}" if search else ""))
-            return False
-        if wanted == "default" or len(names) == 1:
-            return True
-        return self.choose("/{}/", "")
-
-    def choose(self, page: str, search: str) -> bool:
-        """The dashboards, each a link to page.format(name); ?dashboard=<name> goes straight there."""
+    def choose(self, page: str, search: str) -> None:
+        """At bare / (page "/{}/") or /settings/: ?dashboard=, else this browser's last dashboard (a
+        cookie), else the only one; with several the chooser (choose.html), with none its setup screen."""
         names = self.dashboards.names()
         wanted = (parse_qs(search[1:]).get("dashboard") or [None])[0]
+        if not wanted and page == "/{}/":
+            cookie = SimpleCookie(self.headers.get("Cookie") or "").get("dashboard")
+            wanted = cookie and cookie.value
+        if wanted not in names and len(names) == 1:
+            wanted = names[0]
         if wanted in names:
-            self.redirect(page.format(wanted) + search)
-            return False
-        links = "".join(f'<a href="{page.format(n)}">{n}</a>' for n in names)
-        html = f"""<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dashboards</title><style>body{{margin:0;min-height:100vh;display:grid;place-content:center;gap:12px;background:#14130c;
-font:600 22px system-ui,sans-serif}}a{{color:#f4ecd8;text-decoration:none;padding:16px 40px;border-radius:14px;
-background:#ffffff14;text-align:center}}</style>{links}"""
-        self.send_body(html.encode(), "text/html; charset=utf-8")
-        return False
+            return self.redirect(page.format(wanted) + search)
+        if not names and page == "/{}/":
+            return self.redirect("/settings/")
+        self.send_body((ROOT / "choose.html").read_bytes(), "text/html; charset=utf-8")
 
     def read_body(self, limit: int) -> bytes | None:
         length = int(self.headers.get("Content-Length") or 0)
@@ -298,13 +290,15 @@ background:#ffffff14;text-align:center}}</style>{links}"""
             if not self.check_auth():
                 return
             self.path = "/settings.html"
-        elif path in ("/", "/index.html"):
-            if not self.prefix and not self.pick():
-                return
-            if self.prefix and "preview=1" not in self.path:  # remembered, so bare / opens it next time
+        elif path in ("/", "/index.html") and self.prefix:
+            if "preview=1" not in self.path:  # remembered, so bare / opens it next time
                 self.cookie = f"dashboard={self.name}; Path=/; Max-Age=315360000; SameSite=Lax"
         elif path == "/settings.html":
             return self.redirect("/settings")
+        if path == "/api/dashboards":  # open: the chooser lists them, as / always did
+            return self.send_json({"names": self.dashboards.names(), "current": self.name})
+        if self.store is None and (path == "/index.html" or path.startswith(("/api/", "/data/"))):
+            return self.send_error(404)  # the page or its data outside any dashboard
         if path == "/api/settings.js":
             values = json.dumps(self.store.load(), ensure_ascii=False).replace("</", "<\\/")
             script = f"var SAVED_SETTINGS = {values};\nvar SETTINGS_VERSION = {json.dumps(self.store.version())};\n"
@@ -315,8 +309,6 @@ background:#ffffff14;text-align:center}}</style>{links}"""
             return self.check_auth() and self.send_json(self.store.load())
         if path == "/api/alarm":
             return self.send_json(self.alarm.status())
-        if path == "/api/dashboards":
-            return self.check_auth() and self.send_json({"names": self.dashboards.names(), "current": self.name})
         # Only the page's own files: not the data folder (bar the images), the server, git, or an old
         # config.js left over from before the panel, which may still hold a token
         top = path.lstrip("/").split("/")[0]
@@ -331,6 +323,16 @@ background:#ffffff14;text-align:center}}</style>{links}"""
         if not self.route():
             return
         path = self.path.split("?")[0]
+        if self.store is None:  # outside any dashboard: only the very first one, from the setup screen
+            if path != "/api/dashboards" or self.dashboards.names() or self.headers.get("X-Dashboard") != "1":
+                return self.send_error(403 if path == "/api/dashboards" else 404)
+            if (body := self.read_json(4096)) is None:
+                return
+            try:
+                self.dashboards.create(body.get("name"), None)
+            except ValueError as error:
+                return self.send_json({"error": str(error)}, 400)
+            return self.send_json({"url": f"/settings/{body['name']}/"})
         if path in ("/api/dashboards", "/api/dashboards/rename"):
             # New: a copy of body["from"] (this one if left out, none if null). Rename: this one. A copy
             # carries its source's password, so copying one you can't open gives you nothing.
@@ -382,6 +384,8 @@ background:#ffffff14;text-align:center}}</style>{links}"""
     def do_DELETE(self):
         if not self.route():
             return
+        if self.store is None:
+            return self.send_error(404)
         path = self.path.split("?")[0]
         if path == "/api/dashboards":  # this one
             if not self.check_write():

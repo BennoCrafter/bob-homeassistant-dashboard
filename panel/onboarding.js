@@ -3,7 +3,7 @@
 (() => {
   const { el, mdi, control } = panel;
   const T = () => panel.texts().onboarding;
-  const DASHBOARD = location.pathname.split("/")[2] || "default";
+  const DASHBOARD = location.pathname.split("/")[2];
   const STEP_KEY = `onboarding-step:${DASHBOARD}`; // sessionStorage: the step to resume after a reload
   const SKIP_KEY = `onboarding-skipped:${DASHBOARD}`; // localStorage: don't open it by itself again
   // Storage can be off (private mode): then the wizard just doesn't remember

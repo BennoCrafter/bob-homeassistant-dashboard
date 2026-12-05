@@ -9,11 +9,11 @@ standard library) serves it, keeps its settings and runs the alarm clock.
 ## Setup
 
 1. `docker compose up -d --build`
-2. Open `http://<docker-host>:8004/settings/default/`: an assistant walks
-   through the language, the Home Assistant URL (e.g. `http://192.168.1.10:8123`)
+2. Open `http://<docker-host>:8004/`: name your first dashboard, then an
+   assistant walks through the language, the Home Assistant URL (e.g. `http://192.168.1.10:8123`)
    and a long-lived access token (HA profile → Security), with a connection
-   test, the door and window sensors and the alarm speaker. *First steps* in
-   the panel shows what's still missing. Without a token the dashboard runs in
+   test, the door and window sensors and the alarm speaker. A *First steps*
+   banner in the panel shows what's still missing. Without a token the dashboard runs in
    **demo mode** with fake data.
 3. Show `http://<docker-host>:8004/` on the tablet. It reloads by itself a
    moment after the panel saves.
@@ -63,11 +63,12 @@ it, for snoozing and for the optional sleep time, with placeholders like
 One server can run several dashboards, e.g. one per Echo, each with its own
 settings, password, alarm and backgrounds. Make one in the panel under
 *Dashboards* (a copy of any dashboard, or empty with the assistant) and open it at
-`http://<docker-host>:8004/<name>/`, its panel at `/settings/<name>/`. The
-default one keeps `./data`; the others live in `./data/dashboards/<name>/`.
-`/settings` lists the dashboards to pick a panel. Plain `/` opens
-`?dashboard=<name>`, else the dashboard that browser opened last, else a
-chooser.
+`http://<docker-host>:8004/<name>/`, its panel at `/settings/<name>/`. Each
+lives in `./data/dashboards/<name>/` (one kept directly in `./data` by an older
+version moves to `zuhause`). Plain `/` opens `?dashboard=<name>`, else the
+dashboard that browser opened last, else the only one, else a chooser with
+live previews; `/settings` likewise for the panels. With none, both lead to
+the setup of the first one.
 
 ### Links with options
 

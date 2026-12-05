@@ -269,7 +269,7 @@ const panel = (() => {
 
   /* ---------- Pages ---------- */
   // The panel is at /settings/<name>/, that dashboard's page at /<name>/
-  const DASHBOARD = location.pathname.split("/")[2] || "default";
+  const DASHBOARD = location.pathname.split("/")[2];
   const dashboardUrl = (query = "") => new URL(`/${DASHBOARD}/${query}`, location.href).href;
 
   // { id, label: () => text, render: () => element }, listed after the settings sections; with `top`

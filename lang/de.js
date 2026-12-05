@@ -252,6 +252,11 @@ LANGS.de = {
       failed: "Hat nicht gespielt:",
       noAnswer: "der Lautsprecher antwortet nicht.",
     },
+    choose: {
+      title: "Welches Dashboard?",
+      setupTitle: "Willkommen",
+      setupIntro: "Richte dein erstes Dashboard ein: gib ihm einen Namen, dann geht es Schritt für Schritt weiter.",
+    },
     dashboards: {
       title: "Dashboards",
       intro:

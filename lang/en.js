@@ -239,6 +239,11 @@ LANGS.en = {
       failed: "Didn't play:",
       noAnswer: "the speaker isn't answering.",
     },
+    choose: {
+      title: "Which dashboard?",
+      setupTitle: "Welcome",
+      setupIntro: "Set up your first dashboard: give it a name, then it goes on step by step.",
+    },
     dashboards: {
       title: "Dashboards",
       intro:

@@ -9,6 +9,8 @@
   --accent: #2aa7d6;
   --ok: #7fc79a;
   --error: #f07a6a;
+  --gold: #e8b85a;
+  --berry: #c8473b;
   --field-bg: rgba(255, 255, 255, 0.06);
 }
 * {
@@ -1301,4 +1303,119 @@ h1 {
 .wizard-choice > span {
   display: grid;
   gap: 6px;
+}
+
+/* ---------- Dashboard cards (panel/cards.js), the chooser and setup screen (choose.html) ---------- */
+.dash-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 18px;
+}
+.dash-card {
+  position: relative;
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+.dash-card:hover {
+  transform: translateY(-3px);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.18),
+    0 18px 36px -14px rgba(0, 0, 0, 0.7);
+}
+.dash-card.current {
+  box-shadow:
+    inset 0 0 0 2px var(--gold),
+    0 0 28px -8px var(--gold);
+}
+.dash-card-main {
+  display: grid;
+  gap: 10px;
+  padding: 10px 10px 14px;
+  color: inherit;
+  text-decoration: none;
+}
+.dash-card .live-stage {
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+.dash-card-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 6px;
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+.badge {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--gold) 22%, transparent);
+  color: var(--gold);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.dash-card-cog {
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+  color: inherit;
+  text-decoration: none;
+}
+.chooser {
+  width: min(1100px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 56px 0;
+}
+.chooser h1 {
+  margin-bottom: 24px;
+  font-size: 1.8rem;
+}
+.setup-screen {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: 16px;
+}
+.setup-card {
+  display: grid;
+  gap: 14px;
+  width: min(460px, 100%);
+  padding: 36px 32px 30px;
+  border-radius: 22px;
+  background: var(--surface);
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    0 30px 70px -20px rgba(0, 0, 0, 0.8);
+  animation: rise 0.5s ease both;
+}
+.setup-card h1 {
+  font-size: 2rem;
+}
+.setup-card .intro {
+  margin: 0 0 8px;
+}
+.setup-icon {
+  font-size: 3rem;
+  line-height: 1;
+  color: var(--ok);
+}
+.btn.big {
+  justify-content: center;
+  min-height: 48px;
+  font-size: 1.05rem;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .setup-card {
+    animation: none;
+  }
 }
