@@ -37,11 +37,11 @@
       )
       .sort();
 
-  // `reload`: the panel's Home Assistant connection only picks up a new URL and token on a reload.
+  // `reconnect`: the panel's Home Assistant connection starts anew with the saved URL and token.
   // The language has no `done`: there always is one (the default isn't saved), so the banner skips it.
   const STEPS = [
     { id: "language", keys: ["LOCALE"] },
-    { id: "connection", keys: ["HA_URL", "TOKEN"], reload: true, done: (s) => !!s.TOKEN && connected },
+    { id: "connection", keys: ["HA_URL", "TOKEN"], reconnect: true, done: (s) => !!s.TOKEN && connected },
     { id: "sensors", keys: ["SENSORS"], done: (s) => !!s.SENSORS?.length },
     { id: "speaker", keys: ["ALARM.PLAYER", "ALARM.VOLUME"], done: (s) => !!s["ALARM.PLAYER"] },
     { id: "done", keys: [] },
@@ -141,8 +141,9 @@
         ];
       },
       sensors: () => {
-        const found = connected ? openingSensors() : []; // never the demo ones
-        if (!found.length) return [el("p.help", {}, connected ? T().noSensors : T().notConnected)];
+        const found = ha.isDemo() ? [] : openingSensors(); // never the demo ones
+        if (!found.length)
+          return [el("p.help", {}, ha.isDemo() ? T().notConnected : statesIn ? T().noSensors : T().testing)];
         if (!draft.SENSORS?.length) draft.SENSORS = found.map((entity) => ({ entity })); // all ticked
         const chosen = new Set(draft.SENSORS.map((s) => s.entity));
         return [
@@ -202,7 +203,11 @@
       if (step === STEPS.length - 1) return finish();
       step++;
       remember(sessionStorage, STEP_KEY, step);
-      if (current.reload) return location.reload();
+      if (current.reconnect) {
+        for (const key of current.keys) settings.setPath(CONFIG, key, draft[key]);
+        connected = statesIn = false;
+        ha.restart();
+      }
       draw(1);
     }
     function finish() {
@@ -246,7 +251,13 @@
       dialog.remove();
       panel.render();
     });
-    ha.on("states", () => dialog.open && STEPS[step].id === "sensors" && !draft.SENSORS?.length && draw());
+    // The step may be drawn before the states are in: again once they are (rows don't move after that)
+    let statesIn = false;
+    ha.on("states", () => {
+      if (statesIn || ha.isDemo()) return;
+      statesIn = true;
+      if (dialog.open && STEPS[step].id === "sensors") draw();
+    });
     document.body.append(dialog);
     draw();
     dialog.showModal();

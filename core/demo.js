@@ -4,6 +4,8 @@ const demo = (() => {
   let emit;
 
   // `emitEvent` is ha's emit(); the second argument writes the parts of ha that aren't plain shared objects.
+  let flipper;
+  const stop = () => clearInterval(flipper);
   function start(emitEvent, { setForecast, recordChange }) {
     emit = emitEvent;
     const { states, history } = ha;
@@ -82,7 +84,7 @@ const demo = (() => {
 
     // Something to react to: a random sensor opens or closes now and then
     if (DEMO.FLIP_SECONDS > 0)
-      setInterval(() => {
+      flipper = setInterval(() => {
         const ids = entities.sensorIds();
         const id = ids[Math.floor(Math.random() * ids.length)];
         if (!id) return; // CONFIG.SENSORS names no demo sensor
@@ -113,5 +115,5 @@ const demo = (() => {
   // The configured actions, else sample buttons in the page's language
   const actions = () => (CONFIG.ACTIONS?.length ? CONFIG.ACTIONS : i18n.demoActions);
 
-  return { start, callService, actions };
+  return { start, stop, callService, actions };
 })();

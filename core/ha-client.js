@@ -19,6 +19,18 @@ const ha = (() => {
     else demo.start(emit, { setForecast: (entries) => (forecast = entries), recordChange });
   }
 
+  // After the panel saved another URL or token: the demo or the old connection gives way to a new one
+  function restart() {
+    demo.stop();
+    if (ws) {
+      ws.onclose = null; // no reconnect with the old settings
+      ws.close();
+    }
+    for (const id of Object.keys(states)) delete states[id];
+    authFailed = false;
+    start();
+  }
+
   function recordChange(id, state) {
     const entries = history[id];
     if (!entries || !state) return;
@@ -170,6 +182,7 @@ const ha = (() => {
     isDemo,
     on,
     start,
+    restart,
     callService,
     play,
     loadHistory,
