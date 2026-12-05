@@ -123,16 +123,6 @@ class ServerTest(unittest.TestCase):
         self.assertEqual(self.first("Bad Name")[0], 400)
         self.assertEqual(self.first("kitchen")[0], 200)
 
-    def test_old_default_moves_to_zuhause(self):
-        data = Path(tempfile.mkdtemp())
-        (data / "settings.json").write_text('{"LOCATION": "Old"}')
-        (data / "backgrounds").mkdir()
-        (data / "backgrounds" / "a.webp").write_bytes(b"x")
-        dashboards = server.Dashboards(data, lambda folder: None)
-        self.assertEqual(dashboards.names(), ["zuhause"])
-        self.assertEqual(dashboards.get("zuhause")[0].load(), {"LOCATION": "Old"})
-        self.assertTrue((data / "dashboards/zuhause/backgrounds/a.webp").exists())
-
     def test_dashboards(self):
         self.save({"LOCATION": "Home", "PANEL_PASSWORD": "pw"}, password="")
         self.request("POST", "/home/api/alarm", json.dumps({"on": True}).encode())

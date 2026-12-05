@@ -75,17 +75,6 @@ class Dashboards:
         self.make_alarm = make_alarm  # (folder) -> Alarm
         self.lock = threading.Lock()
         self.open = {}  # name -> (Store, Alarm)
-        self.migrate()
-
-    def migrate(self) -> None:
-        """The default dashboard once lived in DATA itself: it moves to DATA/dashboards/zuhause."""
-        new = self.folder("zuhause")
-        if not any((self.data / f).exists() for f in ("settings.json", "alarm.json")) or new.exists():
-            return  # nothing to move, or never over a zuhause made since (the old files stay put)
-        new.mkdir(parents=True)
-        for file in ("settings.json", "alarm.json", "backgrounds"):
-            if (self.data / file).exists():
-                os.rename(self.data / file, new / file)
 
     def folder(self, name: str) -> Path:
         return self.data / "dashboards" / name

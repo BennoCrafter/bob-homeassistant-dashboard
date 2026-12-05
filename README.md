@@ -64,8 +64,7 @@ One server can run several dashboards, e.g. one per Echo, each with its own
 settings, password, alarm and backgrounds. Make one in the panel under
 *Dashboards* (a copy of any dashboard, or empty with the assistant) and open it at
 `http://<docker-host>:8004/<name>/`, its panel at `/settings/<name>/`. Each
-lives in `./data/dashboards/<name>/` (one kept directly in `./data` by an older
-version moves to `zuhause`). Plain `/` opens `?dashboard=<name>`, else the
+lives in `./data/dashboards/<name>/`. Plain `/` opens `?dashboard=<name>`, else the
 dashboard that browser opened last, else the only one, else a chooser with
 live previews; `/settings` likewise for the panels. With none, both lead to
 the setup of the first one.
