@@ -156,7 +156,7 @@
           "label.choice-card",
           {},
           radio,
-          el("span.bauble"),
+          el("span.radio-dot"),
           mdi(icon),
           el("strong", {}, label),
           el("span.help", {}, help),
