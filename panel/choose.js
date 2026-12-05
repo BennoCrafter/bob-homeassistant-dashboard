@@ -47,7 +47,7 @@
       error.textContent = body?.error === "name taken" ? i18n.panel.dashboards.taken : i18n.panel.dashboards.nameHelp;
     };
     button.onclick = create;
-    input.onkeydown = (e) => e.key === "Enter" && create();
+    input.addEventListener("keydown", (e) => e.key === "Enter" && create()); // onkeydown's false would cancel typing
     input.select();
   }
 

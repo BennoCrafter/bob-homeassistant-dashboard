@@ -131,7 +131,7 @@
       const next = () => {
         if (!(error.textContent = check())) second();
       };
-      input.onkeydown = (e) => e.key === "Enter" && next();
+      input.onkeydown = (e) => void (e.key === "Enter" && next()); // a false return would cancel typing
       step(
         0,
         dir,
