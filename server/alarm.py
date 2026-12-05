@@ -25,7 +25,7 @@ DEFAULTS = {
     "ALARM.FALLBACK": True,
     "ALARM.SNOOZE": 9,
     "ALARM.SOUNDS": [
-        {"name": "Radio", "icon": "radio", "media": "https://liveradio.swr.de/sw282p3/swr3/play.mp3", "shuffle": False}
+        {"name": "Weihnachts-Hits", "icon": "pine-tree", "media": "https://s1-webradio.antenne.de/weihnachts-hits", "shuffle": False}
     ],
 }
 

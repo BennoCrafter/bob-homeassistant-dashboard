@@ -166,7 +166,14 @@ const settings = (() => {
       group("sounds", [
         setting(
           "ALARM.SOUNDS",
-          [{ name: "Radio", icon: "radio", media: "https://liveradio.swr.de/sw282p3/swr3/play.mp3", shuffle: false }],
+          [
+            {
+              name: "Weihnachts-Hits",
+              icon: "pine-tree",
+              media: "https://s1-webradio.antenne.de/weihnachts-hits",
+              shuffle: false,
+            },
+          ],
           {
             type: "list",
             fields: [
