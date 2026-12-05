@@ -1,178 +1,207 @@
-// The panel's dashboards page: every dashboard on this server (e.g. one per Echo), a new one (a modal:
-// name, then a copy of one or an empty start with the onboarding), renaming or deleting this one,
+// The panel's dashboards: every dashboard on this server (e.g. one per Echo) as cards with a live
+// preview, a new one (a modal: name, then a copy of one or an empty start with the onboarding),
+// renaming or deleting this one, and the switcher behind the dashboard's name in the header; all
 // through server.py's /api/dashboards.
 (() => {
-  const { el, mdi, modal, CONTROLS } = panel;
+  const { el, mdi, modal, wizardStep } = panel;
   const T = () => panel.texts().dashboards;
+  const W = () => panel.texts().onboarding;
+  const current = location.pathname.split("/")[2];
   const send = (method, path, body) =>
     fetch(path, {
       method,
       headers: { "Content-Type": "application/json", "X-Dashboard": "1" },
       body: body && JSON.stringify(body),
     }).then(async (res) => ({ ok: res.ok, ...(await res.json().catch(() => ({}))) }));
+  let names; // fetched once: the page and the switcher both need them
+  const loadNames = () =>
+    (names ||= fetch("api/dashboards", { cache: "no-store" })
+      .then((res) => res.json())
+      .then((body) => body.names));
 
   function render() {
     const page = el("section.page", {}, el("h2", {}, T().title), el("p.help", {}, T().intro));
-    fetch("api/dashboards", { cache: "no-store" })
-      .then((res) => res.json())
-      .then(
-        ({ names, current }) => draw(page, names, current),
-        () => {},
-      );
+    loadNames().then(
+      (all) => draw(page, all),
+      () => {},
+    );
     return page;
   }
 
-  function draw(page, names, current) {
-    const error = el("p.help");
-    const nameInput = () => el("input.input", { type: "text", maxLength: 32, pattern: "[a-z0-9][a-z0-9\\-]*" });
-    const fail = (res) => (error.textContent = res.error || T().failed);
-    const newName = nameInput();
-    const base = (name) => `/${name}/`;
-    const list = el(
-      "div",
-      {},
-      names.map((name) =>
-        el(
-          "div.row",
-          {},
-          el("div.row-text", {}, el("label", {}, name === current ? `${name} · ${T().current}` : name)),
-          el(
-            "div.row-control",
-            {},
-            el("a.btn", { href: base(name), target: "_blank", rel: "noopener" }, mdi("open-in-new"), T().open),
-            name !== current && el("a.btn", { href: `/settings/${name}/` }, mdi("cog"), T().settings),
-          ),
-        ),
-      ),
-    );
-    const row = (label, help, control) =>
+  function draw(page, all) {
+    const error = el("p.help.wizard-result.error");
+    const row = (label, help, button) =>
       el(
         "div.row",
         {},
         el("div.row-text", {}, el("label", {}, label), el("p.help", {}, help)),
-        el("div.row-control", {}, el("div.link-out", {}, ...control)),
+        el("div.row-control", {}, button),
       );
-    // Hidden rows are `false`: the DOM's own append() would print them as text
+    const button = (icon, label, onclick, primary) =>
+      el(`button.btn${primary ? ".primary" : ""}`, { type: "button", onclick }, mdi(icon), label);
     page.append(
-      ...[
-        list,
-        row(T().copy, T().copyHelp, [
-          el(
-            "button.btn.primary",
-            { type: "button", onclick: () => newDashboard(names, current) },
-            mdi("plus"),
-            T().create,
-          ),
-        ]),
-        row(panel.texts().onboarding.title, T().setupHelp, [
-          el("a.btn", { href: "#setup" }, mdi("flag-checkered"), panel.texts().onboarding.start),
-        ]),
-        current !== "default" &&
-          row(T().rename, T().renameHelp, [
-            newName,
-            el(
-              "button.btn",
-              {
-                type: "button",
-                onclick: async () => {
-                  const res = await send("POST", "api/dashboards/rename", { name: newName.value.trim() });
-                  res.ok ? (location.href = res.url) : fail(res);
-                },
-              },
-              T().renameButton,
-            ),
-          ]),
-        current !== "default" &&
-          row(T().delete, T().deleteHelp, [
-            el(
-              "button.btn",
-              {
-                type: "button",
-                onclick: async () => {
-                  if (!(await modal(T().confirmDelete(current), { ok: T().delete, cancel: panel.texts().cancel })))
-                    return;
-                  const res = await send("DELETE", "api/dashboards");
-                  res.ok ? (location.href = res.url) : fail(res);
-                },
-              },
-              mdi("delete"),
-              T().delete,
-            ),
-          ]),
+      dashboardCards(all, { open: (name) => `/settings/${name}/`, current, texts: T() }),
+      el(
+        "div.dash-actions",
+        {},
+        row(
+          T().copy,
+          T().copyHelp,
+          button("plus", T().create, () => newDashboard(all), true),
+        ),
+        row(
+          T().rename,
+          T().renameHelp,
+          button("pencil", T().renameButton, () => rename(all)),
+        ),
+        row(
+          T().delete,
+          T().deleteHelp,
+          button("delete", T().delete, async () => {
+            if (!(await modal(T().confirmDelete(current), { ok: T().delete, cancel: panel.texts().cancel }))) return;
+            const res = await send("DELETE", "api/dashboards");
+            res.ok ? (location.href = res.url) : (error.textContent = res.error || T().failed);
+          }),
+        ),
         error,
-      ].filter(Boolean),
+      ),
     );
   }
 
-  // Step 1 the name, step 2 what it starts from; then its own panel (an empty one opens the onboarding)
-  function newDashboard(names, current) {
+  // A name field that checks itself: "" when fine, else why not
+  function nameField(all, value = "") {
+    const input = el("input.input", { type: "text", maxLength: 32, autocomplete: "off", spellcheck: false, value });
+    const check = () => {
+      const name = input.value.trim();
+      if (!/^[a-z0-9][a-z0-9-]{0,31}$/.test(name)) return T().nameHelp;
+      return all.includes(name) && name !== value ? T().taken : "";
+    };
+    const field = el(
+      "label.wizard-field",
+      {},
+      el("span.wizard-label", {}, T().name),
+      input,
+      el("span.help", {}, T().nameHelp),
+    );
+    return { input, field, check };
+  }
+
+  function openDialog() {
     const dialog = el("dialog.modal.wizard");
-    const name = el("input.input", { type: "text", maxLength: 32, autocomplete: "off", spellcheck: false });
+    dialog.addEventListener("close", () => dialog.remove());
+    document.body.append(dialog);
+    dialog.showModal();
+    return dialog;
+  }
+  const cancelButton = (dialog) =>
+    el("button.btn", { type: "button", onclick: () => dialog.close() }, panel.texts().cancel);
+
+  function rename(all) {
+    const dialog = openDialog();
+    const { input, field, check } = nameField(all, current);
+    const error = el("p.help.wizard-result.error");
+    const go = async () => {
+      if (input.value.trim() === current) return dialog.close();
+      if ((error.textContent = check())) return;
+      const res = await send("POST", "api/dashboards/rename", { name: input.value.trim() });
+      res.ok ? (location.href = res.url) : (error.textContent = res.error || T().failed);
+    };
+    input.addEventListener("keydown", (e) => e.key === "Enter" && go());
+    wizardStep(dialog, {
+      title: T().rename,
+      intro: T().renameHelp,
+      body: [field, error],
+      buttons: [cancelButton(dialog), el("button.btn.primary", { type: "button", onclick: go }, T().renameButton)],
+    });
+    input.select();
+  }
+
+  // Step 1 the name, step 2 what it starts from; then its own panel (an empty one opens the onboarding)
+  function newDashboard(all) {
+    const dialog = openDialog();
+    const { input, field, check } = nameField(all);
     const error = el("p.help.wizard-result.error");
     let from = current; // a dashboard's name, or null: empty
-    const step = (n, body, buttons) =>
-      dialog.replaceChildren(
-        el("p.wizard-progress", {}, panel.texts().onboarding.progress(n, 2)),
-        el("h3", {}, T().newTitle),
-        el("div.wizard-body", {}, ...body),
-        error,
-        el("div.modal-buttons", {}, ...buttons),
+    let copyOf = current;
+    const step = (index, dir, body, buttons) =>
+      wizardStep(dialog, { index, count: 2, dir, title: T().newTitle, body: [...body, error], buttons });
+
+    function first(dir = 0) {
+      error.textContent = "";
+      const next = () => {
+        if (!(error.textContent = check())) second();
+      };
+      input.onkeydown = (e) => e.key === "Enter" && next();
+      step(
+        0,
+        dir,
+        [field],
+        [cancelButton(dialog), el("button.btn.primary", { type: "button", onclick: next }, W().next)],
       );
-    const cancel = el("button.btn", { type: "button", onclick: () => dialog.close() }, panel.texts().cancel);
-    const choice = (value, label, help, extra) =>
-      el(
-        "label.wizard-choice",
-        {},
-        el("input", {
+      input.focus();
+    }
+
+    function second() {
+      error.textContent = "";
+      const radios = [];
+      const choice = (value, icon, label, help, extra) => {
+        const radio = el("input", {
           type: "radio",
           name: "from",
           checked: (from === null) === (value === null),
           onchange: () => (from = value === null ? null : copyOf),
-        }),
-        el("span", {}, el("strong", {}, label), el("span.help", {}, help), extra),
-      );
-    let copyOf = current;
-    function first() {
-      error.textContent = "";
-      step(
-        1,
-        [el("label.wizard-field", {}, el("span.wizard-label", {}, T().name), name, el("span.help", {}, T().nameHelp))],
-        [
-          cancel,
+        });
+        radios.push(radio);
+        return el(
+          "label.choice-card",
+          {},
+          radio,
+          el("span.bauble"),
+          mdi(icon),
+          el("strong", {}, label),
+          el("span.help", {}, help),
+          extra,
+        );
+      };
+      // One chip per dashboard to copy; picking one picks the copy too
+      const chips = el(
+        "div.chips",
+        {},
+        all.map((name) =>
           el(
-            "button.btn.primary",
+            "button.chip",
             {
               type: "button",
-              onclick: () => {
-                const value = name.value.trim();
-                if (!/^[a-z0-9][a-z0-9-]{0,31}$/.test(value)) return (error.textContent = T().nameHelp);
-                if (names.includes(value)) return (error.textContent = T().taken);
-                second();
+              "aria-pressed": String(name === copyOf),
+              onclick: (e) => {
+                copyOf = from = name;
+                radios[0].checked = true;
+                chips.querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-pressed", String(c === e.target)));
               },
             },
-            panel.texts().onboarding.next,
+            name,
+          ),
+        ),
+      );
+      step(
+        1,
+        1,
+        [
+          el(
+            "div.choice-cards",
+            {},
+            choice(current, "content-copy", T().fromCopy, T().fromCopyHelp, chips),
+            choice(null, "creation", T().fromEmpty, T().fromEmptyHelp),
           ),
         ],
-      );
-      name.focus();
-    }
-    function second() {
-      error.textContent = "";
-      const select = CONTROLS.select({ options: names, labels: {} }, copyOf, (v) => {
-        copyOf = v;
-        if (from !== null) from = v;
-      });
-      step(
-        2,
-        [choice(current, T().fromCopy, T().fromCopyHelp, select), choice(null, T().fromEmpty, T().fromEmptyHelp)],
         [
-          el("button.btn", { type: "button", onclick: first }, panel.texts().onboarding.back),
+          el("button.btn", { type: "button", onclick: () => first(-1) }, W().back),
           el(
             "button.btn.primary",
             {
               type: "button",
               onclick: async () => {
-                const res = await send("POST", "api/dashboards", { name: name.value.trim(), from });
+                const res = await send("POST", "api/dashboards", { name: input.value.trim(), from });
                 res.ok ? (location.href = res.url) : (error.textContent = res.error || T().failed);
               },
             },
@@ -181,12 +210,52 @@
         ],
       );
     }
-    name.addEventListener("keydown", (e) => e.key === "Enter" && dialog.querySelector(".btn.primary").click());
-    dialog.addEventListener("close", () => dialog.remove());
-    document.body.append(dialog);
     first();
-    dialog.showModal();
   }
+
+  // The dashboard's name in the header: a menu to switch to another one, or make a new one
+  panel.dashboardMenu = () => {
+    const menu = el("div.dash-menu", { hidden: true, role: "menu" });
+    const button = el(
+      "button.dash-switch",
+      { type: "button", "aria-haspopup": "menu", onclick: () => toggle() },
+      current,
+      mdi("chevron-down"),
+    );
+    const close = (e) => {
+      if (e.type === "keydown" ? e.key === "Escape" : !menu.contains(e.target) && !button.contains(e.target))
+        toggle(false);
+    };
+    async function toggle(show = menu.hidden) {
+      menu.hidden = !show;
+      removeEventListener("click", close, true);
+      removeEventListener("keydown", close);
+      if (!show) return;
+      addEventListener("click", close, true);
+      addEventListener("keydown", close);
+      const all = await loadNames();
+      menu.replaceChildren(
+        ...all.map((name) =>
+          el("a", { href: `/settings/${name}/`, role: "menuitem" }, name, name === current && mdi("check")),
+        ),
+        el("hr"),
+        el(
+          "button",
+          {
+            type: "button",
+            role: "menuitem",
+            onclick: () => {
+              toggle(false);
+              newDashboard(all);
+            },
+          },
+          mdi("plus"),
+          T().copy,
+        ),
+      );
+    }
+    return el("span", {}, button, menu);
+  };
 
   panel.PAGES.push({ id: "dashboards", icon: "view-dashboard-variant", label: () => T().title, render });
 })();

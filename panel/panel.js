@@ -449,7 +449,9 @@ const panel = (() => {
     shownPage = current?.id;
     checks = [];
     document.documentElement.lang = lang;
-    document.getElementById("title").textContent = `${T.title} · ${DASHBOARD}`;
+    document
+      .getElementById("title")
+      .replaceChildren(`${T.title} · `, panel.dashboardMenu ? panel.dashboardMenu() : DASHBOARD);
     document.getElementById("openDashboard").textContent = T.openDashboard;
     document.getElementById("openDashboard").href = dashboardUrl();
     document.getElementById("save").textContent = T.save;
@@ -509,6 +511,25 @@ const panel = (() => {
       document.body.append(dialog);
       dialog.showModal();
     });
+  }
+
+  // One step of a wizard modal (the onboarding, a new or renamed dashboard) in a fixed-size frame, so
+  // its buttons stay put; `dir` 1 slides the step in from the right (on), -1 from the left (back)
+  function wizardStep(dialog, { index = 0, count = 1, title, intro, body, buttons, dir = 0 }) {
+    const dots = Array.from({ length: count }, (_, i) =>
+      el("span", { className: i < index ? "done" : i === index ? "now" : "" }),
+    );
+    dialog.replaceChildren(
+      count > 1 && el("div.wizard-dots", {}, dots),
+      el(
+        "div.wizard-step",
+        { className: `wizard-step${dir > 0 ? " from-right" : dir < 0 ? " from-left" : ""}` },
+        el("h3", {}, title),
+        intro && el("p.help", {}, intro),
+        el("div.wizard-body", {}, body),
+      ),
+      el("div.modal-buttons", {}, buttons),
+    );
   }
 
   /* ---------- Saving ---------- */
@@ -641,6 +662,7 @@ const panel = (() => {
     el,
     mdi,
     modal,
+    wizardStep,
     leave,
     control,
     start,
