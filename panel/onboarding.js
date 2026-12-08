@@ -3,11 +3,12 @@
 (() => {
   const { el, mdi, control, wizardStep } = panel;
   const T = () => panel.texts().onboarding;
+  const C = () => panel.texts().choose;
   const DASHBOARD = location.pathname.split("/")[2];
   const STEP_KEY = `onboarding-step:${DASHBOARD}`; // sessionStorage: the step to resume after a reload
   const SKIP_KEY = `onboarding-skipped:${DASHBOARD}`; // localStorage: don't open it by itself again
   // ?setup: the whole page, as a fresh start shows it, welcome and name first ("Show setup again");
-  // ?setup=language goes on from the welcome screen, which made the dashboard
+  // ?setup=connection goes on from the welcome screen, which made the dashboard in the language picked
   const PAGE = new URLSearchParams(location.search).has("setup");
   // Storage can be off (private mode): then the wizard just doesn't remember
   const remember = (area, key, value) => {
@@ -50,7 +51,7 @@
     { id: "done", keys: [] },
   ];
   // The full page starts with the welcome screen's name step (choose.js), here renaming this one
-  const pageSteps = () => (PAGE ? [{ id: "welcome", keys: [] }, ...STEPS] : STEPS);
+  const pageSteps = () => (PAGE ? [STEPS[0], { id: "welcome", keys: [] }, ...STEPS.slice(1)] : STEPS);
   const checked = () => STEPS.filter((step) => step.done);
   const firstOpen = () => STEPS.findIndex((step) => step.done && !step.done(panel.saved()));
 
@@ -127,7 +128,6 @@
         const input = el("input.input", { maxLength: 32, autocomplete: "off", spellcheck: false, value: DASHBOARD });
         welcomeName = input;
         return [
-          el("i.mdi.mdi-pine-tree.setup-icon"),
           el(
             "label.wizard-field",
             {},
@@ -138,12 +138,36 @@
           (welcomeError = el("p.help.wizard-result.error")),
         ];
       },
-      language: () => [
-        field("LOCALE", (v) => {
-          draft.LOCALE = v;
-          setTimeout(draw); // once the panel switched language: these texts too
-        }),
-      ],
+      // The full page shows the welcome screen's cards (panel/choose.js), the modal the settings' list
+      language: () =>
+        PAGE
+          ? [
+              el(
+                "div.lang-list",
+                {},
+                Object.entries(Object.assign({}, ...Object.values(LANGS).map((l) => l.locales))).map(([code, label]) =>
+                  el(
+                    "button.lang-option",
+                    {
+                      type: "button",
+                      className: `lang-option${langOf(code) === langOf(draft.LOCALE) ? " active" : ""}`,
+                      onclick: () => {
+                        draft.LOCALE = code;
+                        panel.setLang(langOf(code));
+                        draw();
+                      },
+                    },
+                    label,
+                  ),
+                ),
+              ),
+            ]
+          : [
+              field("LOCALE", (v) => {
+                draft.LOCALE = v;
+                setTimeout(draw); // once the panel switched language: these texts too
+              }),
+            ],
       connection: () => {
         const result = el("p.help.wizard-result");
         return [
@@ -266,7 +290,7 @@
         if (!res.ok)
           return (welcomeError.textContent =
             body.error === "name taken" ? panel.texts().dashboards.taken : panel.texts().dashboards.nameHelp);
-        return (location.href = `${body.url}?setup=language`);
+        return (location.href = `${body.url}?setup=connection`);
       }
       if (current.reconnect && draft.TOKEN) draft["DEMO.FORCE"] = false; // demo was only until HA is there
       if (current.keys.length) await panel.commit(pick(draft, current.keys));
@@ -299,8 +323,11 @@
         index: step,
         count: steps.length,
         dir,
-        title: id === "welcome" ? panel.texts().choose.setupTitle : T().steps[id].title,
-        intro: id === "welcome" ? panel.texts().choose.setupIntro : T().steps[id].intro,
+        // The full page opens as the welcome screen does: the language under a welcome
+        title: id === "welcome" ? C().nameTitle : PAGE && id === "language" ? C().setupTitle : T().steps[id].title,
+        intro: id === "welcome" ? C().setupIntro : PAGE && id === "language" ? C().languageIntro : T().steps[id].intro,
+        lead:
+          PAGE && (id === "language" || id === "welcome") && el("img.setup-logo", { src: "/assets/logo.svg", alt: "" }),
         body: bodies[id](),
         buttons: [
           !last && el("button.wizard-skip", { type: "button", onclick: finish }, T().skip),

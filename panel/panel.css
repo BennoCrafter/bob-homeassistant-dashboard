@@ -1701,6 +1701,44 @@ h1 {
 .setup-card .intro {
   margin: 0 0 8px;
 }
+/* The welcome screen's frame: the wizard page's, as a plain element (no dialog) */
+.setup-frame {
+  display: flex;
+  flex-direction: column; /* sized by .modal.wizard.page */
+  animation: rise 0.5s ease both;
+}
+.setup-logo {
+  display: block;
+  width: 64px;
+  height: 64px;
+  margin: 2px 0 14px;
+}
+.lang-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 10px;
+}
+.lang-option {
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-2);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    background 0.2s;
+}
+.lang-option:hover {
+  background: #36302b;
+}
+.lang-option.active {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 18%, var(--surface-2));
+}
 .setup-icon {
   font-size: 3rem;
   line-height: 1;

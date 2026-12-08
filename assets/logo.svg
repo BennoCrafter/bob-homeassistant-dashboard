@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- The app's mark: a wall screen showing a home with a lit window, on a warm-to-blue tile -->
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2f3e63"/>
+      <stop offset="1" stop-color="#16203a"/>
+    </linearGradient>
+    <linearGradient id="screen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a5a8c"/>
+      <stop offset="1" stop-color="#23365a"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ffcf7a" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#ffcf7a" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="128" height="128" rx="30" fill="url(#tile)"/>
+  <!-- screen -->
+  <rect x="18" y="26" width="92" height="64" rx="12" fill="url(#screen)" stroke="#e9eefb" stroke-width="5"/>
+  <!-- stand -->
+  <path d="M52 90 L48 104 H80 L76 90" fill="#e9eefb"/>
+  <!-- house -->
+  <path d="M42 80 V60 L64 42 L86 60 V80 Z" fill="#e9eefb"/>
+  <circle cx="64" cy="66" r="17" fill="url(#glow)"/>
+  <rect x="57" y="59" width="14" height="14" rx="2.5" fill="#ffc35c"/>
+  <path d="M64 59 V73 M57 66 H71" stroke="#e9a63c" stroke-width="2"/>
+  <!-- a sensor dot, top right of the screen -->
+  <circle cx="96" cy="38" r="4" fill="#7fc79a"/>
+</svg>

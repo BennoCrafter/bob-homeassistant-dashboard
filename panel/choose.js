@@ -1,56 +1,102 @@
 // The page at / and /settings/ when it can't just open one dashboard (server.py choose()): with
 // several, their cards; with none, the setup screen that makes the first one and opens its onboarding.
 (() => {
-  const T = i18n.panel.choose;
+  const T = i18n.panel.choose; // the chooser; the setup screen follows the language picked on it
   const box = document.getElementById("choose");
   const toPanel = location.pathname.startsWith("/settings");
   document.documentElement.lang = LANG;
-  const ONBOARDING_STEPS = 5; // panel/onboarding.js STEPS, which go on after this name (step 1)
+  const ONBOARDING_STEPS = 6; // these two and panel/onboarding.js's full page from "connection" on
 
+  // Language, then name: the first two steps of the onboarding, in its frame (panel.css .modal.wizard.page)
+  // so the page it goes on to (?setup=connection) looks and sizes the same
   function setup() {
-    document.title = T.setupTitle;
+    const locales = Object.assign({}, ...Object.values(LANGS).map((l) => l.locales));
+    let locale =
+      Object.keys(locales).find((l) => l === navigator.language) ||
+      Object.keys(locales).find((l) => langOf(l) === langOf(navigator.language)) ||
+      "en-US";
+    let step = 0;
+    let name = "zuhause";
     box.className = "setup-screen";
-    box.innerHTML = `
-      <div class="setup-card">
-        <div class="wizard-dots"><span class="now"></span>${"<span></span>".repeat(ONBOARDING_STEPS)}</div>
-        <i class="mdi mdi-pine-tree setup-icon"></i>
-        <h1></h1>
-        <p class="help intro"></p>
-        <label class="wizard-field"><span class="wizard-label"></span>
-          <input class="input" maxlength="32" autocomplete="off" spellcheck="false" value="zuhause" />
-          <span class="help name-help"></span></label>
-        <p class="help wizard-result error" role="alert"></p>
-        <button class="btn primary big" type="button"><i class="mdi mdi-arrow-right"></i><span></span></button>
-      </div>`;
-    const [title, intro, label, input, nameHelp, error, button] = [
-      "h1",
-      ".intro",
-      ".wizard-label",
-      "input",
-      ".name-help",
-      ".error",
-      "button",
-    ].map((s) => box.querySelector(s));
-    title.textContent = T.setupTitle;
-    intro.textContent = T.setupIntro;
-    label.textContent = i18n.panel.dashboards.name;
-    nameHelp.textContent = i18n.panel.dashboards.nameHelp;
-    button.querySelector("span").textContent = i18n.panel.onboarding.setUp;
-    const create = async () => {
-      button.disabled = true;
-      const res = await fetch("/api/dashboards", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "X-Dashboard": "1" },
-        body: JSON.stringify({ name: input.value.trim() }),
-      }).catch(() => null);
-      const body = await res?.json().catch(() => ({}));
-      if (res?.ok) return (location.href = `${body.url}?setup=language`); // the onboarding goes on full page
-      button.disabled = false;
-      error.textContent = body?.error === "name taken" ? i18n.panel.dashboards.taken : i18n.panel.dashboards.nameHelp;
-    };
-    button.onclick = create;
-    input.addEventListener("keydown", (e) => e.key === "Enter" && create()); // onkeydown's false would cancel typing
-    input.select();
+    const frame = document.createElement("div");
+    frame.className = "modal wizard page setup-frame";
+    box.replaceChildren(frame);
+
+    const h = (tag, className, text) =>
+      Object.assign(document.createElement(tag), { className, textContent: text ?? "" });
+    function draw(dir = 0) {
+      const t = i18nFor(langOf(locale)).panel;
+      document.documentElement.lang = langOf(locale);
+      document.title = t.choose.setupTitle;
+      const dots = h("div", "wizard-dots");
+      for (let i = 0; i < ONBOARDING_STEPS; i++) dots.append(h("span", i < step ? "done" : i === step ? "now" : ""));
+      const body = h("div", "wizard-body");
+      const buttons = h("div", "modal-buttons");
+      const next = h("button", "btn primary", step ? t.onboarding.setUp : t.onboarding.next);
+      next.type = "button";
+      if (step === 0) {
+        const list = h("div", "lang-list");
+        for (const [code, label] of Object.entries(locales)) {
+          const option = h("button", `lang-option${code === locale ? " active" : ""}`, label);
+          option.type = "button";
+          option.onclick = () => {
+            locale = code;
+            draw();
+          };
+          list.append(option);
+        }
+        body.append(list);
+        next.onclick = () => ((step = 1), draw(1));
+      } else {
+        const field = h("label", "wizard-field");
+        const input = Object.assign(h("input", "input"), {
+          maxLength: 32,
+          autocomplete: "off",
+          spellcheck: false,
+          value: name,
+        });
+        input.oninput = () => (name = input.value.trim());
+        input.addEventListener("keydown", (e) => e.key === "Enter" && create()); // onkeydown's false would cancel typing
+        field.append(h("span", "wizard-label", t.dashboards.name), input, h("span", "help", t.dashboards.nameHelp));
+        const error = h("p", "help wizard-result error");
+        error.role = "alert";
+        body.append(field, error);
+        const back = h("button", "btn", t.onboarding.back);
+        back.type = "button";
+        back.onclick = () => ((step = 0), draw(-1));
+        buttons.append(back);
+        const create = async () => {
+          next.disabled = true;
+          const send = (url, value) =>
+            fetch(url, {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "X-Dashboard": "1" },
+              body: JSON.stringify(value),
+            }).catch(() => null);
+          const res = await send("/api/dashboards", { name });
+          const answer = await res?.json().catch(() => ({}));
+          if (!res?.ok) {
+            next.disabled = false;
+            return (error.textContent = answer?.error === "name taken" ? t.dashboards.taken : t.dashboards.nameHelp);
+          }
+          await send(`${answer.url}api/settings`, { LOCALE: locale }); // the language picked here
+          location.href = `${answer.url}?setup=connection`; // the onboarding goes on full page
+        };
+        next.onclick = create;
+        setTimeout(() => input.select());
+      }
+      buttons.append(next);
+      const content = h("div", `wizard-step${dir > 0 ? " from-right" : dir < 0 ? " from-left" : ""}`);
+      const logo = Object.assign(h("img", "setup-logo"), { src: "/assets/logo.svg", alt: "" });
+      content.append(
+        logo,
+        h("h3", "", step ? t.choose.nameTitle : t.choose.setupTitle),
+        h("p", "help", step ? t.choose.setupIntro : t.choose.languageIntro),
+        body,
+      );
+      frame.replaceChildren(dots, content, buttons);
+    }
+    draw();
   }
 
   function chooser(names) {

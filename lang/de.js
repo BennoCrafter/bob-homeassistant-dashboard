@@ -261,7 +261,9 @@ LANGS.de = {
     choose: {
       title: "Welches Dashboard?",
       setupTitle: "Willkommen",
-      setupIntro: "Richte dein erstes Dashboard ein: gib ihm einen Namen, dann geht es Schritt für Schritt weiter.",
+      setupIntro: "Gib deinem Dashboard einen Namen, dann geht es Schritt für Schritt weiter.",
+      languageIntro: "Wähle deine Sprache. Du kannst sie später in den Einstellungen ändern.",
+      nameTitle: "Dein Dashboard",
     },
     dashboards: {
       title: "Dashboards",

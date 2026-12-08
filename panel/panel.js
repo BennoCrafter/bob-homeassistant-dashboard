@@ -529,7 +529,8 @@ const panel = (() => {
 
   // One step of a wizard modal (the onboarding, a new or renamed dashboard) in a fixed-size frame, so
   // its buttons stay put; `dir` 1 slides the step in from the right (on), -1 from the left (back)
-  function wizardStep(dialog, { index = 0, count = 1, title, intro, body, buttons, dir = 0 }) {
+  // `lead`: shown above the title (the welcome steps' logo)
+  function wizardStep(dialog, { index = 0, count = 1, lead, title, intro, body, buttons, dir = 0 }) {
     const dots = Array.from({ length: count }, (_, i) =>
       el("span", { className: i < index ? "done" : i === index ? "now" : "" }),
     );
@@ -538,6 +539,7 @@ const panel = (() => {
       el(
         "div.wizard-step",
         { className: `wizard-step${dir > 0 ? " from-right" : dir < 0 ? " from-left" : ""}` },
+        lead,
         el("h3", {}, title),
         intro && el("p.help", {}, intro),
         el("div.wizard-body", {}, body),

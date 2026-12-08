@@ -249,7 +249,9 @@ LANGS.en = {
     choose: {
       title: "Which dashboard?",
       setupTitle: "Welcome",
-      setupIntro: "Set up your first dashboard: give it a name, then it goes on step by step.",
+      setupIntro: "Give your dashboard a name, then it goes on step by step.",
+      languageIntro: "Pick your language. You can change it later in the settings.",
+      nameTitle: "Your dashboard",
     },
     dashboards: {
       title: "Dashboards",
