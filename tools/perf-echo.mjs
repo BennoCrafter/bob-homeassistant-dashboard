@@ -3,7 +3,7 @@
 // main-thread load with and without Christmas mode, then swipes through every view by touch.
 // Usage: npm run perf:echo [-- --throttle 10 --seconds 8 --headed]
 import { spawn } from "node:child_process";
-import { mkdtempSync, mkdirSync, rmSync } from "node:fs";
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
@@ -25,9 +25,11 @@ const MIN_FPS = 20,
 const DRIFT = 0.15; // px down per px sideways: fingers never swipe straight
 const ORIGIN = `http://localhost:${PORT}`;
 
-// A throwaway dashboard: no token, so the page runs on core/demo.js
+// Throwaway dashboards: no token, so the page runs on core/demo.js; "snow" has it really snowing
 const data = mkdtempSync(join(tmpdir(), "perf-echo-"));
 mkdirSync(join(data, "dashboards", "echo"), { recursive: true });
+mkdirSync(join(data, "dashboards", "snow"), { recursive: true });
+writeFileSync(join(data, "dashboards", "snow", "settings.json"), JSON.stringify({ "DEMO.WEATHER": "snowy" }));
 const server = spawn("python3", ["server/server.py", "--port", `${PORT}`, "--data", data], { stdio: "ignore" });
 const cleanup = () => {
   server.kill();
@@ -55,20 +57,22 @@ await page.route(ORIGIN + "/view-assist.html", (route) =>
       <iframe id="dash"></iframe>`,
   }),
 );
+// The Echo plays the music on a Home Assistant speaker; here the stream is cut off and the in-page music box plays
+await context.route(/antenne\.de/, (route) => route.abort());
 const cdp = await context.newCDPSession(page);
 await cdp.send("Performance.enable");
 
-async function open(date, settle = 2500) {
+async function open(date, settle = 2500, dashboard = "echo") {
   await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 }); // load fast, measure slow
   await page.goto(ORIGIN + "/view-assist.html");
-  await page.evaluate((src) => (document.getElementById("dash").src = src), `/echo/index.html?date=${date}`);
+  await page.evaluate((src) => (document.getElementById("dash").src = src), `/${dashboard}/index.html?date=${date}`);
   const frame = await (await page.waitForSelector("#dash")).contentFrame();
   await frame.waitForFunction(
     () => !document.documentElement.classList.contains("loading") && /v=/.test(location.search),
   );
   await page.waitForTimeout(settle); // fonts, first renders, bulbs switching on
   await cdp.send("Emulation.setCPUThrottlingRate", { rate: THROTTLE });
-  return () => page.frames().find((f) => f.url().includes("/echo/index.html"));
+  return () => page.frames().find((f) => f.url().includes(`/${dashboard}/index.html`));
 }
 
 const metrics = async () =>
@@ -129,13 +133,32 @@ const report = (name, r) =>
 
 console.log(`Echo Show 5 sim: 960×480 iframe, touch, CPU ${THROTTLE}× slower, ${SECONDS} s per run\n`);
 let failed = false;
-
 report("plain", await measure(await open("15-06-2026")));
-// Christmas Eve: snow, fairy lights and the ring round the clock; measured after the 30 s the snow caps take to grow
+// Christmas scenarios, measured after the 30 s the snow caps take to grow
+const winter = (name, result) => {
+  report(name, result);
+  if (result.fps < MIN_FPS || result.busy > MAX_BUSY) failed = true;
+};
+// Real snow: crystals instead of dots, and more of them
+winter("real snow", await measure(await open("10-12-2026", 31000, "snow")));
+// Music: hold the snowman until it plays; fairy lights come on and the sleigh flies trailing sparkles after 3 s
+const musicFrame = await open("10-12-2026", 31000);
+const box = await musicFrame().evaluate(() => {
+  const r = document.getElementById("snowman").getBoundingClientRect();
+  return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+});
+await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
+await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [box] });
+await page.waitForTimeout(1500);
+await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+if (!(await musicFrame().evaluate(() => document.documentElement.classList.contains("music-on"))))
+  throw new Error("holding the snowman didn't start the music");
+await page.waitForTimeout(3000);
+await cdp.send("Emulation.setCPUThrottlingRate", { rate: THROTTLE });
+winter("music", await measure(musicFrame));
+// Christmas Eve: fairy lights and the ring round the clock all day
 const frame = await open("24-12-2026", 31000);
-const christmas = await measure(frame);
-report("christmas", christmas);
-if (christmas.fps < MIN_FPS || christmas.busy > MAX_BUSY) failed = true;
+winter("christmas", await measure(frame));
 
 // Swipe through every view and back, under the same load
 const order = await frame().evaluate(() =>
@@ -159,7 +182,7 @@ console.log(
 );
 console.log(
   failed
-    ? `\nFAIL (need ≥ ${MIN_FPS} fps and ≤ ${MAX_BUSY}% busy with Christmas on and swipes to every view)`
+    ? `\nFAIL (need ≥ ${MIN_FPS} fps and ≤ ${MAX_BUSY}% busy in every Christmas scenario and swipes to every view)`
     : "\nPASS",
 );
 
