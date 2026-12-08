@@ -662,7 +662,7 @@
 
     // Flakes per screen area; real snow falls thicker.
     function fill() {
-      const target = Math.round(((innerWidth * innerHeight) / 9000) * (realSnow ? 1.4 : 1));
+      const target = Math.round(((innerWidth * innerHeight) / 12000) * (realSnow ? 1.4 : 1));
       while (flakes.length < target) flakes.push(newFlake(Math.random() * innerHeight));
       flakes.length = target;
     }
@@ -707,9 +707,9 @@
 
     function frame(time) {
       if (!running) return;
-      requestAnimationFrame(frame);
+      // 20 fps, and no frame asked for in between: every frame recalcs all running CSS animations on the Echo Show
+      setTimeout(() => requestAnimationFrame(frame), 1000 / 20);
       const dt = Math.min(0.1, (time - lastTime) / 1000);
-      if (dt < 1 / 30) return; // 30 fps is plenty and spares the Echo Show
       lastTime = time;
 
       const wind = realWind ?? 10 * Math.sin(time / 7000);
