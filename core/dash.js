@@ -193,6 +193,29 @@ const dash = (() => {
   }
 
   /* ---------- Start ---------- */
+  // ?perf: frames per second and the longest frame of each second, top left, to tell how a device copes.
+  // Counting frames asks for every one, which costs a little itself: read the numbers as a lower bound.
+  function perfReadout() {
+    const readout = document.createElement("div");
+    readout.className = "perf-readout";
+    document.body.appendChild(readout);
+    let frames = 0,
+      longest = 0,
+      last = performance.now(),
+      second = last;
+    requestAnimationFrame(function tick(now) {
+      frames++;
+      longest = Math.max(longest, now - last);
+      last = now;
+      if (now - second >= 1000) {
+        readout.textContent = `${Math.round((frames * 1000) / (now - second))} fps · longest ${Math.round(longest)} ms`;
+        frames = longest = 0;
+        second = now;
+      }
+      requestAnimationFrame(tick);
+    });
+  }
+
   function start() {
     document.documentElement.lang = LANG;
     document.title = i18n.pageTitle;
@@ -204,6 +227,7 @@ const dash = (() => {
 
     views.forEach((view) => view.init?.());
     showView(startView());
+    if (new URLSearchParams(location.search).has("perf")) perfReadout();
     setInterval(render, 30000); // keep "since …" texts fresh
     // Served by server.py: reload when the settings panel saves
     if (typeof SETTINGS_VERSION !== "undefined")
