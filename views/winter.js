@@ -533,16 +533,24 @@
 
   /* ---------- Fairy lights ---------- */
   // Strings are rebuilt only when a card resizes; the blink pattern is CSS ([data-lights] on <html>).
+  // Each string's bulbs sit in GROUPS layers that blink as one (a marquee): one animation per bulb was
+  // too many layers for the Echo Show.
   const lights = (() => {
     const COLORS = ["#ff5a5a", "#ffcc59", "#6fdc8c", "#6fa8ff", "#ff8fd0"];
     const SPACING = 44; // px, half a wave of the wire (assets/lights-wire.svg)
     const PATTERNS = ["chase", "alternate", "wave", "twinkle"];
-    const RING_BULBS = 28,
-      RING_TURN = 40; // s per lap around the clock, as .lights.ring span in style.css
+    const GROUPS = 4,
+      RING_BULBS = 28;
     let patternTimer, ringWatch;
 
-    const bulb = (i, position = "") =>
-      `<i style="${position}--bulb:${COLORS[i % COLORS.length]};--i:${i};--r:${(Math.random() * 3).toFixed(2)}"></i>`;
+    // positions[i]: "left:…;top:…;" of bulb i
+    function bulbs(positions) {
+      const groups = Array.from({ length: GROUPS }, () => "");
+      positions.forEach((position, i) => {
+        groups[i % GROUPS] += `<i style="${position}--bulb:${COLORS[i % COLORS.length]}"></i>`;
+      });
+      return groups.map((html, g) => `<span style="--g:${g}">${html}</span>`).join("");
+    }
 
     function targets() {
       return [...document.querySelectorAll('.view:not([data-view="home"]):not([hidden])'), byId("badge"), byId("nav")];
@@ -576,45 +584,45 @@
         string.className = `lights${vertical ? " vertical" : ""}`;
         string.dataset.count = count;
         string.setAttribute("aria-hidden", "true");
-        let bulbs = "";
-        for (let i = 0; i < count; i++) {
-          const along = 15 + i * SPACING + SPACING / 2;
-          const across = i % 2 ? 1 : 10; // the wire's peaks and dips
-          bulbs += bulb(i, vertical ? `top:${along}px;left:${across}px;` : `left:${along}px;top:${across}px;`);
-        }
-        string.innerHTML = bulbs;
+        string.innerHTML = bulbs(
+          Array.from({ length: count }, (_, i) => {
+            const along = 15 + i * SPACING + SPACING / 2;
+            const across = i % 2 ? 1 : 10; // the wire's peaks and dips
+            return vertical ? `top:${along}px;left:${across}px;` : `left:${along}px;top:${across}px;`;
+          }),
+        );
         el.appendChild(string);
       });
       updateRing();
     }
 
-    // Bulbs circling the clock on an ellipse, all in composited CSS transforms (moving them from JS each frame
-    // kept the Echo Show's main thread busy): each bulb rides an arm turning in a ring squashed to the ellipse,
-    // and turns back and unsquashes itself so it stays upright. Only the size and place are set here.
+    // An ellipse of bulbs round the clock; the chase pattern runs it round.
     function updateRing() {
       const home = document.querySelector('.view[data-view="home"]');
+      const clock = byId("clock");
       let ring = home.querySelector(":scope > .ring");
       if (!ring) {
         ring = document.createElement("div");
         ring.className = "lights ring";
         ring.setAttribute("aria-hidden", "true");
-        ring.innerHTML = Array.from({ length: RING_BULBS }, (_, i) => {
-          const delay = `style="animation-delay:${(-i / RING_BULBS) * RING_TURN}s"`; // not inherited: that recalcs every frame
-          return `<span ${delay}><span ${delay}>${bulb(i)}</span></span>`;
-        }).join("");
         home.appendChild(ring);
         ringWatch ??= new ResizeObserver(() => lights.update()); // the clock widens at 10:00
-        ringWatch.observe(byId("clock"));
+        ringWatch.observe(clock);
       }
-      const clock = byId("clock");
       if (!clock.offsetWidth) return;
       const rx = clock.offsetWidth / 2 + 40,
         ry = clock.offsetHeight / 2 + 8;
+      const size = `${Math.round(rx)}x${Math.round(ry)}`;
       ring.style.left = `${clock.offsetLeft + clock.offsetWidth / 2}px`;
       ring.style.top = `${clock.offsetTop + clock.offsetHeight / 2}px`;
-      ring.style.setProperty("--rx", `${rx}px`);
-      ring.style.setProperty("--squash", ry / rx);
-      ring.style.setProperty("--unsquash", rx / ry);
+      if (ring.dataset.size === size) return;
+      ring.dataset.size = size;
+      ring.innerHTML = bulbs(
+        Array.from({ length: RING_BULBS }, (_, i) => {
+          const angle = (i / RING_BULBS) * Math.PI * 2;
+          return `left:${Math.cos(angle) * rx}px;top:${Math.sin(angle) * ry}px;`;
+        }),
+      );
     }
 
     return { update };

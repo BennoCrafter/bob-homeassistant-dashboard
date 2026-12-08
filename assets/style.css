@@ -1839,28 +1839,13 @@ body:not([data-view="home"]) .snowman-spot {
   width: 0;
   height: 0;
   background: none;
-  z-index: 0;
-  transform: scaleY(var(--squash)); /* left/top, --rx, --squash, --unsquash: views/winter.js */
+  z-index: 0; /* left/top: the clock's centre (views/winter.js) */
 }
-.lights.ring span {
+/* A group of bulbs that blink together (one layer); --g: 0–3, its place in the pattern */
+.lights span {
   position: absolute;
-  animation: ring-turn 40s linear infinite;
-}
-.lights.ring span span {
-  animation-name: ring-upright;
-}
-@keyframes ring-turn {
-  to {
-    transform: rotate(1turn);
-  }
-}
-@keyframes ring-upright {
-  from {
-    transform: translateX(var(--rx)) rotate(0) scaleY(var(--unsquash)); /* same functions as below, or it turns no lap */
-  }
-  to {
-    transform: translateX(var(--rx)) rotate(-1turn) scaleY(var(--unsquash));
-  }
+  inset: 0;
+  animation: bulb-twinkle 1.4s ease-in-out calc(var(--g) * -0.35s) infinite alternate;
 }
 .lights i {
   position: absolute;
@@ -1869,39 +1854,20 @@ body:not([data-view="home"]) .snowman-spot {
   margin: 0 0 0 -5.5px;
   border-radius: 45% 45% 50% 50% / 35% 35% 65% 65%;
   background: var(--bulb);
-  box-shadow: 0 0 12px 3px var(--bulb); /* fixed: the blinks animate opacity only, which the GPU does without repainting */
-  animation:
-    bulb-on 0.3s ease-out calc(var(--i) * 45ms) both,
-    bulb-twinkle 1.4s ease-in-out calc(var(--r) * -1s) infinite alternate;
+  box-shadow: 0 0 12px 3px var(--bulb);
 }
 .lights.vertical i,
 .lights.ring i {
   margin: -7.5px 0 0 -5.5px;
 }
-[data-lights="chase"] .lights i {
-  animation:
-    bulb-on 0.3s ease-out calc(var(--i) * 45ms) both,
-    bulb-chase 1.6s linear calc(var(--i) * 0.13s) infinite;
+[data-lights="chase"] .lights span {
+  animation: bulb-chase 1.6s linear calc(var(--g) * 0.4s) infinite;
 }
-[data-lights="alternate"] .lights i {
-  animation:
-    bulb-on 0.3s ease-out calc(var(--i) * 45ms) both,
-    bulb-chase 1.2s steps(1) infinite;
+[data-lights="alternate"] .lights span {
+  animation: bulb-chase 1.2s steps(1) calc(var(--g) * -0.6s) infinite;
 }
-[data-lights="alternate"] .lights i:nth-child(odd) {
-  animation-delay:
-    calc(var(--i) * 45ms),
-    -0.6s;
-}
-[data-lights="wave"] .lights i {
-  animation:
-    bulb-on 0.3s ease-out calc(var(--i) * 45ms) both,
-    bulb-wave 2.8s ease-in-out calc(var(--i) * -0.18s) infinite;
-}
-@keyframes bulb-on {
-  from {
-    transform: scale(0);
-  }
+[data-lights="wave"] .lights span {
+  animation: bulb-wave 2.8s ease-in-out calc(var(--g) * -0.7s) infinite;
 }
 @keyframes bulb-twinkle {
   to {
@@ -1933,8 +1899,7 @@ body:not([data-view="home"]) .snowman-spot {
   .snowman svg,
   .snowman svg *,
   .sleigh *,
-  .lights i,
-  .lights.ring span,
+  .lights span,
   .xmas-tree *,
   .eve-star {
     animation: none !important;
