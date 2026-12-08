@@ -328,7 +328,7 @@
   // around. All of it is CSS transforms on his wrappers (cheap on the Echo Show); x is his offset in px.
   const wander = (() => {
     const SPEED = 0.06, // of the screen width per second
-      EASE = "cubic-bezier(0.4, 0, 0.6, 1)"; // sets off and stops gently; walker and trail alike
+      EASE = "cubic-bezier(0.4, 0, 0.6, 1)"; // sets off and stops gently (the trail in style.css too)
     let timer,
       walkTimer,
       x = 0,
@@ -358,16 +358,26 @@
       timer = setTimeout(next, wait + Math.random() * 12000);
     }
 
-    // How far right he may go: up to the nav, or to cards that reach down beside him.
-    function maxX() {
-      const spot = byId("snowmanSpot").getBoundingClientRect();
-      let right = byId("nav").getBoundingClientRect().left;
+    // Where he may stand, as [from, to] stretches of x: up to the nav, but not on cards that reach down
+    // beside him (he walks across them, see .snowman.walking).
+    function stretches() {
+      const spot = byId("snowmanSpot").getBoundingClientRect(),
+        width = byId("snowman").offsetWidth;
+      const end = byId("nav").getBoundingClientRect().left - spot.left - width - 16;
+      let free = [[0, end]];
       for (const el of [byId("openCards"), byId("badge")]) {
         const box = el.getBoundingClientRect();
-        if (box.width && box.bottom > spot.top) right = Math.min(right, box.left);
+        if (!box.width || box.bottom <= spot.top) continue;
+        const [left, right] = [box.left - spot.left - width - 16, box.right - spot.left + 16];
+        free = free.flatMap(([a, b]) => [
+          [a, Math.min(b, left)],
+          [Math.max(a, right), b],
+        ]);
       }
-      return Math.max(0, right - spot.left - byId("snowman").offsetWidth - 16);
+      return free.filter(([a, b]) => b > a);
     }
+
+    const maxX = () => Math.max(0, ...stretches().map(([, b]) => b));
 
     function face(right) {
       facingRight = right;
@@ -384,8 +394,17 @@
 
     // Returns how long it takes, in ms.
     function walk() {
-      const max = maxX();
-      const to = Math.random() * max;
+      // A spot anywhere he may stand, longer stretches likelier
+      const free = stretches();
+      let pick = Math.random() * free.reduce((sum, [a, b]) => sum + b - a, 0),
+        to = x;
+      for (const [a, b] of free) {
+        if (pick <= b - a) {
+          to = a + pick;
+          break;
+        }
+        pick -= b - a;
+      }
       if (Math.abs(to - x) < 40) return lookAround();
       const seconds = Math.abs(to - x) / (SPEED * innerWidth);
       face(to > x);
@@ -396,19 +415,34 @@
       return seconds * 1000;
     }
 
-    // A track from his middle at `from` to `to`, drawn out as he walks (scaleX, in step with the walker).
+    // A furrow in the snow from his middle at `from` to `to`, opened in step with the walk by a window sliding
+    // over it (transforms only, cheap on the Echo Show); it stays a while after he stops, then fades.
     function trail(from, to, seconds) {
-      const half = byId("snowman").offsetWidth / 2,
-        el = document.createElement("div");
-      el.className = "snow-trail";
-      el.style.left = `${Math.min(from, to) + half * 0.6}px`;
-      el.style.width = `${Math.abs(to - from) + half * 0.8}px`;
-      el.style.transformOrigin = to > from ? "left" : "right";
-      el.style.transition = `transform ${seconds}s ${EASE}, opacity 4s ease-in ${seconds + 6}s`;
-      byId("snowmanSpot").prepend(el);
-      void el.offsetWidth; // start from scaleX(0)
-      el.classList.add("drawn", "faded");
-      el.addEventListener("transitionend", (e) => e.propertyName === "opacity" && el.remove());
+      const center = byId("snowman").offsetWidth / 2,
+        track = document.createElement("div");
+      track.className = "snow-trail";
+      track.style.left = `${Math.min(from, to) + center}px`;
+      track.style.width = `${Math.abs(to - from)}px`;
+      track.style.setProperty("--from", to > from ? "-100%" : "100%");
+      track.style.animationDuration = `${seconds}s, 3s`;
+      track.style.animationDelay = `0s, ${seconds + 6}s`;
+      track.innerHTML = `<i style="animation-duration:${seconds}s">${furrow(Math.abs(to - from))}</i>`;
+      byId("snowmanSpot").prepend(track);
+      setTimeout(() => track.remove(), (seconds + 9) * 1000);
+    }
+
+    // The furrow drawn once per walk, `width` px long and 16 high: a groove under a rim of pushed-up snow
+    // with lumps at random, so no two look alike.
+    function furrow(width) {
+      let rim = "M0 9";
+      for (let x = 0; x < width;) {
+        const step = 5 + Math.random() * 7;
+        rim += ` Q${(x + step / 2).toFixed(1)} ${(7 - Math.random() * 4.5).toFixed(1)} ${(x += step).toFixed(1)} 8.5`;
+      }
+      return `<svg width="${width}" height="16" viewBox="0 0 ${width} 16" aria-hidden="true">
+        <path d="M0 9 L${width} 9 L${width} 12 Q${width / 2} 16 0 12 Z" fill="#0e1a30" fill-opacity="0.4"/>
+        <path d="${rim} L${width} 10 L0 10 Z" fill="#eef4ff" fill-opacity="0.6"/>
+      </svg>`;
     }
 
     // Stops a walk where he is (to be held, or to dance).
