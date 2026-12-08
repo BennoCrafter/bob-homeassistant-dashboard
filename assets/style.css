@@ -1500,6 +1500,110 @@ body:not([data-view="home"]) .snowman-spot {
   height: 19vh;
   aspect-ratio: 26 / 42;
 }
+/* Wandering (views/winter.js): the walker moves him along the hill, .snow-facing turns him round */
+.snow-facing {
+  transition: transform 0.25s ease;
+}
+.snow-facing.right {
+  transform: scaleX(-1); /* the drawing looks left */
+}
+.snow-walker.far .snow-bubble {
+  left: auto;
+  right: 2vw;
+  border-radius: 18px 18px 4px 18px;
+  transform-origin: 100% 100%;
+}
+.snowman.walking svg {
+  animation: snowman-waddle 0.45s ease-in-out infinite alternate;
+}
+@keyframes snowman-waddle {
+  from {
+    transform: rotate(-4deg);
+  }
+  to {
+    transform: rotate(4deg) translateY(-3%);
+  }
+}
+.snowman .arm-wave {
+  transform-box: fill-box;
+  transform-origin: 100% 100%;
+}
+.snowman .arm-throw {
+  transform-box: fill-box;
+  transform-origin: 0 100%;
+}
+.snowman.wave .arm-wave {
+  animation: snowman-wave 1.4s ease-in-out;
+}
+@keyframes snowman-wave {
+  15%,
+  45%,
+  75% {
+    transform: rotate(30deg);
+  }
+  30%,
+  60%,
+  90% {
+    transform: rotate(-8deg);
+  }
+}
+/* Winds back, then over the top towards where he looks; the ball leaves at 55% */
+.snowman.throw .arm-throw {
+  animation: snowman-throw-arm 0.8s ease-in-out;
+}
+.snowman.throw svg {
+  animation: snowman-throw 0.8s ease-in-out;
+}
+@keyframes snowman-throw-arm {
+  40% {
+    transform: rotate(35deg);
+  }
+  55% {
+    transform: rotate(-120deg);
+  }
+}
+@keyframes snowman-throw {
+  40% {
+    transform: rotate(5deg);
+  }
+  60% {
+    transform: rotate(-7deg);
+  }
+}
+/* A snowball's arc: across at an even pace (outside), up and down (inside) */
+.snowball {
+  position: fixed;
+  z-index: var(--z-snow);
+  pointer-events: none;
+  animation: snowball-across 0.9s linear forwards;
+}
+.snowball i {
+  display: block;
+  width: 3.4vh;
+  height: 3.4vh;
+  margin: -1.7vh 0 0 -1.7vh;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff 30%, #c4d6ef);
+  box-shadow: 0 0 0 1px rgba(51, 77, 115, 0.3); /* reads as a ball, not a flake */
+  animation: snowball-arc 0.9s forwards;
+}
+@keyframes snowball-across {
+  to {
+    transform: translateX(var(--dx));
+  }
+}
+@keyframes snowball-arc {
+  from {
+    animation-timing-function: cubic-bezier(0.3, 0.7, 0.6, 1);
+  }
+  40% {
+    transform: translateY(-12vh);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.5);
+  }
+  to {
+    transform: translateY(var(--dy));
+  }
+}
 .snowman svg {
   display: block;
   width: 100%;

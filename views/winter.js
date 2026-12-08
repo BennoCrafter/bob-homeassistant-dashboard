@@ -17,6 +17,7 @@
     antler: "#e0bf8f",
     gold: "#ffcc59",
     present: "#5c9e7a",
+    twig: "#6b4630",
   };
   const REAL_SNOW = ["snowy", "snowy-rainy"];
 
@@ -79,6 +80,10 @@
       <defs><linearGradient id="snowmanSnow" x1="0" y1="0" x2="1" y2="1">
         <stop offset="0" stop-color="${p.snow}"/><stop offset="1" stop-color="${p.snowShade}"/></linearGradient></defs>
       <g class="sway"><g transform="translate(0 8)">
+        <g fill="none" stroke="${p.twig}" stroke-width="1.1" stroke-linecap="round">
+          <path class="arm-wave" d="M4 16 L-3 10 M-0.6 12 L-2.8 14.2 M-1.2 11.5 L-1.6 8.6"/>
+          <path class="arm-throw" d="M22 16 L29 10 M26.6 12 L28.8 14.2 M27.2 11.5 L27.6 8.6"/>
+        </g>
         <ellipse cx="13" cy="22.5" rx="11" ry="9.5" fill="url(#snowmanSnow)" stroke="${p.outline}" stroke-width="0.6"/>
         <ellipse cx="13" cy="8" rx="7.5" ry="7" fill="url(#snowmanSnow)" stroke="${p.outline}" stroke-width="0.6"/>
         <ellipse class="eye" cx="10" cy="7.1" rx="1" ry="1.1" fill="${p.ink}"/>
@@ -142,11 +147,15 @@
         <canvas class="snowfall" id="snowfall" aria-hidden="true"></canvas>
         <div class="snowman-spot" id="snowmanSpot">
           <div class="xmas-tree eve-only">${treeSvg()}</div>
-          <div class="snow-bubble glass" id="snowBubble" aria-live="polite"></div>
-          <svg class="charge-ring" viewBox="0 0 100 24" aria-hidden="true">
-            <ellipse cx="50" cy="12" rx="46" ry="9" pathLength="1"/>
-          </svg>
-          <button class="snowman" id="snowman" type="button">${snowmanSvg()}</button>
+          <div class="snow-walker" id="snowWalker">
+            <div class="snow-bubble glass" id="snowBubble" aria-live="polite"></div>
+            <svg class="charge-ring" viewBox="0 0 100 24" aria-hidden="true">
+              <ellipse cx="50" cy="12" rx="46" ry="9" pathLength="1"/>
+            </svg>
+            <div class="snow-facing" id="snowFacing">
+              <button class="snowman" id="snowman" type="button">${snowmanSvg()}</button>
+            </div>
+          </div>
         </div>
         <div class="greeting glass" id="greeting" aria-hidden="true"></div>`,
     },
@@ -195,6 +204,7 @@
     document.documentElement.classList.toggle("christmas-eve", on && now.getMonth() === 11 && now.getDate() === 24);
     lights.update();
     snow.run(on && !reducedMotion.matches);
+    wander.run(on);
     clearTimeout(sleighTimer);
     if (on) scheduleSleigh();
   }
@@ -256,7 +266,7 @@
   }
 
   /* ---------- Snowman tricks ---------- */
-  const TRICKS = ["hop", "tipHat", "tossHat", "flurry", "sleigh", "countdown", "chat"];
+  const TRICKS = ["hop", "tipHat", "tossHat", "flurry", "sleigh", "countdown", "chat", "throw", "wave"];
   let lastTrick = null,
     bubbleTimer;
 
@@ -277,6 +287,8 @@
       flySleigh();
     }
     if (trick === "countdown") say(seasonGreeting());
+    if (trick === "throw") wander.throwBall();
+    if (trick === "wave") animate(byId("snowman"), "wave");
     if (trick === "chat") {
       const lines = document.documentElement.classList.contains("real-snow") ? [view.t.realSnow] : view.t.chat;
       say(lines[Math.floor(Math.random() * lines.length)]);
@@ -310,6 +322,120 @@
     return view.t.daysLeft(Math.round((eve - today) / 86400000));
   }
 
+  /* ---------- Wandering, like a desktop pet ---------- */
+  // Every few seconds on the home view he walks somewhere along the hill, throws a snowball, waves or looks
+  // around. All of it is CSS transforms on his wrappers (cheap on the Echo Show); x is his offset in px.
+  const wander = (() => {
+    const SPEED = 0.07; // of the screen width per second
+    let timer,
+      walkTimer,
+      x = 0,
+      facingRight = false; // the drawing looks left
+
+    function run(on) {
+      clearTimeout(timer);
+      halt();
+      if (on && !reducedMotion.matches) timer = setTimeout(next, 4000);
+    }
+
+    function next() {
+      let wait = 3000;
+      const idle =
+        musicOn ||
+        document.hidden ||
+        document.body.dataset.view !== "home" ||
+        byId("snowman").classList.contains("charging");
+      if (!idle) {
+        const roll = Math.random();
+        if (roll < 0.45) wait += walk();
+        else if (roll < 0.7) wait += throwBall();
+        else if (roll < 0.8) wait += (animate(byId("snowman"), "wave"), 1400);
+        else if (roll < 0.9) wait += lookAround();
+        else wait += (animate(byId("snowman"), "hop"), 600);
+      }
+      timer = setTimeout(next, wait + Math.random() * 6000);
+    }
+
+    // How far right he may go: up to the nav, or to cards that reach down beside him.
+    function maxX() {
+      const spot = byId("snowmanSpot").getBoundingClientRect();
+      let right = byId("nav").getBoundingClientRect().left;
+      for (const el of [byId("openCards"), byId("badge")]) {
+        const box = el.getBoundingClientRect();
+        if (box.width && box.bottom > spot.top) right = Math.min(right, box.left);
+      }
+      return Math.max(0, right - spot.left - byId("snowman").offsetWidth - 16);
+    }
+
+    function face(right) {
+      facingRight = right;
+      byId("snowFacing").classList.toggle("right", right);
+    }
+
+    function place(to, seconds = 0) {
+      x = to;
+      const walker = byId("snowWalker");
+      walker.style.transition = seconds ? `transform ${seconds}s linear` : "none";
+      walker.style.transform = `translateX(${to}px)`;
+      walker.classList.toggle("far", to > innerWidth / 2); // the bubble opens to his left
+    }
+
+    // Returns how long it takes, in ms.
+    function walk() {
+      const max = maxX();
+      const to = Math.random() * max;
+      if (Math.abs(to - x) < 40) return lookAround();
+      const seconds = Math.abs(to - x) / (SPEED * innerWidth);
+      face(to > x);
+      byId("snowman").classList.add("walking");
+      place(to, seconds);
+      walkTimer = setTimeout(() => byId("snowman").classList.remove("walking"), seconds * 1000);
+      return seconds * 1000;
+    }
+
+    // Stops a walk where he is (to be held, or to dance).
+    function halt() {
+      clearTimeout(walkTimer);
+      const snowman = byId("snowman");
+      if (!snowman.classList.contains("walking")) return;
+      snowman.classList.remove("walking");
+      place(new DOMMatrix(getComputedStyle(byId("snowWalker")).transform).m41);
+    }
+
+    function lookAround() {
+      const was = facingRight;
+      face(!was);
+      setTimeout(() => face(was), 1000);
+      return 1600;
+    }
+
+    // Towards the open side; the ball flies in an arc and bursts into flakes where it lands.
+    function throwBall() {
+      halt();
+      face(x < maxX() / 2);
+      animate(byId("snowman"), "throw");
+      setTimeout(() => {
+        const box = byId("snowman").getBoundingClientRect();
+        const dir = facingRight ? 1 : -1;
+        const from = { x: box.left + box.width * (0.5 + dir * 0.3), y: box.top + box.height * 0.2 };
+        const dx = dir * (0.15 + Math.random() * 0.2) * innerWidth,
+          dy = box.bottom - 4 - from.y;
+        const ball = spark("snowball", from.x, from.y);
+        ball.style.setProperty("--dx", `${dx}px`);
+        ball.style.setProperty("--dy", `${dy}px`);
+        ball.innerHTML = "<i></i>";
+        ball.addEventListener(
+          "animationend",
+          () => from.x + dx > 0 && from.x + dx < innerWidth && snow.burst(from.x + dx, from.y + dy, 14),
+          { once: true },
+        );
+      }, 440); // the arm comes over at 55% of .throw
+      return 1800;
+    }
+
+    return { run, halt, throwBall };
+  })();
+
   /* ---------- Secret: hold to charge ---------- */
   // A tap does a trick. Held past HOLD_START he charges up for CHARGE_TIME;
   // let go early and he shakes it off, hold to the end and the music toggles.
@@ -324,6 +450,7 @@
       if (press) return;
       button.setPointerCapture(e.pointerId);
       press = { id: e.pointerId, startedAt: performance.now(), charging: false, done: false };
+      wander.halt(); // stops where he is to be held
       music.unlock(); // the in-page music box needs a user gesture to make sound
       requestAnimationFrame(function tick() {
         if (!press || press.done) return;
@@ -370,6 +497,7 @@
   function toggleMusic() {
     musicOn = !musicOn;
     document.documentElement.classList.toggle("music-on", musicOn);
+    wander.halt(); // he dances on the spot
     lights.update();
     if (musicOn) {
       say(view.t.musicOn);
@@ -703,8 +831,8 @@
     }
 
     // A handful of flakes thrown up from (x, y) that fall back down.
-    function burst(x, y) {
-      for (let i = 0; i < 40; i++) {
+    function burst(x, y, count = 40) {
+      for (let i = 0; i < count; i++) {
         const flake = newFlake(y);
         Object.assign(flake, { x, vx: (Math.random() - 0.5) * 320, vy: -120 - Math.random() * 220 });
         bursts.push(flake);
