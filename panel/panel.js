@@ -277,7 +277,16 @@ const panel = (() => {
   const PAGES = [];
   // A block after a section's settings: { demo: () => element }
   const SECTION_EXTRAS = {};
-  const allPages = () => [...PAGES.filter((p) => p.top), ...sectionPages(), ...PAGES.filter((p) => !p.top)];
+  // The sidebar in three areas under small headings; a page not listed goes last
+  const AREAS = [
+    ["setup", ["connection", "general"]],
+    ["dashboard", ["start", "nav", "sensors", "actions", "weather", "alarm", "winter"]],
+    ["system", ["dashboards", "demo", "about"]],
+  ];
+  const ORDER = AREAS.flatMap(([area, ids]) => ids.map((id) => [id, area]));
+  const rank = (p) => (ORDER.findIndex(([id]) => id === p.id) + ORDER.length + 1) % (ORDER.length + 1);
+  const areaOf = (p) => ORDER.find(([id]) => id === p.id)?.[1];
+  const allPages = () => [...PAGES, ...sectionPages()].sort((a, b) => rank(a) - rank(b));
 
   let checks = []; // [item, warning element] for the settings on screen with a check()
 
@@ -339,16 +348,16 @@ const panel = (() => {
   }
 
   const SECTION_ICONS = {
-    connection: "lan-connect",
+    connection: "home-assistant",
+    general: "tune-variant",
     start: "view-dashboard-edit",
     sensors: "door",
-    home: "home",
+    weather: "weather-partly-cloudy",
     nav: "gesture-tap-button",
     actions: "toggle-switch-outline",
     alarm: "alarm",
     winter: "pine-tree",
     demo: "flask-outline",
-    panel: "lock-outline",
   };
 
   // A live preview beside a group's block (panel/livepreview.js). It shows the group's values as
@@ -458,18 +467,22 @@ const panel = (() => {
     document.getElementById("discard").textContent = T.discard;
     document.getElementById("unsavedText").textContent = T.unsaved;
     document.getElementById("side").replaceChildren(
-      ...pages.map((p) => {
-        const active = p.id === current?.id;
-        const link = el("a", { href: `#${p.id}`, className: active ? "active" : "" }, p.icon && mdi(p.icon), p.label());
-        if (!p.subs) return link;
-        return el(
-          "div.side-group",
-          {},
-          link,
-          active && p.subs.map((sub) => el("a.sub", { href: `#${sub.id}` }, sub.label())),
-        );
+      ...pages.flatMap((p, i) => {
+        const heading = areaOf(p) !== areaOf(pages[i - 1] || {}) && areaOf(p);
+        return heading ? [el("h4.side-heading", {}, T.areas[heading]), sideLink(p)] : [sideLink(p)];
       }),
     );
+    function sideLink(p) {
+      const active = p.id === current?.id;
+      const link = el("a", { href: `#${p.id}`, className: active ? "active" : "" }, p.icon && mdi(p.icon), p.label());
+      if (!p.subs) return link;
+      return el(
+        "div.side-group",
+        {},
+        link,
+        active && p.subs.map((sub) => el("a.sub", { href: `#${sub.id}` }, sub.label())),
+      );
+    }
     // In the narrow top bar's scrolling row, bring the current tab into view
     const side = document.getElementById("side");
     const tab = side.querySelector("a.active");

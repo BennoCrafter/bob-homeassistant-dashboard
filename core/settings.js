@@ -42,7 +42,10 @@ const settings = (() => {
     section("connection", [
       setting("HA_URL", "", { placeholder: "http://192.168.1.10:8123" }),
       setting("TOKEN", "", { secret: true }),
+    ]),
+    section("general", [
       setting("LOCALE", "en-US", { type: "locale" }),
+      setting("PANEL_PASSWORD", "", { secret: true }),
     ]),
     section("sensors", [
       group("list", [
@@ -95,30 +98,29 @@ const settings = (() => {
         ),
       ]),
     ]),
-    section("home", [
-      group("weather", [
-        setting("WEATHER", "weather.forecast_home", entity("weather")),
-        setting("LOCATION", ""),
-        setting("FORECAST_DAYS", 6, { min: 1, max: 10 }),
-        setting("RETURN_HOME_AFTER", 30, { unit: "s", min: 0, max: 3600 }),
-      ]),
-      group("background", [setting("BACKGROUND", { selected: "", list: [] }, { type: "backgrounds" })]),
+    section("weather", [
+      setting("WEATHER", "weather.forecast_home", entity("weather")),
+      setting("LOCATION", ""),
+      setting("FORECAST_DAYS", 6, { min: 1, max: 10 }),
     ]),
     // The home view's items: order, shown, size (zoom) and alignment; position of the whole block
     section("start", [
-      setting(
-        "HOME_LAYOUT",
-        {
-          position: "auto",
-          items: ["clock", "date", "alarm", "weather", "badge"].map((id) => ({
-            id,
-            show: true,
-            size: 1,
-            align: "center",
-          })),
-        },
-        { type: "home" },
-      ),
+      group("layout", [
+        setting(
+          "HOME_LAYOUT",
+          {
+            position: "auto",
+            items: ["clock", "date", "alarm", "weather", "badge"].map((id) => ({
+              id,
+              show: true,
+              size: 1,
+              align: "center",
+            })),
+          },
+          { type: "home" },
+        ),
+      ]),
+      group("background", [setting("BACKGROUND", { selected: "", list: [] }, { type: "backgrounds" })]),
     ]),
     section("nav", [
       setting(
@@ -139,6 +141,7 @@ const settings = (() => {
           ],
         },
       ),
+      setting("RETURN_HOME_AFTER", 30, { unit: "s", min: 0, max: 3600 }),
     ]),
     section("actions", [
       setting("ACTIONS", [], {
@@ -284,7 +287,6 @@ const settings = (() => {
       setting("DEMO.ALARM", "", { placeholder: "07:30" }),
       setting("DEMO.RINGING", false),
     ]),
-    section("panel", [setting("PANEL_PASSWORD", "", { secret: true })]),
   ];
 
   const saved = typeof SAVED_SETTINGS === "undefined" ? null : SAVED_SETTINGS;
