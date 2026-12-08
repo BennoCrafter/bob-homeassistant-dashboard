@@ -67,7 +67,12 @@
         row(
           T().feedback,
           T().feedbackHelp,
-          el("a.btn", { href: issue, target: "_blank", rel: "noopener" }, mdi("message-alert-outline"), T().feedbackButton),
+          el(
+            "a.btn",
+            { href: issue, target: "_blank", rel: "noopener" },
+            mdi("message-alert-outline"),
+            T().feedbackButton,
+          ),
         ),
         row(
           T().debug,

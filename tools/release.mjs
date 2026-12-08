@@ -38,7 +38,10 @@ const HEAD = "# Changelog\n\n";
 const old = existsSync("CHANGELOG.md") ? readFileSync("CHANGELOG.md", "utf8").replace(HEAD, "") : "";
 writeFileSync("CHANGELOG.md", HEAD + section + (old ? `\n${old}` : ""));
 // Only the version line, so the file keeps its formatting
-writeFileSync("package.json", readFileSync("package.json", "utf8").replace(/"version": "[^"]+"/, `"version": "${version}"`));
+writeFileSync(
+  "package.json",
+  readFileSync("package.json", "utf8").replace(/"version": "[^"]+"/, `"version": "${version}"`),
+);
 
 const rl = createInterface({ input: process.stdin, output: process.stdout });
 await rl.question(`CHANGELOG.md has v${version}. Edit it if you like, then press Enter to commit and tag. `);
