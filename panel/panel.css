@@ -1722,9 +1722,9 @@ html:has(.modal.wizard.page[open]) {
 }
 .setup-logo {
   display: block;
-  width: 64px;
-  height: 64px;
-  margin: 2px 0 14px;
+  width: 84px; /* the icon keeps macOS's transparent margin (100 of 1024): the tile itself is ~68px */
+  height: 84px;
+  margin: -6px 0 8px -8px;
 }
 .lang-list {
   display: grid;

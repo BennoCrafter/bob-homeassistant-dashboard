@@ -1,15 +1,72 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
-  <!-- The app's mark: a home drawn as a line, holding the dashboard's tiles, one of them lit -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- The app icon: an Echo Show 5 showing a home with its window lit, at night (macOS icon grid) -->
   <defs>
-    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#4a5878"/>
-      <stop offset="1" stop-color="#323d56"/>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4f73c9"/>
+      <stop offset="0.55" stop-color="#2c4590"/>
+      <stop offset="1" stop-color="#1a2758"/>
     </linearGradient>
+    <radialGradient id="bgLight" cx="0.3" cy="0.12" r="0.75">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4a505c"/>
+      <stop offset="0.06" stop-color="#2a2e37"/>
+      <stop offset="1" stop-color="#16181e"/>
+    </linearGradient>
+    <linearGradient id="screen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#28457e"/>
+      <stop offset="0.6" stop-color="#172b55"/>
+      <stop offset="1" stop-color="#0f1d3d"/>
+    </linearGradient>
+    <radialGradient id="warm" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ffd27d" stop-opacity="0.85"/>
+      <stop offset="0.45" stop-color="#ffb347" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#ffb347" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="window" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe1a1"/>
+      <stop offset="1" stop-color="#ffae3d"/>
+    </linearGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="22"/>
+    </filter>
+    <clipPath id="screenClip"><rect x="256" y="334" width="488" height="356" rx="24"/></clipPath>
   </defs>
-  <path d="M64 2C16 2 2 16 2 64s14 62 62 62 62-14 62-62S112 2 64 2Z" fill="url(#tile)"/>
-  <path d="M28 60 L64 30 L100 60 V98 H28 Z" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round"/>
-  <rect x="47" y="58" width="15" height="15" rx="4" fill="#8f9bb8"/>
-  <rect x="66" y="58" width="15" height="15" rx="4" fill="#8f9bb8"/>
-  <rect x="47" y="77" width="15" height="15" rx="4" fill="#8f9bb8"/>
-  <rect x="66" y="77" width="15" height="15" rx="4" fill="#38bdf8"/>
+
+  <!-- tile (macOS grid: 824 body, 100 margin) -->
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#bg)"/>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#bgLight)"/>
+  <rect x="101" y="101" width="822" height="822" rx="184" fill="none" stroke="#ffffff" stroke-opacity="0.12" stroke-width="2"/>
+
+  <g transform="translate(12 0)"> <!-- the device, centred on the tile -->
+  <!-- shadow on the "table" -->
+  <ellipse cx="500" cy="742" rx="330" ry="38" fill="#070b1c" opacity="0.55" filter="url(#shadow)"/>
+
+  <!-- front face -->
+  <rect x="222" y="300" width="556" height="424" rx="54" fill="url(#body)"/>
+  <rect x="223" y="301" width="554" height="422" rx="53" fill="none" stroke="#ffffff" stroke-opacity="0.14" stroke-width="2"/>
+  <!-- camera -->
+  <circle cx="712" cy="318" r="6" fill="#0a0b0e"/>
+  <circle cx="710" cy="316" r="2" fill="#5b6b8c"/>
+
+  <!-- screen -->
+  <rect x="256" y="334" width="488" height="356" rx="24" fill="url(#screen)"/>
+  <g clip-path="url(#screenClip)"><g transform="translate(0 50)">
+    <!-- moon -->
+    <circle cx="660" cy="396" r="24" fill="#f3f0e6"/>
+    <circle cx="672" cy="388" r="22" fill="#203a6e"/>
+    <!-- ground -->
+    <path d="M256 650 C380 632 520 656 744 634 V690 H256 Z" fill="#101f40"/>
+    <!-- house, its window lit -->
+    <circle cx="500" cy="520" r="95" fill="url(#warm)"/>
+    <path d="M436 512 L500 458 L564 512 V580 Q564 588 556 588 H444 Q436 588 436 580 Z" fill="#eef2fb"/>
+    <path d="M424 518 L500 452 L576 518" fill="none" stroke="#ffffff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="474" y="514" width="52" height="46" rx="8" fill="url(#window)"/>
+    </g>
+  </g>
+  <!-- screen edge -->
+  <rect x="256" y="334" width="488" height="356" rx="24" fill="none" stroke="#000" stroke-opacity="0.4" stroke-width="3"/>
+  </g>
 </svg>
