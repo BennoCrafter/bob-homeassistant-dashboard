@@ -235,6 +235,20 @@ Nothing gets installed into the repo, which the server would otherwise serve.
 uploads, alarm). For the page, run `python3 server/server.py` with an empty `TOKEN` (demo
 mode) and open `/` and `/settings`.
 
+### Releasing
+
+```sh
+npm run release minor -- --dry-run   # what would go into CHANGELOG.md
+npm run release minor                # patch | minor | major | x.y.z
+git push origin HEAD vX.Y.Z          # as printed at the end
+```
+
+The script bumps `package.json`, adds the commit subjects since the last tag to
+`CHANGELOG.md` (edit them before pressing Enter), commits and tags. The pushed tag
+runs `.github/workflows/release.yml`: a GitHub release with that section, and the
+image `ghcr.io/bennocrafter/bob-homeassistant-dashboard:X.Y.Z` (and `:latest`). The
+panel's *About* page shows the version, the changelog and whether a newer release is out.
+
 ## License
 
 MIT, see [LICENSE](LICENSE).

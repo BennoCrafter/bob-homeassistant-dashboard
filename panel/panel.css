@@ -1499,6 +1499,31 @@ h1 {
   margin-top: 28px;
 }
 
+/* About (panel/about.js) */
+.about-version {
+  font-size: 1.2rem;
+  font-variant-numeric: tabular-nums;
+}
+.debug-info {
+  width: 100%;
+  margin-top: 4px;
+  font-family: ui-monospace, monospace;
+  font-size: 0.8rem;
+  resize: vertical;
+}
+.about-changelog {
+  margin-top: 32px;
+}
+.changelog h3 {
+  margin: 18px 0 6px;
+  font-size: 1rem;
+}
+.changelog ul {
+  margin: 0;
+  padding-left: 1.2em;
+  color: var(--muted);
+}
+
 /* ---------- Dashboard cards (panel/cards.js), the chooser and setup screen (choose.html) ---------- */
 .dash-cards {
   display: grid;

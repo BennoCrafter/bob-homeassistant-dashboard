@@ -1,12 +1,18 @@
 {
   "name": "bob-homeassistant-dashboard",
   "private": true,
-  "description": "Full-kiosk Home Assistant dashboard. No build step and no runtime dependencies; this file only pins the formatter.",
+  "version": "1.0.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/BennoCrafter/bob-homeassistant-dashboard"
+  },
+  "description": "Full-kiosk Home Assistant dashboard. No build step and no runtime dependencies; this file pins the dev tools and holds the version (panel: About).",
   "license": "MIT",
   "scripts": {
     "format": "npx --yes prettier@3.9.10 --write .",
     "format:check": "npx --yes prettier@3.9.10 --check .",
-    "perf:echo": "node tools/perf-echo.mjs"
+    "perf:echo": "node tools/perf-echo.mjs",
+    "release": "node tools/release.mjs"
   },
   "devDependencies": {
     "playwright": "1.65.2"
