@@ -250,6 +250,7 @@ nav a.active .mdi {
   padding: 3vh 2.6vw;
   overflow-y: auto;
   overflow-x: hidden;
+  touch-action: pan-y; /* a scroller doesn't take the viewport's: without it the WebView claims sideways swipes */
 }
 .panel h2 {
   margin: 0;
