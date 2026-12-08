@@ -1189,6 +1189,9 @@ h1 {
   flex: 1;
   min-width: 10em;
 }
+.no-ha-speaker > .help {
+  flex-basis: 100%;
+}
 .preview-btn {
   font-variant-numeric: tabular-nums;
 }

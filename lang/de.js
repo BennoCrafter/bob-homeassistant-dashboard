@@ -253,6 +253,7 @@ LANGS.de = {
       missing: "Erst Lautsprecher und Medium wählen.",
       failed: "Hat nicht gespielt:",
       noAnswer: "der Lautsprecher antwortet nicht.",
+      noHA: "Verbinde zuerst Home Assistant, um einen Lautsprecher zu wählen.",
     },
     choose: {
       title: "Welches Dashboard?",

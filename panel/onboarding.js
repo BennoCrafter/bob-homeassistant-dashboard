@@ -75,7 +75,9 @@
   }
 
   /* ---------- Wizard ---------- */
+  let goTo = null; // the open wizard's step switch: asked for again while open, it moves there
   function openWizard(index = 0) {
+    if (goTo) return goTo(index);
     const draft = { ...panel.values() };
     const dialog = el("dialog.modal.wizard");
     let step = index;
@@ -238,6 +240,7 @@
       remember(sessionStorage, STEP_KEY, step);
       draw(dir);
     }
+    goTo = (to) => go(to, to < step ? -1 : 1);
     function finish() {
       remember(localStorage, SKIP_KEY, "1");
       dialog.close();
@@ -272,6 +275,7 @@
     // Esc or Skip: closed for now; the banner stays until everything is set
     dialog.addEventListener("close", () => {
       remember(sessionStorage, STEP_KEY, null);
+      goTo = null;
       dialog.remove();
       panel.render();
     });

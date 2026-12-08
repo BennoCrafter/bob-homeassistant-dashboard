@@ -241,6 +241,7 @@ LANGS.en = {
       missing: "Pick a speaker and media first.",
       failed: "Didn't play:",
       noAnswer: "the speaker isn't answering.",
+      noHA: "Connect Home Assistant first to pick a speaker.",
     },
     choose: {
       title: "Which dashboard?",

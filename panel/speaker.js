@@ -56,6 +56,18 @@
   }
 
   CONTROLS.speaker = (item, value, onChange) => {
+    // Without Home Assistant there's no speaker to pick or play on (demo mode has none either)
+    if (!CONFIG.TOKEN) {
+      const input = CONTROLS.entity(item, value, onChange);
+      input.disabled = true;
+      return el(
+        "div.speaker-field.no-ha-speaker",
+        {},
+        input,
+        el("span.help", {}, mdi("lan-disconnect"), " ", T().noHA),
+        el("button.btn", { type: "button", onclick: () => panel.openWizard(1) }, panel.texts().noHASetUp),
+      );
+    }
     const preview = previewButton(async () => {
       const values = panel.values();
       return { player: values[item.key], volume: values[item.volumeKey], ...(await item.sound(values)) };
