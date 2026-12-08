@@ -83,6 +83,7 @@ const dash = (() => {
     const nav = byId("nav");
     nav.setAttribute("aria-label", i18n.viewsLabel);
     nav.innerHTML = CONFIG.NAV.map(navItemHtml).join("");
+    document.documentElement.style.setProperty("--nav-count", Math.max(CONFIG.NAV.length, 1));
     // A long press on the last item toggles the ?perf readout (no URL to edit on a kiosk)
     let holdTimer,
       held = false;
