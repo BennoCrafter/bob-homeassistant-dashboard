@@ -71,36 +71,34 @@ async function open(date, settle = 2500) {
   return () => page.frames().find((f) => f.url().includes("/echo/index.html"));
 }
 
-const taskSeconds = async () =>
-  (await cdp.send("Performance.getMetrics")).metrics.find((m) => m.name === "TaskDuration").value;
+const metrics = async () =>
+  Object.fromEntries((await cdp.send("Performance.getMetrics")).metrics.map((m) => [m.name, m.value]));
 
-// Frame times from requestAnimationFrame, plus how busy the main thread was
+// Watches without requestAnimationFrame: asking for frames would itself make Chrome restyle every running animation.
+// Main-thread frames ≈ style recalcs (each animated frame does one); long frames from the Long Animation Frames API.
 async function measure(frame) {
-  const busyBefore = await taskSeconds(),
+  const before = await metrics(),
     start = Date.now();
-  const deltas = await frame().evaluate(
+  const long = await frame().evaluate(
     (ms) =>
       new Promise((resolve) => {
-        const times = [];
-        const end = performance.now() + ms;
-        requestAnimationFrame(function tick(t) {
-          times.push(t);
-          if (t < end) requestAnimationFrame(tick);
-          else resolve(times.slice(1).map((t, i) => t - times[i]));
-        });
+        const durations = [];
+        const observer = new PerformanceObserver((list) =>
+          list.getEntries().forEach((e) => durations.push(e.duration)),
+        );
+        observer.observe({ type: "long-animation-frame" });
+        setTimeout(() => (observer.disconnect(), resolve(durations)), ms);
       }),
     SECONDS * 1000,
   );
-  const busy = (await taskSeconds()) - busyBefore,
+  const after = await metrics(),
     wall = (Date.now() - start) / 1000;
-  deltas.sort((a, b) => a - b);
-  const median = deltas[Math.floor(deltas.length / 2)],
-    p95 = deltas[Math.floor(deltas.length * 0.95)];
+  const frames = after.RecalcStyleCount - before.RecalcStyleCount;
   return {
-    fps: Math.round(1000 / median),
-    p95: Math.round(p95),
-    long: Math.round((100 * deltas.filter((d) => d > 50).length) / deltas.length),
-    busy: Math.round((100 * busy) / wall),
+    fps: Math.round(frames / wall),
+    longest: Math.round(Math.max(0, ...long)),
+    long: Math.round(long.length / wall),
+    busy: Math.round((100 * (after.TaskDuration - before.TaskDuration)) / wall),
   };
 }
 
@@ -125,8 +123,8 @@ async function swipe(direction) {
 
 const report = (name, r) =>
   console.log(
-    `${name.padEnd(10)} ${String(r.fps).padStart(3)} fps median  p95 ${String(r.p95).padStart(4)} ms  ` +
-      `long frames ${String(r.long).padStart(3)}%  main thread busy ${String(r.busy).padStart(3)}%`,
+    `${name.padEnd(10)} ${String(r.fps).padStart(3)} main-thread fps  main thread busy ${String(r.busy).padStart(3)}%  ` +
+      `frames over 50 ms ${r.long}/s (longest ${r.longest} ms)`,
   );
 
 console.log(`Echo Show 5 sim: 960×480 iframe, touch, CPU ${THROTTLE}× slower, ${SECONDS} s per run\n`);
