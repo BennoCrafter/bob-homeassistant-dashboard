@@ -1625,7 +1625,7 @@ body:not([data-view="home"]) .snowman-spot {
 }
 /* Wandering (views/winter.js): the walker moves him along the hill, .snow-facing turns him round */
 .snow-facing {
-  transition: transform 0.25s ease;
+  transition: transform 0.5s ease-in-out;
 }
 .snow-facing.right {
   transform: scaleX(-1); /* the drawing looks left */

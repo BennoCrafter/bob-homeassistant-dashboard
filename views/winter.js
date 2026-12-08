@@ -341,7 +341,7 @@
     }
 
     function next() {
-      let wait = 3000;
+      let wait = 8000; // calm: one thing, then a good pause
       const idle =
         musicOn ||
         document.hidden ||
@@ -355,7 +355,7 @@
         else if (roll < 0.9) wait += lookAround();
         else wait += (animate(byId("snowman"), "hop"), 600);
       }
-      timer = setTimeout(next, wait + Math.random() * 6000);
+      timer = setTimeout(next, wait + Math.random() * 12000);
     }
 
     // How far right he may go: up to the nav, or to cards that reach down beside him.
@@ -423,15 +423,17 @@
     function lookAround() {
       const was = facingRight;
       face(!was);
-      setTimeout(() => face(was), 1000);
-      return 1600;
+      setTimeout(() => face(was), 2500);
+      return 3500;
     }
 
-    // Towards the open side; the ball flies in an arc and bursts into flakes where it lands.
+    // Where he looks, or round to the open side; the ball flies in an arc and bursts into flakes where it lands.
     function throwBall() {
       halt();
-      face(x < maxX() / 2);
-      animate(byId("snowman"), "throw");
+      const room = facingRight ? maxX() - x : x; // keeps looking his way if the ball has room there
+      const turn = room < innerWidth * 0.15 ? 600 : 0; // turns round first (.snow-facing)
+      if (turn) face(!facingRight);
+      setTimeout(() => animate(byId("snowman"), "throw"), turn);
       setTimeout(() => {
         const box = byId("snowman").getBoundingClientRect();
         const dir = facingRight ? 1 : -1;
@@ -447,8 +449,8 @@
           () => from.x + dx > 0 && from.x + dx < innerWidth && snow.burst(from.x + dx, from.y + dy, 14),
           { once: true },
         );
-      }, 440); // the arm comes over at 55% of .throw
-      return 1800;
+      }, turn + 440); // the arm comes over at 55% of .throw
+      return turn + 1800;
     }
 
     return { run, halt, throwBall };
