@@ -455,6 +455,10 @@ const panel = (() => {
     const search = document.getElementById("search");
     const query = search.value.trim();
     const current = query ? null : pageFor(location.hash.slice(1));
+    // Another page slides in from where its sidebar link is: below the last one, or above it
+    const from = pages.findIndex((p) => p.id === shownPage),
+      to = pages.findIndex((p) => p.id === current?.id);
+    const slide = current && shownPage && current.id !== shownPage ? (to > from ? "from-below" : "from-above") : "";
     shownPage = current?.id;
     checks = [];
     document.documentElement.lang = lang;
@@ -490,7 +494,13 @@ const panel = (() => {
       side.scrollLeft +=
         tab.getBoundingClientRect().left - side.getBoundingClientRect().left - (side.clientWidth - tab.offsetWidth) / 2;
     search.placeholder = T.search;
-    document.getElementById("form").replaceChildren(current ? current.render() : renderSearch(query));
+    const form = document.getElementById("form");
+    form.replaceChildren(current ? current.render() : renderSearch(query));
+    if (slide) {
+      form.classList.remove("from-below", "from-above");
+      form.offsetWidth; // restart the animation
+      form.classList.add(slide);
+    }
     updateWarnings();
     watchGroups();
     dispatchEvent(new Event("panel-render")); // e.g. the First steps banner

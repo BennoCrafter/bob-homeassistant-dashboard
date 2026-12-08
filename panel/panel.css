@@ -16,6 +16,7 @@
 }
 html {
   min-height: 100%;
+  scrollbar-gutter: stable; /* short and long pages keep the same width */
   background:
     radial-gradient(ellipse 80% 60% at 0% 0%, rgba(182, 91, 51, 0.16), transparent 70%),
     radial-gradient(ellipse 70% 60% at 100% 100%, rgba(42, 167, 214, 0.08), transparent 70%),
@@ -1829,4 +1830,33 @@ h1 {
 }
 .demo-try > span {
   display: grid;
+}
+
+/* Switching pages: the new one slides in from its sidebar link's side; the area keeps its height */
+#form {
+  min-height: calc(100vh - 200px);
+}
+#form.from-below {
+  animation: page-in-below 0.28s cubic-bezier(0.2, 0.7, 0.3, 1) backwards; /* not after: a kept transform would unpin the sticky preview */
+}
+#form.from-above {
+  animation: page-in-above 0.28s cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
+}
+@keyframes page-in-below {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@keyframes page-in-above {
+  from {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #form.from-below,
+  #form.from-above {
+    animation: none;
+  }
 }
