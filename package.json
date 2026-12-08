@@ -5,6 +5,10 @@
   "license": "MIT",
   "scripts": {
     "format": "npx --yes prettier@3.9.10 --write .",
-    "format:check": "npx --yes prettier@3.9.10 --check ."
+    "format:check": "npx --yes prettier@3.9.10 --check .",
+    "perf:echo": "node tools/perf-echo.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.65.2"
   }
 }
