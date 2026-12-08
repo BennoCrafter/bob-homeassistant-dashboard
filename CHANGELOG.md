@@ -1,0 +1,166 @@
+# Changelog
+
+## v1.0.0 (2026-12-08)
+
+- Texts: no more sein/ihr/er pointing nowhere (Sein Text is Text des Hinweises, Ihr Text is Text der Schlafdauer, and the dashboard, sensor and demo help say what they mean), the same in English; the translation issue is written in the page's language
+- Logo: an Echo Show 5 showing a home with its window lit at night, macOS icon style (deep blue tile, soft light and shadow)
+- Setup: Show setup again has the first start's background too (no gutter strip), and the language cards end in Add your language, a GitHub issue to ask for one (or send it as a pull request)
+- perf-echo: hold the snowman only once he stands (taps go through him while he walks)
+- Settings sidebar stays put: the First steps banner moved into the content column and the sidebar sticks where it starts, so jumping to a sub-section no longer slides it up
+- Logo: a line house holding the dashboard's tiles, one lit, on a slate tile; also the favicon
+- Snowman: walks anywhere along the hill, crossing the cards (taps go through him while he walks) and stopping only where he covers none; his track is a furrow of pushed-up snow, lumpy at random, uncovered in step with him
+- Settings: pages slide in from their sidebar link's side, the scrollbar's room is kept so widths don't jump, the page area keeps its height
+- Onboarding: language first, then the name, with the new logo instead of the pine tree; the welcome screen uses the wizard's frame, so it and Show setup again look and size the same
+- Christmas tab: scenes as a full-width grid, the four animations as one setting shown as switch cards under it
+- Nav: buttons and gaps shrink with their number, so any count fits the screen height instead of running off it
+- Actions: garage doors and shutters (cover) open or close, lit while open, with their state under the name and a garage or shutter icon; a demo garage door
+- Settings sidebar: Setup, Dashboard and System headings; Home Assistant and General (language, password) apart, background on the start screen, weather on its own, Buttons is Navigation (with the return-home timer)
+- Show setup again: the same flow as a fresh start, welcome and name first (a new name renames this dashboard); wizard steps can be opened by id
+- Dashboards page: actions in rows by scope (new, this one, start over), coloured by how much they undo, help as tooltips
+- Snowman: calmer, 8–20 s between things, a slower turn, a longer look about, and he throws the way he looks unless there's no room (then turns first)
+- Snowman: walks gently (eases off and to a stop, leaning and bobbing) and leaves a fading track in the snow; arms inside his drawing so tapping him can't clip them; no idle sway or scarf flutter (stepped, they twitched)
+- Drop the style prototype from .dockerignore
+- Prettier on the About page, release script and README
+- Christmas scenes: five gouache paintings (village, forest with aurora, market, cozy window, fireplace) besides the classic night, or one per day; drawn once into a canvas, indoors snow and sleigh only behind the glass; smoke, flicker, aurora and stars as opt-in overlays
+- Snowman: wanders the hill like a desktop pet (walks to and fro up to the cards or nav, turns round, looks about) and throws snowballs that burst where they land, waves with his new twig arms; tap tricks include both
+- Versions: About page (version, update check, changelog, feedback issue, debug info), npm run release, and a tag workflow that makes the GitHub release and the GHCR image
+- Onboarding as one page: the welcome screen's name is step 1 and the steps go on full page (?setup), ending on a live preview with Open dashboard or Settings; Show setup again opens it too
+- Dashboards: show setup again, reset this one, and delete everything (each through its own panel, so passwords still count)
+- Speaker pickers: greyed out without Home Assistant, with why and a way to set it up (inside the wizard it steps back instead of opening a second one)
+- Backgrounds: four Christmas presets (Tannengrün, Glühwein, Candy Cane, Frost)
+- Nav: a long press on the last item toggles the ?perf readout
+- ?perf: frames per second and the longest frame, top left, to read how a device copes
+- Snow: flakes drawn from small cached images instead of stroking every crystal each frame
+- Christmas show: the sleigh's sparkle trail every 200 ms, measured inside a frame (from a 70 ms timer it forced a style pass each time); 24 burst stars instead of 46
+- Snowman and reindeer: their SVG animations step instead of gliding (inside an SVG they run on the main thread, smooth ones every frame), and the reindeer rest between flights
+- Fairy lights: each string's bulbs blink in 4 groups (one layer each, a marquee) instead of one animation per bulb; the ring round the clock stands still and the chase runs it round
+- perf-echo: real snow and music scenarios (snowman held until the music plays, sleigh flying with its sparkle trail)
+- Fairy lights: the ring round the clock turns in composited CSS transforms instead of being moved from JS every frame, and the bulbs blink in opacity only (fixed glow, no box-shadow repaints)
+- Snow: 20 fps and a quarter fewer flakes, with no frames asked for in between (each one restyled every running CSS animation on the Echo Show)
+- Panels: touch-action pan-y, so the Echo Show's WebView doesn't claim sideways swipes that start in a scrolling panel
+- perf-echo: measure without requestAnimationFrame (asking for frames made Chrome restyle every animation and skewed the load); main-thread fps from style recalcs, long frames from the Long Animation Frames API
+- tools/perf-echo.mjs: Echo Show 5 simulation (960×480 iframe, touch, CPU 10× slower) measuring frame rate, main-thread load and touch swipes through every view; npm run perf:echo
+- lang/de.js: Prettier
+- Panel: the sidebar's Doors & windows section is called Sensors, its first group Selection
+- Onboarding: without Home Assistant the sensors step says so, with a way back to its step and a Demo mode toggle that lists the demo sensors to pick; saving a token switches demo mode off again
+- Panel: plain styles for the choice cards, chips, dashboard cards and First steps banner (accent border and a radio dot, no gold, glow or bauble)
+- Server: drop the one-off move of the old default dashboard to zuhause
+- Onboarding: after the Home Assistant step the connection restarts in place instead of reloading the page, and the sensors step fills in once the states arrive, also when sensors were saved before
+- Panel: typing works again in the setup screen's and the new dashboard's name field (an onkeydown returning false cancelled every key)
+- Server: an old /settings/default/ bookmark goes to /settings/
+- Panel: without Home Assistant, Doors & windows says so with a button into its setup instead of listing demo sensors (the setup's sensors step too), and entity pickers offer none; a small Demo mode toggle brings the demo ones back to try it
+- Onboarding: First steps is a banner above the panel (dots, how many done, Einrichten or Weiter einrichten) instead of a sidebar page; the wizard uses the shared frame, slides between steps, has a quiet Skip and starts in the browser's language
+- Panel: the Dashboards page shows every dashboard as a card with a live preview; rename opens a modal like a new one, whose start is a choice of cards (a bauble marks it) with a chip per dashboard to copy; the name in the header switches dashboards; wizard modals share one fixed frame with step bars and a slide
+- Server: no special default dashboard any more (the old one moves to zuhause once); / and /settings open the only one, or a chooser with live previews, or with none a setup screen that makes the first one
+- Panel: the Link page is gone; a Demo link block on the Demo page builds demo links (sensors, open, sample alarm, ringing)
+- Alarm: the default sound is Antenne's Weihnachts-Hits instead of SWR3
+- Panel: a toggle's whole switch is clickable, with the pointer cursor
+- README: assistant, new dashboards, speaker previews
+- Panel: New dashboard opens a modal (name, then a copy of any dashboard or an empty start that opens the setup); the Dashboards page links the First steps
+- Onboarding: a wizard (language, Home Assistant with a connection test, door and window sensors suggested and ticked, alarm speaker with Probehören, the device link) opens while no token is saved and saves each step; a First steps checklist sits at the top of the sidebar until everything is set
+- Server: a new dashboard starts empty or as a copy of any dashboard
+- Panel: the alarm's home-screen style as cards with a live preview (alarm set), its texts update the preview as you type; previews now apply dotted settings like ALARM.HINT_STYLE
+- Panel speakers: one component for the alarm and Christmas speakers with Probehören (spinner while it loads, then Stop with the seconds left), ▶ per alarm sound, volume as slider plus a percent field that turns a playing preview up or down; previews play through the panel's own HA connection, the server's preview endpoint is gone
+- ha.play(): playing on a speaker (volume, shuffle, Music Assistant) in one place, used by the Christmas music
+- Panel: hidden rows no longer show up as "false" on the Dashboards and Link pages; the open dashboard is marked "ausgewählt"
+- Panels at /settings/<name>/ (the old /<name>/settings redirects there), /settings always lists the dashboards to pick from; the panel loads its files with a fresh ?v= and the pages aren't cached, so a browser never runs old panel code against a new server
+- Format
+- README: dashboards page, alarm preview and the alarm's look and texts
+- Alarm chip gets its own strip above the home screen's content, so it never covers the clock, whatever the screen or layout
+- Snowman sits a little further from the screen's edges, so his charge ring and its glow show whole on small screens
+- Weather forecast fits: one row of days on landscape screens (phones too), three per row in portrait
+- Alarm menu fits landscape screens (Echo Show 5 to 15, phones): time on the left, sounds on the right
+- Panel: Preview beside the alarm volume plays the alarm's sound on the speaker at that volume for 10 s, unsaved settings included
+- Alarm menu and ringing screen fade and scale in and out (none with reduced motion)
+- Snoozing shows on the home screen ("Snoozed · 07:39 (9 min)", text set in the panel) with a Stop button that ends the alarm
+- Alarm menu says when it rings next ("Rings tomorrow, in 7 h 30 min"), updated as you set the time; optionally the sleep time too, with its own {{sleep}} text
+- Alarm hint: a style setting (small card in the corner, the default; a quiet line under the clock; or an icon beside it) and a text with {{time}}, {{day}} and {{in}}
+- Snooze length is a setting (Alarm → Snooze, default 9 min)
+- Panel: a Dashboards page lists every dashboard and copies, renames or deletes this one; the title names the dashboard being edited
+- Several dashboards: each at /<name>/ with its own settings, password, alarm and backgrounds in data/dashboards/<name>/; bare / and /settings open ?dashboard=, else the browser's last one, else a chooser; API to copy, rename and delete one
+- Switch views with a trackpad's two-finger swipe (one view per gesture), a mouse's back/forward buttons and the arrow keys
+- Christmas greeting: Nunito in flat gold on an opaque card instead of the swash font's gradient on glass, sized so 'Frohe Weihnachten!' fits an Echo Show 5; the Eve greeting hides while it's up; the snowman's bubble wraps beside him instead of covering the weather
+- Demo mode: the snowman tells visitors to hold him, shortly after the page opens
+- In-page Christmas music loops, so a song file plays on like the stream does
+- Christmas music without a speaker: the page plays the stream link itself (the default Christmas hits station) instead of the Jingle Bells music box, which stays for other media or a stream that won't play
+- Panel fits narrow screens: live previews scale down instead of widening the page, and the section tabs sit in the sticky top bar (current one scrolled into view); open sensors show as name bubbles by default (new badge style 'cards', also for a single one)
+- Panel on narrow screens: section links stay on one line and scroll instead of widening the page; a section's block links are hidden there
+- Demo mode speaks the page's language: German names for the sample sensors, and sample action buttons (lights, coffee machine, good-night script) while ACTIONS is empty
+- Name cleanup: a regex that a word list can't express stays a regex (the toggle explains why) instead of being escaped again on every switch
+- Panel: unsaved check compares key by key, so settings.json's key order doesn't count as a change
+- Settings live only in data/settings.json (the panel): config.js and config.example.js are gone, an old config.js is no longer served; preview badge removed; sensor rows keep their place; the dashboard picks up a save within 2 s
+- Server code in server/: server.py, alarm.py and their tests
+- Backgrounds: live preview of the home screen on the background being edited; drag an image to move it, zoom by slider or wheel; the painted-scene thumbnail shows its sun; grain works (its texture's quotes broke the style attribute, and mid-grey noise left overlay unchanged)
+- Panel: Darstellung gets a live preview (demo sensors) that shows the hovered or chosen option; option cards are plain labels; links to a group scroll there
+- Start screen editor: rows follow the pointer and the others glide aside (mouse and touch, sliders no longer start a drag); live preview with sample sensors and alarm; reset to the default layout
+- Panel: glass pill header, sidebar links scroll smoothly and light their block up; 'Plakette' is now 'Offen-Anzeige'; name cleanup converts between words and regex; Apple Music warning for alarm sounds; shuffle at the row's end, wide link fields; one-line Music Assistant notes
+- Dashboard: open-sensors card stays hidden until states are in; sample alarm and ringing in demo mode (settings and ?alarm= / ?ring=1); one preview message for the panel's live previews
+- Start screen editor: reorder by dragging, show/hide, size and alignment per item, block position, live preview of unsaved changes; range sliders no longer snap their start value
+- Snowman: about a second of holding starts the music; speaker fields note whether it's a Music Assistant player
+- Panel: one page per tab, its groups as blocks the sidebar links jump to (highlighted while scrolling); sidebar scrolls on its own; fewer, bigger groups
+- Backgrounds: Timetable-style editor (patterns glow/aurora/orbs/linear, 2-5 colours, grain/softness/angle, live preview), 8 built-in presets, old backgrounds converted; soft shapes as gradients, no blur filters
+- Media: no media type fields (music suits links and streams); volume for the Christmas music; shuffle per alarm sound and for the Christmas music
+- Sensors: name cleanup as a comma list with a regex toggle; type per sensor, else editable name rules (Advanced), else HA's device class
+- Panel: sensor layout and badge style as option cards with sketches
+- Panel: unsaved-changes bar with Discard, Cmd/Ctrl+F searches, neutral sidebar highlight, rows slide in and ask before they collapse out; dropdown and icon picks work in Safari
+- Alarm: dashboard and panel use the server alarm (snooze button, speaker/volume/sounds/fallback settings); homeassistant/alarm.yaml and the HA helpers are gone
+- Alarm clock in server.py: rings daily via HA's REST API, snooze, fallback sound, ends on stop / speaker stop / 30 min; /api/alarm
+- Panel: sidebar tree, sections split into sub-pages; Actions get their own tab
+- LOCALE: one entry per translation file (Deutsch, English)
+- Panel: settings search, own dropdown and modal instead of the browser's, sidebar card with icons on a warm gradient; Open dashboard opens a new tab
+- Kiosk: one redraw per frame and none mid-swipe, no backdrop blur, cancelled swipes count; dark screen until the first states are in
+- Panel: Save button and Cmd/Ctrl+S instead of autosave; leaving with unsaved changes asks first
+- Panel: language follows LOCALE (no own switch); LOCALE is a dropdown of the locales each lang file lists
+- ha: pages subscribe with ha.on(event, fn) instead of passing every callback to ha.start()
+- Christmas music: Music Assistant players play through music_assistant.play_media (Apple Music playlist links work); the panel warns when a speaker can't play Apple Music; settings can declare check() warnings
+- Kiosk: no settings reload while the Christmas music plays; home skips the card layout when no sensor changed
+- Comments: keep only the why; short file headers, how-tos live in the README
+- README: links with options, demo setup, lang files, adding a setting with its texts
+- Links: ?view=, ?demo=1, ?sensors=N and ?open=N, and a link builder page in the panel
+- Demo: own settings section (force demo, fake sensors with type and start state, flip interval, weather, temperature). Fixes the weather condition names, which the weather page's texts had overwritten
+- Panel: wide sidebar layout, saves on leaving a field, German/English with a switch; its texts move to lang/*.js
+- Translations: every dashboard text in lang/en.js and lang/de.js, grouped by view; views read them as view.t
+- Home: formatting
+- Home: cards wrap to a second row before the count takes over; cards are reused, so closed ones fade out and the rest glide into place
+- README: settings panel, server.py, adding a setting
+- Backgrounds: gallery and editor in the panel (gradients, soft spots, grain, uploaded image with blur/darken/tint), drawn on the kiosk by core/background.js
+- Settings panel at /settings: a tab per section, built from core/settings.js, with entity, icon, list and per-sensor pickers fed live from Home Assistant
+- Settings: every setting declared once in core/settings.js; server.py (stdlib) stores the panel's values and backgrounds in ./data, kiosk reloads on save
+- Sensors: icons by device class (window, door, garage) everywhere instead of the lock; SENSOR_OPTIONS for a custom name/icon
+- Home: the card with the open count opens the sensor list
+- Home: weather button shows only CONFIG.LOCATION, not the entity's name
+- Home: always at least two cards (names shrink with an ellipsis), the bubble shows the open count like the badge
+- Sensors: detail and list rise in when they swap
+- Home: older open sensors that don't fit become a +N bubble on the last card, like the badge's
+- Clock: bolder (600)
+- Home: AM/PM hangs off the clock so the time stays centred; cards newest first with +N for the rest, clear of the snowman
+- Home: a card per open sensor (2+ open, if they fit in one row), the clock shrinking up with a FLIP glide; a card opens its sensor's detail. Tighter AM/PM gap
+- Winter: snow grows on one root clock, so caps never regrow on re-render or view switch
+- Clock: AM/PM as a small bold suffix, never wrapping
+- Christmas show: drop the snowstorm
+- Christmas show: stopping the music ends the show and fades the blizzard out
+- Fonts: Nunito for the dashboard, Berkshire Swash for the Christmas greeting
+- Christmas show: no screen shake, sleigh on its usual route, bigger lights with patterns and a ring around the clock, gold greeting on glass
+- Add ?date=DD-MM-YYYY to preview another day, keep query parameters on the cache-busting redirect
+- Document WINTER_MUSIC
+- Christmas mode: frozen tiles, snow caps that hug the buttons, secret Christmas show
+- Christmas mode: one drift per card resting on the edge, round caps on nav buttons
+- Christmas mode: darker snowy ground, it showed as a pale bar on the Echo Show
+- Christmas mode: snow falls behind the glass, thicker caps, idle snowman
+- Sensors: scale columns with the screen so big screens keep the names
+- Document the WINTER setting
+- Christmas mode: snow, night scene, sleigh and a snowman with tricks
+- Layering: name the stacking order, move the status pill off panel titles
+- Swipe: track follows the finger, snaps on flick or a fifth of the width
+- Sensors: show door/window groups instead of their members, list members in group detail
+- Docker: serve as its own website with nginx
+- README: developer guide for the new structure
+- Sensors view: replace nested ternaries with early returns
+- Format with Prettier
+- Add Prettier (via npx, nothing installed) and .editorconfig
+- Section style.css: tokens, base, layout, components, views, overlays
+- Make views self-contained: own markup and strings
+- Group globals into ui/entities/ha/demo/dash namespaces
+- Move sources into core/, views/ and assets/
+- Split render.js into views, add alarm clock and actions view
+- Add Home Assistant kiosk dashboard
