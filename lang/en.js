@@ -210,7 +210,8 @@ LANGS.en = {
         language: { title: "Language", intro: "For the dashboard and these settings." },
         connection: {
           title: "Home Assistant",
-          intro: "Its address and a long-lived access token (HA profile → Security → Long-lived tokens).",
+          intro:
+            "Home Assistant's address and a long-lived access token (HA profile → Security → Long-lived access tokens).",
         },
         sensors: {
           title: "Doors & windows",
@@ -253,6 +254,9 @@ LANGS.en = {
       languageIntro: "Pick your language. You can change it later in the settings.",
       nameTitle: "Your dashboard",
       addLanguage: "Add your language",
+      issueTitle: "Translation: ",
+      issueBody:
+        "Language:\n\nI can help translate: yes / no\n\n---\nThe texts are in lang/en.js; a translation is a copy of it as lang/<code>.js (a pull request is welcome).",
     },
     dashboards: {
       title: "Dashboards",
@@ -273,10 +277,10 @@ LANGS.en = {
       fromEmptyHelp: "With the step-by-step setup.",
       create: "Create",
       rename: "Rename",
-      renameHelp: "Its address changes too: update the link on its device.",
+      renameHelp: "The address changes too: update the link on the device.",
       renameButton: "Rename",
       delete: "Delete",
-      deleteHelp: "Removes its settings, alarm and backgrounds.",
+      deleteHelp: "Removes this dashboard's settings, alarm and backgrounds.",
       confirmDelete: (name) => `Delete dashboard "${name}" with all its settings?`,
       thisOne: (name) => `This dashboard: ${name}`,
       thisOneHelp: "Rename it, go through the setup again, or start it afresh.",
@@ -376,7 +380,7 @@ LANGS.en = {
       NAME_CLEAN_IS_REGEX: { label: "Regular expression", help: "Read the field above as a regular expression." },
       SENSOR_RULES: {
         label: "Type rules",
-        help: "A sensor's type: its own (Sensors) first, then the first rule whose text is in its name or id, then Home Assistant's, else door.",
+        help: "How a sensor's type is found: the one picked under Sensors first, then the first rule whose text is in the sensor's name or ID, then Home Assistant's, else door.",
       },
       "SENSOR_RULES.match": { label: "Name contains" },
       "SENSOR_RULES.type": { label: "Type", options: { door: "Door", window: "Window", garage_door: "Garage door" } },
@@ -385,7 +389,7 @@ LANGS.en = {
         options: {
           wide: "Open ones side by side above equal columns",
           grid: "Equal columns",
-          flow: "Each tile as wide as its text",
+          flow: "Tiles as wide as their text",
         },
       },
       BADGE_STYLE: {
@@ -442,7 +446,7 @@ LANGS.en = {
         options: { chip: "Small card in the corner", line: "Line under the clock", icon: "Icon beside the clock" },
       },
       "ALARM.HINT_TEXT": {
-        label: "Its text",
+        label: "Hint text",
         help: "{{time}} = alarm time, {{day}} = today/tomorrow, {{in}} = time left, e.g. 7 h 30 min. Not with the icon.",
       },
       "ALARM.SNOOZE_TEXT": {
@@ -451,7 +455,7 @@ LANGS.en = {
       },
       "ALARM.SLEEP": { label: "Sleep time", help: "The alarm menu shows how long you'd sleep if you went to bed now." },
       "ALARM.SLEEP_TEXT": {
-        label: "Its text",
+        label: "Sleep time text",
         help: '{{sleep}} = sleep time, {{time}} = alarm time. Empty = "Sleep: {{sleep}}".',
       },
       "ALARM.SOUNDS": {

@@ -88,7 +88,7 @@
       mdi("plus"),
       panel.texts().choose.addLanguage,
     );
-    languageRequestUrl().then(
+    languageRequestUrl(panel.texts().choose).then(
       (url) => (link.href = url),
       () => link.remove(),
     );

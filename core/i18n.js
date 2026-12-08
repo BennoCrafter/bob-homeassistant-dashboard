@@ -14,16 +14,15 @@ const { LANG, i18n, i18nFor, langOf, languageRequestUrl } = (() => {
     return LANGS[code] ? code : "en";
   };
   const lang = langOf(CONFIG.LOCALE);
-  // A new GitHub issue asking for a language (the repo from package.json), for the setup's "+" card
-  let request;
-  const languageRequestUrl = () =>
-    (request ||= fetch("/package.json")
+  // A new GitHub issue asking for a language (the repo from package.json), for the setup's "+" card;
+  // `texts`: the page's choose texts (issueTitle, issueBody), so it's written in the language shown
+  let repo;
+  const languageRequestUrl = (texts) =>
+    (repo ||= fetch("/package.json")
       .then((res) => res.json())
-      .then((pkg) => {
-        const repo = pkg.repository.url.replace(/^git\+/, "").replace(/\.git$/, "");
-        const body =
-          "Language:\n\nI can help translate: yes / no\n\n---\nThe texts are in lang/en.js; a translation is a copy of it as lang/<code>.js (a pull request is welcome).";
-        return `${repo}/issues/new?title=${encodeURIComponent("Translation: ")}&body=${encodeURIComponent(body)}`;
-      }));
+      .then((pkg) => pkg.repository.url.replace(/^git\+/, "").replace(/\.git$/, ""))).then(
+      (url) =>
+        `${url}/issues/new?title=${encodeURIComponent(texts.issueTitle)}&body=${encodeURIComponent(texts.issueBody)}`,
+    );
   return { LANG: lang, i18n: i18nFor(lang), i18nFor, langOf, languageRequestUrl };
 })();

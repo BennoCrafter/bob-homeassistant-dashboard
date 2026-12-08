@@ -147,7 +147,7 @@ LANGS.de = {
     leaveUnsaved: "Änderungen sind noch nicht gespeichert.",
     needsServer: "Braucht den Dashboard-Server",
     needsServerHelp:
-      "Die Einstellungen speichert server.py (das Docker-Setup, siehe README). Ohne ihn läuft das Dashboard nur im Demo-Modus.",
+      "Die Einstellungen speichert server.py (das Docker-Setup, siehe README). Ohne den Server läuft das Dashboard nur im Demo-Modus.",
     add: "Hinzufügen",
     up: "Nach oben",
     down: "Nach unten",
@@ -216,7 +216,8 @@ LANGS.de = {
         language: { title: "Sprache", intro: "Für das Dashboard und diese Einstellungen." },
         connection: {
           title: "Home Assistant",
-          intro: "Seine Adresse und ein langlebiger Zugriffstoken (HA-Profil → Sicherheit → Langlebige Token).",
+          intro:
+            "Die Adresse von Home Assistant und ein langlebiger Zugriffstoken (HA-Profil → Sicherheit → Langlebige Zugriffstoken).",
         },
         sensors: {
           title: "Türen & Fenster",
@@ -224,7 +225,7 @@ LANGS.de = {
         },
         speaker: {
           title: "Wecker-Lautsprecher",
-          intro: "Welcher Lautsprecher dich weckt. Hör probe, wie laut er ist.",
+          intro: "Der Lautsprecher, der dich weckt. Mit Probehören hörst du, wie laut er ist.",
         },
         done: {
           title: "Fertig",
@@ -265,11 +266,14 @@ LANGS.de = {
       languageIntro: "Wähle deine Sprache. Du kannst sie später in den Einstellungen ändern.",
       nameTitle: "Dein Dashboard",
       addLanguage: "Sprache hinzufügen",
+      issueTitle: "Übersetzung: ",
+      issueBody:
+        "Sprache:\n\nIch kann beim Übersetzen helfen: ja / nein\n\n---\nDie Texte stehen in lang/en.js; eine Übersetzung ist eine Kopie davon als lang/<code>.js (ein Pull Request ist willkommen).",
     },
     dashboards: {
       title: "Dashboards",
       intro:
-        "Mehrere Dashboards auf diesem Server, z. B. eins pro Echo, jedes mit eigenen Einstellungen, Passwort und Wecker. Jedes hat seine eigene Adresse.",
+        "Mehrere Dashboards auf diesem Server, z. B. eins pro Echo, jedes mit eigenen Einstellungen, eigenem Passwort, Wecker und eigener Adresse.",
       current: "ausgewählt",
       open: "Öffnen",
       settings: "Einstellungen",
@@ -277,7 +281,7 @@ LANGS.de = {
       copyHelp: "Für ein weiteres Gerät: als Kopie eines Dashboards oder leer, mit Einrichtung.",
       newTitle: "Neues Dashboard",
       name: "Name",
-      nameHelp: "Kleinbuchstaben, Ziffern und -, z. B. schlafzimmer. Er steht in der Adresse.",
+      nameHelp: "Kleinbuchstaben, Ziffern und -, z. B. schlafzimmer. Der Name steht in der Adresse.",
       taken: "Diesen Namen gibt es schon.",
       fromCopy: "Kopie von",
       fromCopyHelp: "Alle Einstellungen und Hintergründe; der Wecker ist zunächst aus.",
@@ -285,10 +289,10 @@ LANGS.de = {
       fromEmptyHelp: "Mit der Einrichtung Schritt für Schritt.",
       create: "Erstellen",
       rename: "Umbenennen",
-      renameHelp: "Seine Adresse ändert sich mit: den Link auf seinem Gerät anpassen.",
+      renameHelp: "Die Adresse ändert sich mit: den Link auf dem Gerät anpassen.",
       renameButton: "Umbenennen",
       delete: "Löschen",
-      deleteHelp: "Entfernt seine Einstellungen, seinen Wecker und seine Hintergründe.",
+      deleteHelp: "Entfernt die Einstellungen, den Wecker und die Hintergründe dieses Dashboards.",
       confirmDelete: (name) => `Dashboard „${name}“ mit allen Einstellungen löschen?`,
       thisOne: (name) => `Dieses Dashboard: ${name}`,
       thisOneHelp: "Umbenennen, die Einrichtung noch einmal durchgehen oder neu beginnen.",
@@ -303,7 +307,7 @@ LANGS.de = {
       deleteAllHelp: "Löscht alle Dashboards auf diesem Server und beginnt mit dem Willkommensbildschirm.",
       deleteAllButton: "Alles löschen",
       confirmDeleteAll: (count) =>
-        `Alle ${count} Dashboards mit ihren Einstellungen löschen? Das lässt sich nicht rückgängig machen.`,
+        `Alle ${count} Dashboards samt Einstellungen löschen? Das lässt sich nicht rückgängig machen.`,
       failed: "Hat nicht geklappt.",
     },
     about: {
@@ -395,7 +399,7 @@ LANGS.de = {
       NAME_CLEAN_IS_REGEX: { label: "Regulärer Ausdruck", help: "Das Feld oben als regulären Ausdruck lesen." },
       SENSOR_RULES: {
         label: "Typ-Regeln",
-        help: "Welcher Typ ein Sensor ist: zuerst sein eigener (Sensoren), dann die erste Regel, deren Text in seinem Namen oder seiner ID steht, dann der Typ aus Home Assistant, sonst Tür.",
+        help: "So wird der Typ eines Sensors bestimmt: zuerst der unter Sensoren gewählte, dann die erste Regel, deren Text im Namen oder in der ID vorkommt, dann der Typ aus Home Assistant, sonst Tür.",
       },
       "SENSOR_RULES.match": { label: "Name enthält" },
       "SENSOR_RULES.type": { label: "Typ", options: { door: "Tür", window: "Fenster", garage_door: "Garagentor" } },
@@ -404,7 +408,7 @@ LANGS.de = {
         options: {
           wide: "Offene nebeneinander über gleichen Spalten",
           grid: "Gleiche Spalten",
-          flow: "Jede Kachel so breit wie ihr Text",
+          flow: "Kacheln so breit wie der Text",
         },
       },
       BADGE_STYLE: {
@@ -454,14 +458,14 @@ LANGS.de = {
         help: "Wird am Lautsprecher gesetzt, bevor er spielt. Läuft Probehören, hörst du die Änderung sofort.",
       },
       "ALARM.FALLBACK": { label: "Ersatz-Ton", help: "Startet ein Ton nach 20 s nicht, spielt der erste." },
-      "ALARM.SNOOZE": { label: "Schlummern", help: "So lange wartet Schlummern, bevor er wieder klingelt." },
+      "ALARM.SNOOZE": { label: "Schlummern", help: "So lange dauert das Schlummern, bis der Wecker wieder klingelt." },
       "ALARM.HINT_STYLE": {
         label: "Wecker auf dem Startbildschirm",
         help: "Solange der Wecker an ist.",
         options: { chip: "Kleine Karte in der Ecke", line: "Zeile unter der Uhr", icon: "Symbol neben der Uhr" },
       },
       "ALARM.HINT_TEXT": {
-        label: "Sein Text",
+        label: "Text des Hinweises",
         help: "{{time}} = Weckzeit, {{day}} = heute/morgen, {{in}} = Zeit bis dahin, z. B. 7 h 30 min. Nicht beim Symbol.",
       },
       "ALARM.SNOOZE_TEXT": {
@@ -473,7 +477,7 @@ LANGS.de = {
         help: "Das Weckermenü zeigt, wie lange du schläfst, wenn du jetzt ins Bett gehst.",
       },
       "ALARM.SLEEP_TEXT": {
-        label: "Ihr Text",
+        label: "Text der Schlafdauer",
         help: "{{sleep}} = Schlafdauer, {{time}} = Weckzeit. Leer = „Schlaf: {{sleep}}“.",
       },
       "ALARM.SOUNDS": {
@@ -532,7 +536,7 @@ LANGS.de = {
       "DEMO.RINGING": { label: "Beispiel: Wecker klingelt", help: "Zeigt im Demo-Modus den Weck-Bildschirm." },
       "DEMO.FORCE": {
         label: "Demo-Modus erzwingen",
-        help: "Unechte Daten auch mit Token. Ohne Token ist er immer an.",
+        help: "Unechte Daten auch mit Token. Ohne Token ist der Demo-Modus immer an.",
       },
       "DEMO.SENSORS": {
         label: "Unechte Sensoren",
