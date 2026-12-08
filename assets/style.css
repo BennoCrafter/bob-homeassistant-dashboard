@@ -1439,15 +1439,18 @@ nav a.active .mdi {
   }
 }
 .sleigh .deer {
-  animation: deer-bob 0.8s ease-in-out infinite alternate;
+  animation: deer-bob 0.8s steps(4) infinite alternate; /* steps: see .snowman .sway */
 }
 .sleigh .legs {
   transform-box: fill-box;
   transform-origin: top;
-  animation: deer-gallop 0.4s ease-in-out infinite alternate;
+  animation: deer-gallop 0.4s steps(2) infinite alternate;
 }
 .sleigh .nose-glow {
   animation: nose-glow 1.2s ease-in-out infinite alternate;
+}
+.sleigh:not(.flying) * {
+  animation-play-state: paused; /* out of sight between flights */
 }
 @keyframes deer-bob {
   to {
@@ -1506,17 +1509,18 @@ body:not([data-view="home"]) .snowman-spot {
 .snowman .sway {
   transform-box: view-box;
   transform-origin: 50% 100%;
-  animation: snowman-sway 5s ease-in-out infinite alternate;
+  /* steps: animations inside an SVG run on the main thread, smooth ones every frame (the Echo Show stuttered) */
+  animation: snowman-sway 5s steps(10) infinite alternate;
 }
 .snowman .eye {
   transform-box: fill-box;
   transform-origin: center;
-  animation: snowman-blink 5.5s infinite;
+  animation: snowman-blink 5.5s steps(1) infinite;
 }
 .snowman .scarf-tail {
   transform-box: fill-box;
   transform-origin: top;
-  animation: snowman-scarf 1.8s ease-in-out infinite alternate;
+  animation: snowman-scarf 1.8s steps(6) infinite alternate;
 }
 @keyframes snowman-sway {
   from {
