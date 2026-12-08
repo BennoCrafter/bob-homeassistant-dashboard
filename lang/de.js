@@ -295,7 +295,8 @@ LANGS.de = {
       deleteAll: "Neu anfangen",
       deleteAllHelp: "Löscht alle Dashboards auf diesem Server und beginnt mit dem Willkommensbildschirm.",
       deleteAllButton: "Alles löschen",
-      confirmDeleteAll: (count) => `Alle ${count} Dashboards mit ihren Einstellungen löschen? Das lässt sich nicht rückgängig machen.`,
+      confirmDeleteAll: (count) =>
+        `Alle ${count} Dashboards mit ihren Einstellungen löschen? Das lässt sich nicht rückgängig machen.`,
       failed: "Hat nicht geklappt.",
     },
     about: {
@@ -361,6 +362,8 @@ LANGS.de = {
       "alarm.speaker": "Lautsprecher",
       "alarm.sounds": "Wecktöne",
       "alarm.screen": "Auf dem Dashboard",
+      "winter.look": "Aussehen",
+      "winter.music": "Musik",
     },
     settings: {
       HA_URL: { label: "Home-Assistant-URL", help: "Leer = das Home Assistant, das diese Seite ausliefert." },
@@ -477,6 +480,26 @@ LANGS.de = {
         label: "Weihnachtsmodus",
         help: "Schnee, eine Nachtszene, ein Schlitten und ein Schneemann.",
         options: { auto: "1. Dez – 6. Jan", true: "Immer", false: "Nie" },
+      },
+      WINTER_SCENE: {
+        label: "Szene",
+        help: "Das Bild hinter dem Dashboard. Wechselnd zeigt jeden Tag ein anderes, auf jedem Bildschirm dasselbe.",
+        options: {
+          classic: "Klassisch",
+          rotate: "Täglich wechselnd",
+          village: "Verschneites Dorf",
+          forest: "Wald & Polarlicht",
+          market: "Weihnachtsmarkt",
+          window: "Gemütliches Fenster",
+          fireplace: "Kamin",
+        },
+      },
+      "WINTER_FX.SMOKE": { label: "Rauch", help: "Rauch steigt aus Schornsteinen, von Kerzen und vom Feuer auf." },
+      "WINTER_FX.FLICKER": { label: "Flackernde Lichter", help: "Fenster, Laternen und Feuer leuchten unruhig." },
+      "WINTER_FX.AURORA": { label: "Bewegtes Polarlicht", help: "Das Nordlicht zieht langsam (Wald)." },
+      "WINTER_FX.STARS": {
+        label: "Funkelnde Sterne",
+        help: "Am meisten Arbeit für kleine Bildschirme wie den Echo Show: ausschalten, wenn es ruckelt.",
       },
       "WINTER_MUSIC.PLAYER": {
         label: "Musik-Lautsprecher",

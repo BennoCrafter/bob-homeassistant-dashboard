@@ -209,26 +209,39 @@ const settings = (() => {
       ),
     ]),
     section("winter", [
-      setting("WINTER", "auto", { options: ["auto", true, false] }),
-      setting(
-        "WINTER_MUSIC.PLAYER",
-        "media_player.bedroom",
-        speaker("WINTER_MUSIC.PLAYER", "WINTER_MUSIC.VOLUME", (values) => ({
-          media: values["WINTER_MUSIC.ID"],
-          shuffle: values["WINTER_MUSIC.SHUFFLE"],
-        })),
+      group(
+        "look",
+        [
+          setting("WINTER", "auto", { options: ["auto", true, false], previewView: "home" }),
+          setting("WINTER_SCENE", "classic", { type: "scenes" }),
+          setting("WINTER_FX.SMOKE", false),
+          setting("WINTER_FX.FLICKER", false),
+          setting("WINTER_FX.AURORA", false),
+          setting("WINTER_FX.STARS", false),
+        ],
+        { preview: true },
       ),
-      setting("WINTER_MUSIC.ID", "https://s1-webradio.antenne.de/weihnachts-hits", {
-        check(values, states) {
-          const player = states[values["WINTER_MUSIC.PLAYER"]]?.attributes;
-          const appleMusic = /music\.apple\.com/.test(values["WINTER_MUSIC.ID"]);
-          // Music Assistant (mass_player_type) and Alexa Media Player (last_called) can play it
-          if (appleMusic && player && !("mass_player_type" in player) && !("last_called" in player))
-            return "appleMusic";
-        },
-      }),
-      setting("WINTER_MUSIC.VOLUME", 0.3, { type: "volume" }),
-      setting("WINTER_MUSIC.SHUFFLE", false),
+      group("music", [
+        setting(
+          "WINTER_MUSIC.PLAYER",
+          "media_player.bedroom",
+          speaker("WINTER_MUSIC.PLAYER", "WINTER_MUSIC.VOLUME", (values) => ({
+            media: values["WINTER_MUSIC.ID"],
+            shuffle: values["WINTER_MUSIC.SHUFFLE"],
+          })),
+        ),
+        setting("WINTER_MUSIC.ID", "https://s1-webradio.antenne.de/weihnachts-hits", {
+          check(values, states) {
+            const player = states[values["WINTER_MUSIC.PLAYER"]]?.attributes;
+            const appleMusic = /music\.apple\.com/.test(values["WINTER_MUSIC.ID"]);
+            // Music Assistant (mass_player_type) and Alexa Media Player (last_called) can play it
+            if (appleMusic && player && !("mass_player_type" in player) && !("last_called" in player))
+              return "appleMusic";
+          },
+        }),
+        setting("WINTER_MUSIC.VOLUME", 0.3, { type: "volume" }),
+        setting("WINTER_MUSIC.SHUFFLE", false),
+      ]),
     ]),
     section("demo", [
       setting("DEMO.FORCE", false),

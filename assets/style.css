@@ -1418,6 +1418,129 @@ nav a.active .mdi {
   pointer-events: none;
 }
 
+/* Painted scenes (core/scenes.js): a 2:1 box covering the screen like the SVG's "slice"; the back
+   layer before the snow and sleigh in the page, the front one (room, effects) after them */
+.has-scene .bg,
+.has-scene .grain {
+  display: none;
+}
+.scene {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  width: max(100vw, 200vh);
+  aspect-ratio: 2;
+  transform: translate(-50%, -50%);
+  z-index: var(--z-scene);
+  pointer-events: none;
+  overflow: hidden;
+}
+.scene canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.scene :is(.fx-smoke, .fx-glow, .fx-aurora) {
+  position: absolute;
+}
+.fx-smoke {
+  width: 2.2%;
+  aspect-ratio: 1;
+  translate: -50% -100%;
+}
+.fx-smoke i {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(225, 220, 235, 0.45), transparent 70%);
+  opacity: 0;
+  animation: fx-smoke 6s ease-out infinite;
+}
+.fx-smoke i:nth-child(2) {
+  animation-delay: -2s;
+}
+.fx-smoke i:nth-child(3) {
+  animation-delay: -4s;
+}
+@keyframes fx-smoke {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.5);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(60%, -320%) scale(2.2);
+  }
+}
+.fx-glow {
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 190, 100, 0.35), transparent 65%);
+  animation: fx-flicker 2.3s steps(1) infinite;
+}
+@keyframes fx-flicker {
+  0%,
+  100% {
+    opacity: 0.9;
+  }
+  17% {
+    opacity: 0.6;
+  }
+  31% {
+    opacity: 1;
+  }
+  58% {
+    opacity: 0.75;
+  }
+  76% {
+    opacity: 0.95;
+  }
+}
+.fx-aurora {
+  opacity: 0.45;
+  background:
+    radial-gradient(40% 60% at 25% 60%, rgba(90, 255, 170, 0.55), transparent 70%),
+    radial-gradient(35% 55% at 65% 40%, rgba(170, 110, 255, 0.45), transparent 70%),
+    radial-gradient(30% 50% at 90% 65%, rgba(90, 220, 200, 0.4), transparent 70%);
+  animation: fx-aurora 24s ease-in-out infinite alternate;
+}
+@keyframes fx-aurora {
+  to {
+    transform: translateX(6%) scaleY(1.15);
+    opacity: 0.25;
+  }
+}
+.fx-stars {
+  position: absolute;
+  inset: 0;
+  animation: fx-twinkle 3.9s ease-in-out infinite alternate;
+}
+.fx-stars i {
+  position: absolute;
+  width: 0.25%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #fff8e0;
+}
+@keyframes fx-twinkle {
+  from {
+    opacity: 0.15;
+  }
+  to {
+    opacity: 0.9;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene * {
+    animation: none !important;
+  }
+}
+
 /* Sleigh: flies right to left behind the glass now and then */
 .winter .sleigh {
   display: block;

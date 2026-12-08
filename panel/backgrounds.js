@@ -355,4 +355,51 @@
     draw();
     return box;
   };
+
+  // Christmas mode's scene (CONFIG.WINTER_SCENE, core/scenes.js): the classic night, each painting, or
+  // a different one every day. Hovering a tile shows it in the group's preview.
+  const NIGHT = SCENE.replace('fill="#14130c"', 'fill="#172233"')
+    .replace('fill="#b65b33"', 'fill="#cfd8e6"')
+    .replace('fill="#20291a"', 'fill="#27344a"')
+    .replace('fill="#283420"', 'fill="#303f57"');
+  CONTROLS.scenes = (item, value, onChange) => {
+    const box = el("div.bg-gallery");
+    const names = () => panel.texts().settings[item.key].options;
+    const hover = (option) =>
+      box.dispatchEvent(
+        new CustomEvent("preview-hover", { bubbles: true, detail: option && { key: item.key, option } }),
+      );
+    const tile = (id, picture) => {
+      const node = el("div.bg-thumb", {}, picture);
+      return el(
+        "button.bg-tile",
+        {
+          type: "button",
+          className: `bg-tile${value === id ? " active" : ""}`,
+          onclick: () => {
+            value = id;
+            onChange(id);
+            draw();
+          },
+          onmouseenter: () => hover(id),
+          onmouseleave: () => hover(null),
+        },
+        node,
+        el("span", {}, names()[id]),
+      );
+    };
+    function draw() {
+      const thumb = el("span");
+      thumb.innerHTML = NIGHT;
+      box.replaceChildren(
+        tile("classic", thumb.firstChild),
+        ...scenes.LIST.map((s) =>
+          tile(s.id, el("img.scene-thumb", { src: scenes.url(s.id), alt: "", loading: "lazy" })),
+        ),
+        tile("rotate", mdi("shuffle-variant")),
+      );
+    }
+    draw();
+    return box;
+  };
 })();

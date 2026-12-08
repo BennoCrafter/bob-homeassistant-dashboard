@@ -205,6 +205,7 @@
     lights.update();
     snow.run(on && !reducedMotion.matches);
     wander.run(on);
+    scenes.applyToPage(on);
     clearTimeout(sleighTimer);
     if (on) scheduleSleigh();
   }
