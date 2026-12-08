@@ -742,35 +742,52 @@
       }
     }
 
+    // Flakes are drawn from small pre-drawn images (stroking each crystal every frame was slow on the Echo Show):
+    // per half-pixel radius, and for crystals per sixth of their 60° symmetry turn.
+    const sprites = new Map();
+    const TURNS = 6;
+
     function draw(flake) {
+      const r = Math.round(flake.r * 2) / 2;
+      const turn = realSnow ? Math.floor(((((flake.spin / (Math.PI / 3)) % 1) + 1) % 1) * TURNS) : 0;
+      const key = `${realSnow}${r}/${turn}`;
+      if (!sprites.has(key)) sprites.set(key, sprite(r, turn));
+      const image = sprites.get(key);
       ctx.globalAlpha = 0.45 + flake.r / 6;
+      ctx.drawImage(image, Math.round(flake.x - image.width / 2), Math.round(flake.y - image.height / 2));
+    }
+
+    function sprite(r, turn) {
+      const size = realSnow ? r * 2.4 : r;
+      const half = Math.ceil(size + 2);
+      const image = document.createElement("canvas");
+      image.width = image.height = half * 2;
+      const g = image.getContext("2d");
+      g.translate(half, half);
       if (!realSnow) {
-        ctx.fillStyle = "#fff";
-        ctx.beginPath();
-        ctx.arc(flake.x, flake.y, flake.r, 0, Math.PI * 2);
-        ctx.fill();
-        return;
+        g.fillStyle = "#fff";
+        g.beginPath();
+        g.arc(0, 0, r, 0, Math.PI * 2);
+        g.fill();
+        return image;
       }
       // Real snow: a six-armed crystal
-      const size = flake.r * 2.4;
-      ctx.save();
-      ctx.translate(flake.x, flake.y);
-      ctx.rotate(flake.spin);
-      ctx.strokeStyle = "#fff";
-      ctx.lineWidth = 0.8 + flake.r * 0.2;
-      ctx.lineCap = "round";
-      ctx.beginPath();
+      g.rotate((turn / TURNS) * (Math.PI / 3));
+      g.strokeStyle = "#fff";
+      g.lineWidth = 0.8 + r * 0.2;
+      g.lineCap = "round";
+      g.beginPath();
       for (let arm = 0; arm < 6; arm++) {
-        ctx.moveTo(0, 0);
-        ctx.lineTo(0, -size);
-        ctx.moveTo(0, -size * 0.55);
-        ctx.lineTo(-size * 0.3, -size * 0.8);
-        ctx.moveTo(0, -size * 0.55);
-        ctx.lineTo(size * 0.3, -size * 0.8);
-        ctx.rotate(Math.PI / 3);
+        g.moveTo(0, 0);
+        g.lineTo(0, -size);
+        g.moveTo(0, -size * 0.55);
+        g.lineTo(-size * 0.3, -size * 0.8);
+        g.moveTo(0, -size * 0.55);
+        g.lineTo(size * 0.3, -size * 0.8);
+        g.rotate(Math.PI / 3);
       }
-      ctx.stroke();
-      ctx.restore();
+      g.stroke();
+      return image;
     }
 
     return { init, run, setWeather, burst };
