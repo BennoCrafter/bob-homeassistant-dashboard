@@ -1282,6 +1282,18 @@ h1 {
   gap: 16px;
   margin: 18px 0;
 }
+/* The onboarding as the whole page (?setup): the panel stays out of sight until it's done */
+.modal.wizard.page {
+  width: min(720px, calc(100vw - 32px));
+  height: min(640px, calc(100dvh - 32px));
+}
+.modal.wizard.page .live-stage {
+  width: min(100%, 540px); /* leaves room for the link under it */
+  justify-self: center;
+}
+.modal.wizard.page::backdrop {
+  background: linear-gradient(160deg, #1d1815, var(--bg) 55%);
+}
 .modal.wizard .modal-buttons {
   padding-top: 14px;
   border-top: 1px solid var(--line);
@@ -1558,7 +1570,7 @@ h1 {
 .setup-card {
   display: grid;
   gap: 14px;
-  width: min(460px, 100%);
+  width: min(720px, 100%); /* as wide as the onboarding page it goes on to */
   padding: 36px 32px 30px;
   border-radius: 22px;
   background: var(--surface);

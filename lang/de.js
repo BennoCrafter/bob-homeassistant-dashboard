@@ -243,6 +243,7 @@ LANGS.de = {
       back: "Zurück",
       next: "Weiter",
       finish: "Fertig",
+      toSettings: "Einstellungen",
       setUp: "Einrichten",
       resume: "Weiter einrichten",
     },

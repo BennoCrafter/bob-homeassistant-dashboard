@@ -231,6 +231,7 @@ LANGS.en = {
       back: "Back",
       next: "Next",
       finish: "Done",
+      toSettings: "Settings",
       setUp: "Set up",
       resume: "Continue setup",
     },

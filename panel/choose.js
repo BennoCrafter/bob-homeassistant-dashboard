@@ -5,12 +5,14 @@
   const box = document.getElementById("choose");
   const toPanel = location.pathname.startsWith("/settings");
   document.documentElement.lang = LANG;
+  const ONBOARDING_STEPS = 5; // panel/onboarding.js STEPS, which go on after this name (step 1)
 
   function setup() {
     document.title = T.setupTitle;
     box.className = "setup-screen";
     box.innerHTML = `
       <div class="setup-card">
+        <div class="wizard-dots"><span class="now"></span>${"<span></span>".repeat(ONBOARDING_STEPS)}</div>
         <i class="mdi mdi-pine-tree setup-icon"></i>
         <h1></h1>
         <p class="help intro"></p>
@@ -42,7 +44,7 @@
         body: JSON.stringify({ name: input.value.trim() }),
       }).catch(() => null);
       const body = await res?.json().catch(() => ({}));
-      if (res?.ok) return (location.href = body.url);
+      if (res?.ok) return (location.href = `${body.url}?setup`); // the onboarding goes on full page
       button.disabled = false;
       error.textContent = body?.error === "name taken" ? i18n.panel.dashboards.taken : i18n.panel.dashboards.nameHelp;
     };

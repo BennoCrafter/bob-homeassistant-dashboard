@@ -6,6 +6,8 @@
   const DASHBOARD = location.pathname.split("/")[2];
   const STEP_KEY = `onboarding-step:${DASHBOARD}`; // sessionStorage: the step to resume after a reload
   const SKIP_KEY = `onboarding-skipped:${DASHBOARD}`; // localStorage: don't open it by itself again
+  // ?setup: the whole page, straight on from the welcome screen's name (step 1) or "Show setup again"
+  const PAGE = new URLSearchParams(location.search).has("setup");
   // Storage can be off (private mode): then the wizard just doesn't remember
   const remember = (area, key, value) => {
     try {
@@ -79,7 +81,7 @@
   function openWizard(index = 0) {
     if (goTo) return goTo(index);
     const draft = { ...panel.values() };
-    const dialog = el("dialog.modal.wizard");
+    const dialog = el(PAGE ? "dialog.modal.wizard.page" : "dialog.modal.wizard");
     let step = index;
     remember(sessionStorage, STEP_KEY, step);
     // Nothing chosen yet: the browser's language, as the setup screen before had it
@@ -197,6 +199,7 @@
       done: () => {
         const link = el("input.input", { type: "text", readOnly: true, value: panel.dashboardUrl() });
         return [
+          PAGE && panel.livePreview({ config: () => ({}) }).el, // how it looks, before opening it
           el(
             "div.link-out",
             {},
@@ -243,6 +246,7 @@
     goTo = (to) => go(to, to < step ? -1 : 1);
     function finish() {
       remember(localStorage, SKIP_KEY, "1");
+      if (PAGE) history.replaceState(null, "", location.pathname + location.hash);
       dialog.close();
     }
 
@@ -250,8 +254,8 @@
       const { id } = STEPS[step];
       const last = step === STEPS.length - 1;
       wizardStep(dialog, {
-        index: step,
-        count: STEPS.length,
+        index: step + PAGE, // the name was step 1
+        count: STEPS.length + PAGE,
         dir,
         title: T().steps[id].title,
         intro: T().steps[id].intro,
@@ -267,7 +271,10 @@
               },
               T().back,
             ),
-          el("button.btn.primary", { type: "button", onclick: next }, last ? T().finish : T().next),
+          last && PAGE && el("button.btn", { type: "button", onclick: finish }, T().toSettings),
+          last && PAGE
+            ? el("a.btn.primary", { href: panel.dashboardUrl(), onclick: finish }, panel.texts().openDashboard)
+            : el("button.btn.primary", { type: "button", onclick: next }, last ? T().finish : T().next),
         ],
       });
     }
@@ -293,7 +300,7 @@
 
   addEventListener("panel-ready", () => {
     const resume = recall(sessionStorage, STEP_KEY);
-    if (resume != null) openWizard(+resume);
+    if (resume != null || PAGE) openWizard(+(resume ?? 0));
     else if (!panel.saved().TOKEN && !recall(localStorage, SKIP_KEY)) openWizard();
   });
 

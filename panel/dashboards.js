@@ -66,7 +66,7 @@
         row(
           T().setupAgain,
           T().setupAgainHelp,
-          button("flag-checkered", T().setupAgainButton, () => panel.openWizard(0)),
+          button("flag-checkered", T().setupAgainButton, () => (location.href = "?setup")),
         ),
         row(
           T().reset,
