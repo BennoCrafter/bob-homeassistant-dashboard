@@ -285,6 +285,8 @@ LANGS.de = {
       delete: "Löschen",
       deleteHelp: "Entfernt seine Einstellungen, seinen Wecker und seine Hintergründe.",
       confirmDelete: (name) => `Dashboard „${name}“ mit allen Einstellungen löschen?`,
+      thisOne: (name) => `Dieses Dashboard: ${name}`,
+      thisOneHelp: "Umbenennen, die Einrichtung noch einmal durchgehen oder neu beginnen.",
       setupAgain: "Einrichtung",
       setupAgainHelp: "Die ersten Schritte noch einmal durchgehen. Nichts wird zurückgesetzt.",
       setupAgainButton: "Einrichtung erneut zeigen",

@@ -30,67 +30,75 @@
 
   function draw(page, all) {
     const error = el("p.help.wizard-result.error");
-    const row = (label, help, button) =>
-      el(
-        "div.row",
-        {},
-        el("div.row-text", {}, el("label", {}, label), el("p.help", {}, help)),
-        el("div.row-control", {}, button),
-      );
-    const button = (icon, label, onclick, primary) =>
-      el(`button.btn${primary ? ".primary" : ""}`, { type: "button", onclick }, mdi(icon), label);
+    // One row of buttons per scope, coloured by how much they undo; their help as the tooltip
+    const button = (icon, label, help, onclick, kind = "") =>
+      el(`button.btn${kind}`, { type: "button", title: help, onclick }, mdi(icon), label);
+    const group = (title, help, ...buttons) =>
+      el("div.dash-group", {}, el("h3", {}, title), el("p.help", {}, help), el("div.btn-row", {}, buttons));
     page.append(
       dashboardCards(all, { open: (name) => `/settings/${name}/`, current, texts: T() }),
       el(
         "div.dash-actions",
         {},
-        row(
+        group(
           T().copy,
           T().copyHelp,
-          button("plus", T().create, () => newDashboard(all), true),
+          button("plus", T().create, T().copyHelp, () => newDashboard(all), ".primary"),
         ),
-        row(
-          T().rename,
-          T().renameHelp,
-          button("pencil", T().renameButton, () => rename(all)),
+        group(
+          T().thisOne(current),
+          T().thisOneHelp,
+          button("pencil", T().renameButton, T().renameHelp, () => rename(all)),
+          button("flag-checkered", T().setupAgainButton, T().setupAgainHelp, () => (location.href = "?setup")),
+          button(
+            "restore",
+            T().reset,
+            T().resetHelp,
+            async () => {
+              if (!(await modal(T().confirmReset(current), { ok: T().resetButton, cancel: panel.texts().cancel })))
+                return;
+              const res = await send("POST", "api/dashboards/reset");
+              res.ok ? (location.href = res.url) : (error.textContent = res.error || T().failed);
+            },
+            ".caution",
+          ),
+          button(
+            "delete",
+            T().delete,
+            T().deleteHelp,
+            async () => {
+              if (!(await modal(T().confirmDelete(current), { ok: T().delete, cancel: panel.texts().cancel }))) return;
+              const res = await send("DELETE", "api/dashboards");
+              res.ok ? (location.href = res.url) : (error.textContent = res.error || T().failed);
+            },
+            ".danger",
+          ),
         ),
-        row(
-          T().delete,
-          T().deleteHelp,
-          button("delete", T().delete, async () => {
-            if (!(await modal(T().confirmDelete(current), { ok: T().delete, cancel: panel.texts().cancel }))) return;
-            const res = await send("DELETE", "api/dashboards");
-            res.ok ? (location.href = res.url) : (error.textContent = res.error || T().failed);
-          }),
-        ),
-        row(
-          T().setupAgain,
-          T().setupAgainHelp,
-          button("flag-checkered", T().setupAgainButton, () => (location.href = "?setup")),
-        ),
-        row(
-          T().reset,
-          T().resetHelp,
-          button("restore", T().resetButton, async () => {
-            if (!(await modal(T().confirmReset(current), { ok: T().resetButton, cancel: panel.texts().cancel })))
-              return;
-            const res = await send("POST", "api/dashboards/reset");
-            res.ok ? (location.href = res.url) : (error.textContent = res.error || T().failed);
-          }),
-        ),
-        row(
-          T().deleteAll,
-          T().deleteAllHelp,
-          button("delete-forever", T().deleteAllButton, async () => {
-            const ok = { ok: T().deleteAllButton, cancel: panel.texts().cancel };
-            if (!(await modal(T().confirmDeleteAll(all.length), ok))) return;
-            // Each through its own panel, so one with a password asks for it; this one last
-            for (const name of [...all.filter((n) => n !== current), current]) {
-              const res = await send("DELETE", `/settings/${name}/api/dashboards`);
-              if (!res.ok) return (error.textContent = `${name}: ${res.error || T().failed}`);
-            }
-            location.href = "/";
-          }),
+        el(
+          "div.dash-group.danger-zone",
+          {},
+          el("h3", {}, T().deleteAll),
+          el("p.help", {}, T().deleteAllHelp),
+          el(
+            "div.btn-row",
+            {},
+            button(
+              "delete-forever",
+              T().deleteAllButton,
+              T().deleteAllHelp,
+              async () => {
+                const ok = { ok: T().deleteAllButton, cancel: panel.texts().cancel };
+                if (!(await modal(T().confirmDeleteAll(all.length), ok))) return;
+                // Each through its own panel, so one with a password asks for it; this one last
+                for (const name of [...all.filter((n) => n !== current), current]) {
+                  const res = await send("DELETE", `/settings/${name}/api/dashboards`);
+                  if (!res.ok) return (error.textContent = `${name}: ${res.error || T().failed}`);
+                }
+                location.href = "/";
+              },
+              ".danger",
+            ),
+          ),
         ),
         error,
       ),

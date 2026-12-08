@@ -273,6 +273,8 @@ LANGS.en = {
       delete: "Delete",
       deleteHelp: "Removes its settings, alarm and backgrounds.",
       confirmDelete: (name) => `Delete dashboard "${name}" with all its settings?`,
+      thisOne: (name) => `This dashboard: ${name}`,
+      thisOneHelp: "Rename it, go through the setup again, or start it afresh.",
       setupAgain: "Setup",
       setupAgainHelp: "Go through the first steps again. Nothing is reset.",
       setupAgainButton: "Show setup again",
