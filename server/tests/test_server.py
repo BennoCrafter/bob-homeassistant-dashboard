@@ -180,6 +180,13 @@ class ServerTest(unittest.TestCase):
         self.assertEqual(self.request("GET", "/b/")[0], 404)
         self.assertEqual(self.request("DELETE", "/api/dashboards")[0], 404)  # outside any dashboard
 
+    def test_reset(self):
+        self.save({"TOKEN": "secret"})
+        self.request("POST", "/home/api/backgrounds", b"RIFF....WEBP", {"Content-Type": "image/webp"})
+        self.assertEqual(self.request("POST", "/home/api/dashboards/reset", b"")[0], 200)
+        self.assertNotIn(b"secret", self.request("GET", "/home/api/settings.js")[1])
+        self.assertEqual(list((self.data / "dashboards" / "home" / "backgrounds").iterdir()), [])
+
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, *args):

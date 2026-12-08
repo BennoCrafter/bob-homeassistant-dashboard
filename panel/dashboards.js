@@ -63,6 +63,35 @@
             res.ok ? (location.href = res.url) : (error.textContent = res.error || T().failed);
           }),
         ),
+        row(
+          T().setupAgain,
+          T().setupAgainHelp,
+          button("flag-checkered", T().setupAgainButton, () => panel.openWizard(0)),
+        ),
+        row(
+          T().reset,
+          T().resetHelp,
+          button("restore", T().resetButton, async () => {
+            if (!(await modal(T().confirmReset(current), { ok: T().resetButton, cancel: panel.texts().cancel })))
+              return;
+            const res = await send("POST", "api/dashboards/reset");
+            res.ok ? (location.href = res.url) : (error.textContent = res.error || T().failed);
+          }),
+        ),
+        row(
+          T().deleteAll,
+          T().deleteAllHelp,
+          button("delete-forever", T().deleteAllButton, async () => {
+            const ok = { ok: T().deleteAllButton, cancel: panel.texts().cancel };
+            if (!(await modal(T().confirmDeleteAll(all.length), ok))) return;
+            // Each through its own panel, so one with a password asks for it; this one last
+            for (const name of [...all.filter((n) => n !== current), current]) {
+              const res = await send("DELETE", `/settings/${name}/api/dashboards`);
+              if (!res.ok) return (error.textContent = `${name}: ${res.error || T().failed}`);
+            }
+            location.href = "/";
+          }),
+        ),
         error,
       ),
     );

@@ -129,6 +129,11 @@ class Dashboards:
             alarm.stop()
             shutil.rmtree(self.folder(name))
 
+    def reset(self, name: str) -> None:
+        """Back to how a new empty one starts: settings, alarm and backgrounds gone, same name."""
+        self.delete(name)
+        self.folder(name).mkdir()
+
     def run_alarms(self) -> None:
         while True:
             for name in self.names():
@@ -324,6 +329,11 @@ class Handler(SimpleHTTPRequestHandler):
             except ValueError as error:
                 return self.send_json({"error": str(error)}, 400)
             return self.send_json({"url": f"/settings/{body['name']}/"})
+        if path == "/api/dashboards/reset":
+            if not self.check_write():
+                return
+            self.dashboards.reset(self.name)
+            return self.send_json({"url": f"/settings/{self.name}/"})
         if path in ("/api/dashboards", "/api/dashboards/rename"):
             # New: a copy of body["from"] (this one if left out, none if null). Rename: this one. A copy
             # carries its source's password, so copying one you can't open gives you nothing.
