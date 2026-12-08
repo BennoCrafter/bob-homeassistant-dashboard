@@ -83,7 +83,27 @@ const dash = (() => {
     const nav = byId("nav");
     nav.setAttribute("aria-label", i18n.viewsLabel);
     nav.innerHTML = CONFIG.NAV.map(navItemHtml).join("");
+    // A long press on the last item toggles the ?perf readout (no URL to edit on a kiosk)
+    let holdTimer,
+      held = false;
+    const last = () => nav.querySelector("a:last-of-type");
+    nav.addEventListener("pointerdown", (e) => {
+      held = false;
+      if (e.target.closest("a") !== last()) return;
+      holdTimer = setTimeout(() => {
+        held = true;
+        perfReadout();
+      }, 800);
+    });
+    ["pointerup", "pointercancel", "pointerleave"].forEach((type) =>
+      nav.addEventListener(type, () => clearTimeout(holdTimer)),
+    );
+    nav.addEventListener("contextmenu", (e) => e.preventDefault()); // Android's long-press menu
     nav.addEventListener("click", (e) => {
+      if (held) {
+        held = false;
+        return e.preventDefault();
+      }
       const link = e.target.closest("a[data-view]");
       if (link) {
         e.preventDefault();
@@ -193,9 +213,12 @@ const dash = (() => {
   }
 
   /* ---------- Start ---------- */
-  // ?perf: frames per second and the longest frame of each second, top left, to tell how a device copes.
-  // Counting frames asks for every one, which costs a little itself: read the numbers as a lower bound.
+  // ?perf (or a long press on the last nav item; again to hide it): frames per second and the longest frame
+  // of each second, top left, to tell how a device copes. Counting frames asks for every one, which costs a
+  // little itself: read the numbers as a lower bound.
   function perfReadout() {
+    const shown = document.querySelector(".perf-readout");
+    if (shown) return shown.remove();
     const readout = document.createElement("div");
     readout.className = "perf-readout";
     document.body.appendChild(readout);
@@ -204,6 +227,7 @@ const dash = (() => {
       last = performance.now(),
       second = last;
     requestAnimationFrame(function tick(now) {
+      if (!readout.isConnected) return;
       frames++;
       longest = Math.max(longest, now - last);
       last = now;
