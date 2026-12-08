@@ -235,12 +235,17 @@
     const sleigh = byId("sleigh");
     if (reducedMotion.matches || sleigh.classList.contains("flying")) return;
     sleigh.classList.add("flying");
+    // Measured in a frame, where the styles are worked out anyway: from a timer it forced a second pass
     const sparkles = trail
-      ? setInterval(() => {
-          const box = sleigh.querySelector("svg").getBoundingClientRect();
-          if (box.right > 0 && box.left < innerWidth)
-            spark("sparkle", box.right - box.width * 0.12, box.top + box.height * 0.65);
-        }, 70)
+      ? setInterval(
+          () =>
+            requestAnimationFrame(() => {
+              const box = sleigh.querySelector("svg").getBoundingClientRect();
+              if (box.right > 0 && box.left < innerWidth)
+                spark("sparkle", box.right - box.width * 0.12, box.top + box.height * 0.65);
+            }),
+          200,
+        )
       : null;
     sleigh.addEventListener("animationend", function landed(e) {
       if (e.target !== sleigh) return; // the reindeer's own animations bubble up too
@@ -399,7 +404,7 @@
   function greet() {
     const greeting = byId("greeting");
     greeting.classList.add("show");
-    for (let i = 0; i < 46; i++) {
+    for (let i = 0; i < 24; i++) {
       const angle = Math.random() * Math.PI * 2,
         distance = 20 + Math.random() * 40;
       const star = spark("burst-star", innerWidth / 2, innerHeight / 2);
