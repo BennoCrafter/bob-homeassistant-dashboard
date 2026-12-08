@@ -45,6 +45,7 @@
           };
           list.append(option);
         }
+        list.append(addLanguage(t.choose.addLanguage));
         body.append(list);
         next.onclick = () => ((step = 1), draw(1));
       } else {
@@ -97,6 +98,22 @@
       frame.replaceChildren(dots, content, buttons);
     }
     draw();
+  }
+
+  // The last language card: asks for another one on GitHub
+  function addLanguage(label) {
+    const link = Object.assign(document.createElement("a"), {
+      className: "lang-option lang-add",
+      target: "_blank",
+      rel: "noopener",
+    });
+    link.innerHTML = '<i class="mdi mdi-plus"></i>';
+    link.append(label);
+    languageRequestUrl().then(
+      (url) => (link.href = url),
+      () => link.remove(),
+    );
+    return link;
   }
 
   function chooser(names) {

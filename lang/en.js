@@ -252,6 +252,7 @@ LANGS.en = {
       setupIntro: "Give your dashboard a name, then it goes on step by step.",
       languageIntro: "Pick your language. You can change it later in the settings.",
       nameTitle: "Your dashboard",
+      addLanguage: "Add your language",
     },
     dashboards: {
       title: "Dashboards",

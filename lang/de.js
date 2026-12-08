@@ -264,6 +264,7 @@ LANGS.de = {
       setupIntro: "Gib deinem Dashboard einen Namen, dann geht es Schritt für Schritt weiter.",
       languageIntro: "Wähle deine Sprache. Du kannst sie später in den Einstellungen ändern.",
       nameTitle: "Dein Dashboard",
+      addLanguage: "Sprache hinzufügen",
     },
     dashboards: {
       title: "Dashboards",

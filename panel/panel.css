@@ -1349,8 +1349,17 @@ h1 {
   width: min(100%, 540px); /* leaves room for the link under it */
   justify-self: center;
 }
+/* Nothing to scroll behind the full-page setup: no scrollbar gutter as a strip at its edge */
+html:has(.modal.wizard.page[open]) {
+  overflow: hidden;
+  scrollbar-gutter: auto;
+}
+/* The page's own background (html above), so Show setup again looks like the very first start */
 .modal.wizard.page::backdrop {
-  background: linear-gradient(160deg, #1d1815, var(--bg) 55%);
+  background:
+    radial-gradient(ellipse 80% 60% at 0% 0%, rgba(182, 91, 51, 0.16), transparent 70%),
+    radial-gradient(ellipse 70% 60% at 100% 100%, rgba(42, 167, 214, 0.08), transparent 70%),
+    linear-gradient(160deg, #1d1815, #171412 55%);
 }
 .modal.wizard .modal-buttons {
   padding-top: 14px;
@@ -1738,6 +1747,18 @@ h1 {
 }
 .lang-option:hover {
   background: #36302b;
+}
+.lang-option.lang-add {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-style: dashed;
+  background: none;
+  color: var(--muted);
+  text-decoration: none;
+}
+.lang-option.lang-add:hover {
+  color: #fff;
 }
 .lang-option.active {
   border-color: var(--accent);

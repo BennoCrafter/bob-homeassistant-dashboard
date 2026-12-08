@@ -80,6 +80,21 @@
     });
   }
 
+  // The last language card, as on the welcome screen: asks for another one on GitHub
+  function addLanguage() {
+    const link = el(
+      "a.lang-option.lang-add",
+      { target: "_blank", rel: "noopener" },
+      mdi("plus"),
+      panel.texts().choose.addLanguage,
+    );
+    languageRequestUrl().then(
+      (url) => (link.href = url),
+      () => link.remove(),
+    );
+    return link;
+  }
+
   /* ---------- Wizard ---------- */
   let goTo = null; // the open wizard's step switch: asked for again while open, it moves there
   // `to`: a step's index or id, e.g. "connection"
@@ -160,6 +175,7 @@
                     label,
                   ),
                 ),
+                addLanguage(),
               ),
             ]
           : [
