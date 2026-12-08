@@ -143,11 +143,13 @@ const winter = (name, result) => {
 winter("real snow", await measure(await open("10-12-2026", 31000, "snow")));
 // Music: hold the snowman until it plays; fairy lights come on and the sleigh flies trailing sparkles after 3 s
 const musicFrame = await open("10-12-2026", 31000);
+await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
+// He wanders, and taps go through him while he walks: wait till he stands
+await musicFrame().waitForFunction(() => !document.getElementById("snowman").classList.contains("walking"));
 const box = await musicFrame().evaluate(() => {
   const r = document.getElementById("snowman").getBoundingClientRect();
   return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
 });
-await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
 await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [box] });
 await page.waitForTimeout(1500);
 await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
