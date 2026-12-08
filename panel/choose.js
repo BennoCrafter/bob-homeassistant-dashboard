@@ -44,7 +44,7 @@
         body: JSON.stringify({ name: input.value.trim() }),
       }).catch(() => null);
       const body = await res?.json().catch(() => ({}));
-      if (res?.ok) return (location.href = `${body.url}?setup`); // the onboarding goes on full page
+      if (res?.ok) return (location.href = `${body.url}?setup=language`); // the onboarding goes on full page
       button.disabled = false;
       error.textContent = body?.error === "name taken" ? i18n.panel.dashboards.taken : i18n.panel.dashboards.nameHelp;
     };

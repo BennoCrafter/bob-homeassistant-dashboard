@@ -6,7 +6,8 @@
   const DASHBOARD = location.pathname.split("/")[2];
   const STEP_KEY = `onboarding-step:${DASHBOARD}`; // sessionStorage: the step to resume after a reload
   const SKIP_KEY = `onboarding-skipped:${DASHBOARD}`; // localStorage: don't open it by itself again
-  // ?setup: the whole page, straight on from the welcome screen's name (step 1) or "Show setup again"
+  // ?setup: the whole page, as a fresh start shows it, welcome and name first ("Show setup again");
+  // ?setup=language goes on from the welcome screen, which made the dashboard
   const PAGE = new URLSearchParams(location.search).has("setup");
   // Storage can be off (private mode): then the wizard just doesn't remember
   const remember = (area, key, value) => {
@@ -48,6 +49,8 @@
     { id: "speaker", keys: ["ALARM.PLAYER", "ALARM.VOLUME"], done: (s) => !!s["ALARM.PLAYER"] },
     { id: "done", keys: [] },
   ];
+  // The full page starts with the welcome screen's name step (choose.js), here renaming this one
+  const pageSteps = () => (PAGE ? [{ id: "welcome", keys: [] }, ...STEPS] : STEPS);
   const checked = () => STEPS.filter((step) => step.done);
   const firstOpen = () => STEPS.findIndex((step) => step.done && !step.done(panel.saved()));
 
@@ -78,7 +81,16 @@
 
   /* ---------- Wizard ---------- */
   let goTo = null; // the open wizard's step switch: asked for again while open, it moves there
-  function openWizard(index = 0) {
+  // `to`: a step's index or id, e.g. "connection"
+  function openWizard(to = 0) {
+    const steps = pageSteps();
+    const index =
+      typeof to === "string"
+        ? Math.max(
+            0,
+            steps.findIndex((s) => s.id === to),
+          )
+        : to;
     if (goTo) return goTo(index);
     const draft = { ...panel.values() };
     const dialog = el(PAGE ? "dialog.modal.wizard.page" : "dialog.modal.wizard");
@@ -109,6 +121,23 @@
     };
 
     const bodies = {
+      // As on the welcome screen; a new name renames this dashboard, and the page goes on at its address
+      welcome: () => {
+        const names = panel.texts().dashboards;
+        const input = el("input.input", { maxLength: 32, autocomplete: "off", spellcheck: false, value: DASHBOARD });
+        welcomeName = input;
+        return [
+          el("i.mdi.mdi-pine-tree.setup-icon"),
+          el(
+            "label.wizard-field",
+            {},
+            el("span.wizard-label", {}, names.name),
+            input,
+            el("span.help", {}, names.nameHelp),
+          ),
+          (welcomeError = el("p.help.wizard-result.error")),
+        ];
+      },
       language: () => [
         field("LOCALE", (v) => {
           draft.LOCALE = v;
@@ -154,7 +183,7 @@
             {},
             mdi("lan-disconnect"),
             el("p", {}, panel.texts().noHA),
-            el("button.btn", { type: "button", onclick: () => go(1, -1) }, panel.texts().noHASetUp),
+            el("button.btn", { type: "button", onclick: () => openWizard("connection") }, panel.texts().noHASetUp),
           ),
           el(
             "div.demo-try",
@@ -224,11 +253,24 @@
       },
     };
 
+    let welcomeName, welcomeError;
     async function next() {
-      const current = STEPS[step];
+      const current = steps[step];
+      if (current.id === "welcome" && welcomeName.value.trim() !== DASHBOARD) {
+        const res = await fetch("api/dashboards/rename", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "X-Dashboard": "1" },
+          body: JSON.stringify({ name: welcomeName.value.trim() }),
+        });
+        const body = await res.json().catch(() => ({}));
+        if (!res.ok)
+          return (welcomeError.textContent =
+            body.error === "name taken" ? panel.texts().dashboards.taken : panel.texts().dashboards.nameHelp);
+        return (location.href = `${body.url}?setup=language`);
+      }
       if (current.reconnect && draft.TOKEN) draft["DEMO.FORCE"] = false; // demo was only until HA is there
       if (current.keys.length) await panel.commit(pick(draft, current.keys));
-      if (step === STEPS.length - 1) return finish();
+      if (step === steps.length - 1) return finish();
       step++;
       remember(sessionStorage, STEP_KEY, step);
       if (current.reconnect) {
@@ -251,14 +293,14 @@
     }
 
     function draw(dir = 0) {
-      const { id } = STEPS[step];
-      const last = step === STEPS.length - 1;
+      const { id } = steps[step];
+      const last = step === steps.length - 1;
       wizardStep(dialog, {
-        index: step + PAGE, // the name was step 1
-        count: STEPS.length + PAGE,
+        index: step,
+        count: steps.length,
         dir,
-        title: T().steps[id].title,
-        intro: T().steps[id].intro,
+        title: id === "welcome" ? panel.texts().choose.setupTitle : T().steps[id].title,
+        intro: id === "welcome" ? panel.texts().choose.setupIntro : T().steps[id].intro,
         body: bodies[id](),
         buttons: [
           !last && el("button.wizard-skip", { type: "button", onclick: finish }, T().skip),
@@ -291,7 +333,7 @@
     ha.on("states", () => {
       if (statesIn || ha.isDemo()) return;
       statesIn = true;
-      if (dialog.open && STEPS[step].id === "sensors") draw();
+      if (dialog.open && steps[step].id === "sensors") draw();
     });
     document.body.append(dialog);
     draw();
@@ -300,7 +342,8 @@
 
   addEventListener("panel-ready", () => {
     const resume = recall(sessionStorage, STEP_KEY);
-    if (resume != null || PAGE) openWizard(+(resume ?? 0));
+    if (resume != null) openWizard(+resume);
+    else if (PAGE) openWizard(new URLSearchParams(location.search).get("setup"));
     else if (!panel.saved().TOKEN && !recall(localStorage, SKIP_KEY)) openWizard();
   });
 

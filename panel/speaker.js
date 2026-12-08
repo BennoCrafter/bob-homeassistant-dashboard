@@ -65,7 +65,7 @@
         {},
         input,
         el("span.help", {}, mdi("lan-disconnect"), " ", T().noHA),
-        el("button.btn", { type: "button", onclick: () => panel.openWizard(1) }, panel.texts().noHASetUp),
+        el("button.btn", { type: "button", onclick: () => panel.openWizard("connection") }, panel.texts().noHASetUp),
       );
     }
     const preview = previewButton(async () => {

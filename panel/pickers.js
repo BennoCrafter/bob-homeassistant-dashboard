@@ -119,7 +119,7 @@
             {},
             mdi("lan-disconnect"),
             el("p", {}, T().noHA),
-            el("button.btn.primary", { type: "button", onclick: () => panel.openWizard(1) }, T().noHASetUp),
+            el("button.btn.primary", { type: "button", onclick: () => panel.openWizard("connection") }, T().noHASetUp),
           ),
           demoToggle(),
         );
