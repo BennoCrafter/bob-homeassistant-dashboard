@@ -76,10 +76,10 @@
   // The hat is its own group so tricks can tip and toss it.
   function snowmanSvg() {
     const p = PALETTE;
-    return `<svg viewBox="0 -2 26 42" aria-hidden="true">
+    return `<svg viewBox="-4 -2 34 42" aria-hidden="true">
       <defs><linearGradient id="snowmanSnow" x1="0" y1="0" x2="1" y2="1">
         <stop offset="0" stop-color="${p.snow}"/><stop offset="1" stop-color="${p.snowShade}"/></linearGradient></defs>
-      <g class="sway"><g transform="translate(0 8)">
+      <g><g transform="translate(0 8)">
         <g fill="none" stroke="${p.twig}" stroke-width="1.1" stroke-linecap="round">
           <path class="arm-wave" d="M4 16 L-3 10 M-0.6 12 L-2.8 14.2 M-1.2 11.5 L-1.6 8.6"/>
           <path class="arm-throw" d="M22 16 L29 10 M26.6 12 L28.8 14.2 M27.2 11.5 L27.6 8.6"/>
@@ -327,7 +327,8 @@
   // Every few seconds on the home view he walks somewhere along the hill, throws a snowball, waves or looks
   // around. All of it is CSS transforms on his wrappers (cheap on the Echo Show); x is his offset in px.
   const wander = (() => {
-    const SPEED = 0.07; // of the screen width per second
+    const SPEED = 0.06, // of the screen width per second
+      EASE = "cubic-bezier(0.4, 0, 0.6, 1)"; // sets off and stops gently; walker and trail alike
     let timer,
       walkTimer,
       x = 0,
@@ -376,7 +377,7 @@
     function place(to, seconds = 0) {
       x = to;
       const walker = byId("snowWalker");
-      walker.style.transition = seconds ? `transform ${seconds}s linear` : "none";
+      walker.style.transition = seconds ? `transform ${seconds}s ${EASE}` : "none";
       walker.style.transform = `translateX(${to}px)`;
       walker.classList.toggle("far", to > innerWidth / 2); // the bubble opens to his left
     }
@@ -389,9 +390,25 @@
       const seconds = Math.abs(to - x) / (SPEED * innerWidth);
       face(to > x);
       byId("snowman").classList.add("walking");
+      trail(x, to, seconds);
       place(to, seconds);
       walkTimer = setTimeout(() => byId("snowman").classList.remove("walking"), seconds * 1000);
       return seconds * 1000;
+    }
+
+    // A track from his middle at `from` to `to`, drawn out as he walks (scaleX, in step with the walker).
+    function trail(from, to, seconds) {
+      const half = byId("snowman").offsetWidth / 2,
+        el = document.createElement("div");
+      el.className = "snow-trail";
+      el.style.left = `${Math.min(from, to) + half * 0.6}px`;
+      el.style.width = `${Math.abs(to - from) + half * 0.8}px`;
+      el.style.transformOrigin = to > from ? "left" : "right";
+      el.style.transition = `transform ${seconds}s ${EASE}, opacity 4s ease-in ${seconds + 6}s`;
+      byId("snowmanSpot").prepend(el);
+      void el.offsetWidth; // start from scaleX(0)
+      el.classList.add("drawn", "faded");
+      el.addEventListener("transitionend", (e) => e.propertyName === "opacity" && el.remove());
     }
 
     // Stops a walk where he is (to be held, or to dance).

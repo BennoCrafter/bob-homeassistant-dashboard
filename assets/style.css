@@ -1573,7 +1573,7 @@ nav a.active .mdi {
   }
 }
 .sleigh .deer {
-  animation: deer-bob 0.8s steps(4) infinite alternate; /* steps: see .snowman .sway */
+  animation: deer-bob 0.8s steps(4) infinite alternate; /* steps: inside an SVG it runs on the main thread, smooth every frame */
 }
 .sleigh .legs {
   transform-box: fill-box;
@@ -1621,7 +1621,7 @@ body:not([data-view="home"]) .snowman-spot {
 .snowman {
   display: block;
   height: 19vh;
-  aspect-ratio: 26 / 42;
+  aspect-ratio: 34 / 42;
 }
 /* Wandering (views/winter.js): the walker moves him along the hill, .snow-facing turns him round */
 .snow-facing {
@@ -1637,15 +1637,33 @@ body:not([data-view="home"]) .snowman-spot {
   transform-origin: 100% 100%;
 }
 .snowman.walking svg {
-  animation: snowman-waddle 0.45s ease-in-out infinite alternate;
+  animation: snowman-glide 0.5s ease-in-out infinite;
 }
-@keyframes snowman-waddle {
-  from {
-    transform: rotate(-4deg);
+/* Leans into the way he looks and bobs along */
+@keyframes snowman-glide {
+  0%,
+  100% {
+    transform: rotate(-3deg);
   }
-  to {
-    transform: rotate(4deg) translateY(-3%);
+  50% {
+    transform: rotate(-3deg) translateY(-2.5%);
   }
+}
+/* His track in the snow (views/winter.js): drawn out as he goes, then it fades */
+.snow-trail {
+  position: absolute;
+  bottom: -2px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(225, 235, 250, 0.3);
+  box-shadow: 0 0 5px 2px rgba(225, 235, 250, 0.16); /* soft edges: packed snow, not a bar */
+  transform: scaleX(0); /* transition: set with the walk's length */
+}
+.snow-trail.drawn {
+  transform: none;
+}
+.snow-trail.drawn.faded {
+  opacity: 0;
 }
 .snowman .arm-wave {
   transform-box: fill-box;
@@ -1743,30 +1761,11 @@ body:not([data-view="home"]) .snowman-spot {
   transform-box: fill-box;
   transform-origin: bottom;
 }
-/* Idle: a slow sway, a blink now and then, the scarf end fluttering */
-.snowman .sway {
-  transform-box: view-box;
-  transform-origin: 50% 100%;
-  /* steps: animations inside an SVG run on the main thread, smooth ones every frame (the Echo Show stuttered) */
-  animation: snowman-sway 5s steps(10) infinite alternate;
-}
+/* Idle: a blink now and then (a stepped sway looked like twitching) */
 .snowman .eye {
   transform-box: fill-box;
   transform-origin: center;
   animation: snowman-blink 5.5s steps(1) infinite;
-}
-.snowman .scarf-tail {
-  transform-box: fill-box;
-  transform-origin: top;
-  animation: snowman-scarf 1.8s steps(6) infinite alternate;
-}
-@keyframes snowman-sway {
-  from {
-    transform: rotate(-2.5deg);
-  }
-  to {
-    transform: rotate(2.5deg);
-  }
 }
 @keyframes snowman-blink {
   0%,
@@ -1776,14 +1775,6 @@ body:not([data-view="home"]) .snowman-spot {
   }
   97% {
     transform: scaleY(0.1);
-  }
-}
-@keyframes snowman-scarf {
-  from {
-    transform: rotate(-6deg);
-  }
-  to {
-    transform: rotate(10deg);
   }
 }
 .snowman.hop svg {
