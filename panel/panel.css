@@ -108,11 +108,14 @@ h1 {
   margin: 0 auto;
   padding: 24px 24px 80px;
 }
+.main-col {
+  min-width: 0;
+}
 .side-wrap {
   position: sticky;
-  top: 80px;
+  top: 88px; /* where it starts (header + the layout's padding), so scrolling never moves it */
   align-self: start;
-  max-height: calc(100vh - 100px); /* scrolls on its own, the page stays put */
+  max-height: calc(100vh - 108px); /* scrolls on its own, the page stays put */
   overflow-y: auto;
   overscroll-behavior: contain;
   display: flex;
@@ -1768,8 +1771,7 @@ h1 {
   flex-wrap: wrap;
   align-items: center;
   gap: 10px 14px;
-  width: min(1352px, calc(100% - 24px));
-  margin: 14px auto 0;
+  margin: 0 0 16px;
   padding: 10px 10px 10px 20px;
   border-radius: 16px;
   background: var(--surface);

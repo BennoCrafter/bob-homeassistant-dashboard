@@ -25,13 +25,16 @@
       <button class="btn" id="discard" type="button"></button>
       <button class="btn primary" id="save" type="button"></button>
     </div>
-    <div class="setup-banner" id="setupBanner" role="status" hidden></div>
     <div class="layout">
       <aside class="side-wrap">
         <input class="input search" id="search" type="search" autocomplete="off" />
         <nav class="side" id="side"></nav>
       </aside>
-      <main id="form"></main>
+      <!-- The banner in the content column: above the sidebar it pushed it down, and scrolling slid it up -->
+      <div class="main-col">
+        <div class="setup-banner" id="setupBanner" role="status" hidden></div>
+        <main id="form"></main>
+      </div>
     </div>
 
     <script>
