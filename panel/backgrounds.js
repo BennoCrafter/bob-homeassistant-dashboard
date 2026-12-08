@@ -402,4 +402,27 @@
     draw();
     return box;
   };
+
+  // CONFIG.WINTER_FX: one card per overlay ({ SMOKE, FLICKER, AURORA, STARS }), a switch on each
+  const EFFECT_ICONS = { SMOKE: "weather-fog", FLICKER: "candle", AURORA: "aurora", STARS: "star-four-points" };
+  CONTROLS.effects = (item, value, onChange) => {
+    const state = { ...item.default, ...value };
+    const items = () => panel.texts().settings[item.key].items;
+    return el(
+      "div.effect-grid",
+      {},
+      Object.keys(item.default).map((key) =>
+        el(
+          "label.effect-card",
+          {},
+          mdi(EFFECT_ICONS[key] || "auto-fix"),
+          el("span.effect-text", {}, el("strong", {}, items()[key].label), el("span.help", {}, items()[key].help)),
+          CONTROLS.toggle({}, state[key], (on) => {
+            state[key] = on;
+            onChange({ ...state });
+          }),
+        ),
+      ),
+    );
+  };
 })();

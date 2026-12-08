@@ -499,12 +499,18 @@ LANGS.de = {
           fireplace: "Kamin",
         },
       },
-      "WINTER_FX.SMOKE": { label: "Rauch", help: "Rauch steigt aus Schornsteinen, von Kerzen und vom Feuer auf." },
-      "WINTER_FX.FLICKER": { label: "Flackernde Lichter", help: "Fenster, Laternen und Feuer leuchten unruhig." },
-      "WINTER_FX.AURORA": { label: "Bewegtes Polarlicht", help: "Das Nordlicht zieht langsam (Wald)." },
-      "WINTER_FX.STARS": {
-        label: "Funkelnde Sterne",
-        help: "Am meisten Arbeit für kleine Bildschirme wie den Echo Show: ausschalten, wenn es ruckelt.",
+      WINTER_FX: {
+        label: "Animationen",
+        help: "Kleine bewegte Extras über der Szene. Alle aus ist am ruhigsten und schont den Echo Show.",
+        items: {
+          SMOKE: { label: "Rauch", help: "Rauch steigt aus Schornsteinen, von Kerzen und vom Feuer auf." },
+          FLICKER: { label: "Flackernde Lichter", help: "Fenster, Laternen und Feuer leuchten unruhig." },
+          AURORA: { label: "Bewegtes Polarlicht", help: "Das Nordlicht zieht langsam (Wald)." },
+          STARS: {
+            label: "Funkelnde Sterne",
+            help: "Am meisten Arbeit für kleine Bildschirme wie den Echo Show: ausschalten, wenn es ruckelt.",
+          },
+        },
       },
       "WINTER_MUSIC.PLAYER": {
         label: "Musik-Lautsprecher",

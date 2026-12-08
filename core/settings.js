@@ -228,10 +228,7 @@ const settings = (() => {
         [
           setting("WINTER", "auto", { options: ["auto", true, false], previewView: "home" }),
           setting("WINTER_SCENE", "classic", { type: "scenes" }),
-          setting("WINTER_FX.SMOKE", false),
-          setting("WINTER_FX.FLICKER", false),
-          setting("WINTER_FX.AURORA", false),
-          setting("WINTER_FX.STARS", false),
+          setting("WINTER_FX", { SMOKE: false, FLICKER: false, AURORA: false, STARS: false }, { type: "effects" }),
         ],
         { preview: true },
       ),

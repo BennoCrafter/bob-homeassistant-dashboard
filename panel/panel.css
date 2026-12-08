@@ -294,6 +294,8 @@ h1 {
 .row-list,
 .row-sensors,
 .row-backgrounds,
+.row-scenes,
+.row-effects,
 .row-cards,
 .row-home {
   grid-template-columns: 1fr;
@@ -1017,6 +1019,39 @@ h1 {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+/* Christmas animations (panel/backgrounds.js): a 2×2 grid of switch cards under the scenes */
+.effect-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 10px;
+}
+.effect-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--line);
+  cursor: pointer;
+  transition: box-shadow 0.2s;
+}
+.effect-card:has(input:checked) {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 60%, transparent);
+}
+.effect-card > .mdi {
+  font-size: 1.4rem;
+  line-height: 1;
+  color: var(--muted);
+}
+.effect-card:has(input:checked) > .mdi {
+  color: var(--accent);
+}
+.effect-text {
+  display: grid;
+  gap: 2px;
 }
 .bg-thumb > .scene-thumb {
   width: 100%;

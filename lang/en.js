@@ -477,12 +477,18 @@ LANGS.en = {
           fireplace: "Fireplace",
         },
       },
-      "WINTER_FX.SMOKE": { label: "Chimney smoke", help: "Smoke rising from chimneys, candles and the fire." },
-      "WINTER_FX.FLICKER": { label: "Flickering lights", help: "Windows, lanterns and fire glow unsteadily." },
-      "WINTER_FX.AURORA": { label: "Moving aurora", help: "Northern lights drift slowly (forest)." },
-      "WINTER_FX.STARS": {
-        label: "Twinkling stars",
-        help: "The most work for a small screen like the Echo Show: switch off if it stutters.",
+      WINTER_FX: {
+        label: "Animations",
+        help: "Small moving extras over the scene. All off is calmest and easiest on the Echo Show.",
+        items: {
+          SMOKE: { label: "Chimney smoke", help: "Smoke rising from chimneys, candles and the fire." },
+          FLICKER: { label: "Flickering lights", help: "Windows, lanterns and fire glow unsteadily." },
+          AURORA: { label: "Moving aurora", help: "Northern lights drift slowly (forest)." },
+          STARS: {
+            label: "Twinkling stars",
+            help: "The most work for a small screen like the Echo Show: switch off if it stutters.",
+          },
+        },
       },
       "WINTER_MUSIC.PLAYER": { label: "Music speaker", help: "Hold the snowman to start the music." },
       "WINTER_MUSIC.VOLUME": { label: "Volume", help: "Set on the speaker before the music starts." },
