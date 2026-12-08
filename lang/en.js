@@ -13,6 +13,7 @@ LANGS.en = {
     { entity: "light.living_room", label: "Living room" },
     { entity: "light.floor_lamp", label: "Floor lamp" },
     { entity: "switch.coffee_machine", label: "Coffee machine", icon: "mdi:coffee" },
+    { entity: "cover.garage_door", label: "Garage door" },
     { entity: "script.good_night", label: "Good night", icon: "mdi:weather-night" },
   ],
   disconnected: "Not connected to Home Assistant, retrying …",
@@ -84,6 +85,7 @@ LANGS.en = {
   actions: {
     title: "Actions",
     noActions: "No actions configured. Add entity IDs under ACTIONS in the config.",
+    cover: { open: "Open", closed: "Closed", opening: "Opening …", closing: "Closing …" },
   },
 
   alarm: {
@@ -412,7 +414,7 @@ LANGS.en = {
       "NAV.url": { label: "URL" },
       ACTIONS: {
         label: "Actions",
-        help: "Big buttons on the actions page: lights/switches toggle, scripts/scenes/buttons run once.",
+        help: "Big buttons on the actions page: lights/switches toggle, garage doors/shutters open or close, scripts/scenes/buttons run once.",
       },
       "ACTIONS.entity": { label: "Entity" },
       "ACTIONS.label": { label: "Label" },

@@ -78,7 +78,12 @@ const demo = (() => {
       states[entityId].last_changed = new Date(entries[entries.length - 1].t).toISOString();
     });
     actions().forEach((action) => {
-      if (!states[action.entity]) defineState(action.entity, "off", { friendly_name: action.label || action.entity });
+      const cover = entities.domainOf(action.entity) === "cover";
+      if (!states[action.entity])
+        defineState(action.entity, cover ? "closed" : "off", {
+          friendly_name: action.label || action.entity,
+          ...(cover && /garage/.test(action.entity) && { device_class: "garage" }),
+        });
     });
     emit("states");
 
@@ -108,7 +113,8 @@ const demo = (() => {
 
   function flipState(id) {
     const state = ha.states[id];
-    state.state = state.state === "on" ? "off" : "on";
+    const flipped = { on: "off", off: "on", open: "closed", closed: "open" };
+    state.state = flipped[state.state] || "off";
     state.last_changed = new Date().toISOString();
   }
 

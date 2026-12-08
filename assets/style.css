@@ -772,6 +772,12 @@ nav a.active .mdi {
   font-size: min(3.8vh, 2.4vw);
   font-weight: 600;
 }
+/* A cover's state under its name: Open, Closed, Opening … */
+.action .state {
+  margin-top: -0.4em;
+  font-size: min(2.8vh, 1.8vw);
+  opacity: 0.7;
+}
 .action.is-on {
   background: rgba(42, 167, 214, 0.16);
   border-color: rgba(42, 167, 214, 0.4);

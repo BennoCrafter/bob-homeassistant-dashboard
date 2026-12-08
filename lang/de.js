@@ -17,6 +17,7 @@ LANGS.de = {
     { entity: "light.living_room", label: "Wohnzimmerlicht" },
     { entity: "light.floor_lamp", label: "Stehlampe" },
     { entity: "switch.coffee_machine", label: "Kaffeemaschine", icon: "mdi:coffee" },
+    { entity: "cover.garage_door", label: "Garagentor" },
     { entity: "script.good_night", label: "Gute-Nacht-Szene", icon: "mdi:weather-night" },
   ],
   disconnected: "Keine Verbindung zu Home Assistant, neuer Versuch …",
@@ -85,6 +86,7 @@ LANGS.de = {
   actions: {
     title: "Aktionen",
     noActions: "Keine Aktionen konfiguriert. Trag Entity-IDs unter ACTIONS in der Konfiguration ein.",
+    cover: { open: "Offen", closed: "Geschlossen", opening: "Öffnet …", closing: "Schließt …" },
   },
 
   alarm: {
@@ -431,7 +433,7 @@ LANGS.de = {
       "NAV.url": { label: "URL" },
       ACTIONS: {
         label: "Aktionen",
-        help: "Große Knöpfe auf der Aktionen-Seite: Lichter/Schalter umschalten, Skripte/Szenen/Knöpfe einmal auslösen.",
+        help: "Große Knöpfe auf der Aktionen-Seite: Lichter/Schalter umschalten, Garagentore/Rollläden öffnen oder schließen, Skripte/Szenen/Knöpfe einmal auslösen.",
       },
       "ACTIONS.entity": { label: "Entität" },
       "ACTIONS.label": { label: "Beschriftung" },

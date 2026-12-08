@@ -34,11 +34,14 @@
         ? actions
             .map((action) => {
               const state = ha.states[action.entity];
-              const on = !entities.isMomentary(action.entity) && state?.state === "on";
+              const on = !entities.isMomentary(action.entity) && entities.isActive(state);
+              const cover = entities.domainOf(action.entity) === "cover" && state && this.t.cover[state.state];
               const iconName = action.icon || defaultActionIcon(action.entity, state?.state);
               return `<button type="button" class="action tile ${on ? "is-on" : ""} ${state ? "" : "is-unavailable"}" data-id="${esc(action.entity)}">
               <span class="icon">${icon(iconName)}</span>
-              <span class="label">${esc(action.label || entities.nameOf(action.entity))}</span></button>`;
+              <span class="label">${esc(action.label || entities.nameOf(action.entity))}</span>${
+                cover ? `<span class="state">${esc(cover)}</span>` : ""
+              }</button>`;
             })
             .join("")
         : `<div class="empty">${esc(this.t.noActions)}</div>`;
@@ -50,6 +53,11 @@
     const domain = entities.domainOf(id);
     if (domain === "lock") return state === "locked" ? "lock" : "unlock";
     if (domain === "light") return "bulb";
+    if (domain === "cover") {
+      const open = state === "open" || state === "opening";
+      if (ha.states[id]?.attributes?.device_class === "garage") return open ? "garage-open" : "garage";
+      return open ? "window-shutter-open" : "window-shutter";
+    }
     if (entities.isMomentary(id)) return "bolt";
     return "toggle";
   }

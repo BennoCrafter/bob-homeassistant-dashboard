@@ -106,7 +106,9 @@ const entities = (() => {
     ["input_button", "press"],
   ]);
   const isMomentary = (id) => MOMENTARY_DOMAINS.has(domainOf(id));
-  const actionService = (id) => MOMENTARY_DOMAINS.get(domainOf(id)) || "toggle";
+  const actionService = (id) => MOMENTARY_DOMAINS.get(domainOf(id)) || "toggle"; // cover.toggle opens or closes
+  // Lit up on the actions page: on, or for covers (garage doors, shutters) open or opening
+  const isActive = (state) => ["on", "open", "opening"].includes(state?.state);
 
   /* ---------- Weather ---------- */
   const isNight = () => ha.states["sun.sun"]?.state === "below_horizon";
@@ -126,6 +128,7 @@ const entities = (() => {
     sensorIds,
     compareSensors,
     isMomentary,
+    isActive,
     actionService,
     isNight,
   };
