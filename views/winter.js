@@ -538,10 +538,8 @@
     const SPACING = 44; // px, half a wave of the wire (assets/lights-wire.svg)
     const PATTERNS = ["chase", "alternate", "wave", "twinkle"];
     const RING_BULBS = 28,
-      RING_TURN = 40000; // ms per lap around the clock
-    let patternTimer,
-      ringFrame,
-      lastSpin = 0;
+      RING_TURN = 40; // s per lap around the clock, as .lights.ring span in style.css
+    let patternTimer, ringWatch;
 
     const bulb = (i, position = "") =>
       `<i style="${position}--bulb:${COLORS[i % COLORS.length]};--i:${i};--r:${(Math.random() * 3).toFixed(2)}"></i>`;
@@ -590,38 +588,33 @@
       updateRing();
     }
 
+    // Bulbs circling the clock on an ellipse, all in composited CSS transforms (moving them from JS each frame
+    // kept the Echo Show's main thread busy): each bulb rides an arm turning in a ring squashed to the ellipse,
+    // and turns back and unsquashes itself so it stays upright. Only the size and place are set here.
     function updateRing() {
       const home = document.querySelector('.view[data-view="home"]');
-      if (!home.querySelector(":scope > .ring")) {
-        const ring = document.createElement("div");
+      let ring = home.querySelector(":scope > .ring");
+      if (!ring) {
+        ring = document.createElement("div");
         ring.className = "lights ring";
         ring.setAttribute("aria-hidden", "true");
-        ring.innerHTML = Array.from({ length: RING_BULBS }, (_, i) => bulb(i)).join("");
+        ring.innerHTML = Array.from({ length: RING_BULBS }, (_, i) => {
+          const delay = `style="animation-delay:${(-i / RING_BULBS) * RING_TURN}s"`; // not inherited: that recalcs every frame
+          return `<span ${delay}><span ${delay}>${bulb(i)}</span></span>`;
+        }).join("");
         home.appendChild(ring);
+        ringWatch ??= new ResizeObserver(() => lights.update()); // the clock widens at 10:00
+        ringWatch.observe(byId("clock"));
       }
-      ringFrame ??= requestAnimationFrame(spinRing);
-    }
-
-    // Moves the ring's bulbs along an ellipse around the clock, ~30 fps.
-    function spinRing(time) {
-      const ring = document.querySelector(".lights.ring");
-      if (!ring) return (ringFrame = null);
-      ringFrame = requestAnimationFrame(spinRing);
-      if (time - lastSpin < 33) return;
-      lastSpin = time;
-      const clock = byId("clock").getBoundingClientRect(),
-        home = ring.parentElement.getBoundingClientRect();
-      if (!clock.width) return;
-      const cx = clock.left - home.left + clock.width / 2,
-        cy = clock.top - home.top + clock.height / 2;
-      const rx = clock.width / 2 + 40,
-        ry = clock.height / 2 + 8;
-      const turn = ((time % RING_TURN) / RING_TURN) * Math.PI * 2;
-      ring.querySelectorAll("i").forEach((el, i) => {
-        const angle = turn + (i / RING_BULBS) * Math.PI * 2;
-        el.style.left = `${cx + Math.cos(angle) * rx}px`;
-        el.style.top = `${cy + Math.sin(angle) * ry}px`;
-      });
+      const clock = byId("clock");
+      if (!clock.offsetWidth) return;
+      const rx = clock.offsetWidth / 2 + 40,
+        ry = clock.offsetHeight / 2 + 8;
+      ring.style.left = `${clock.offsetLeft + clock.offsetWidth / 2}px`;
+      ring.style.top = `${clock.offsetTop + clock.offsetHeight / 2}px`;
+      ring.style.setProperty("--rx", `${rx}px`);
+      ring.style.setProperty("--squash", ry / rx);
+      ring.style.setProperty("--unsquash", rx / ry);
     }
 
     return { update };

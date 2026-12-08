@@ -1835,10 +1835,32 @@ body:not([data-view="home"]) .snowman-spot {
   background: url("lights-wire-v.svg") 0 15px / 16px 88px repeat-y;
 }
 .lights.ring {
-  inset: 0;
-  height: auto;
+  right: auto;
+  width: 0;
+  height: 0;
   background: none;
   z-index: 0;
+  transform: scaleY(var(--squash)); /* left/top, --rx, --squash, --unsquash: views/winter.js */
+}
+.lights.ring span {
+  position: absolute;
+  animation: ring-turn 40s linear infinite;
+}
+.lights.ring span span {
+  animation-name: ring-upright;
+}
+@keyframes ring-turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@keyframes ring-upright {
+  from {
+    transform: translateX(var(--rx)) rotate(0) scaleY(var(--unsquash)); /* same functions as below, or it turns no lap */
+  }
+  to {
+    transform: translateX(var(--rx)) rotate(-1turn) scaleY(var(--unsquash));
+  }
 }
 .lights i {
   position: absolute;
@@ -1847,7 +1869,7 @@ body:not([data-view="home"]) .snowman-spot {
   margin: 0 0 0 -5.5px;
   border-radius: 45% 45% 50% 50% / 35% 35% 65% 65%;
   background: var(--bulb);
-  box-shadow: 0 0 12px 3px var(--bulb);
+  box-shadow: 0 0 12px 3px var(--bulb); /* fixed: the blinks animate opacity only, which the GPU does without repainting */
   animation:
     bulb-on 0.3s ease-out calc(var(--i) * 45ms) both,
     bulb-twinkle 1.4s ease-in-out calc(var(--r) * -1s) infinite alternate;
@@ -1884,30 +1906,25 @@ body:not([data-view="home"]) .snowman-spot {
 @keyframes bulb-twinkle {
   to {
     opacity: 0.45;
-    box-shadow: 0 0 4px 0 var(--bulb);
   }
 }
 @keyframes bulb-chase {
   0%,
   50% {
     opacity: 1;
-    box-shadow: 0 0 14px 4px var(--bulb);
   }
   50.01%,
   100% {
     opacity: 0.3;
-    box-shadow: 0 0 2px 0 var(--bulb);
   }
 }
 @keyframes bulb-wave {
   0%,
   100% {
     opacity: 0.25;
-    box-shadow: 0 0 2px 0 var(--bulb);
   }
   50% {
     opacity: 1;
-    box-shadow: 0 0 16px 5px var(--bulb);
   }
 }
 
@@ -1917,6 +1934,7 @@ body:not([data-view="home"]) .snowman-spot {
   .snowman svg *,
   .sleigh *,
   .lights i,
+  .lights.ring span,
   .xmas-tree *,
   .eve-star {
     animation: none !important;
