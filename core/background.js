@@ -20,6 +20,11 @@ const background = (() => {
     preset("preset-midnight", "Midnight", "aurora", ["#1A1A2E", "#16213E", "#0F3460", "#E94560"]),
     preset("preset-pastel", "Pastel", "orbs", ["#F8C8DC", "#B5DEFF", "#CAB8FF", "#FCFFA6"]),
     preset("preset-graphite", "Graphite", "linear", ["#000000", "#434343", "#C9D6FF"]),
+    // Christmas
+    preset("preset-tannengruen", "Tannengrün", "glow", ["#0B1F14", "#1F5C3A", "#3E8E5B", "#E8C15A"]),
+    preset("preset-gluehwein", "Glühwein", "aurora", ["#1A0508", "#6B1424", "#B3302F", "#E8873A"]),
+    preset("preset-candycane", "Candy Cane", "linear", ["#B3122E", "#F4EDE1", "#D7263D"]),
+    preset("preset-frost", "Frost", "orbs", ["#0E1A2B", "#9CCBEB", "#DCE6F0", "#C3B3E0"]),
   ];
   const PALETTES = PRESETS.map((p) => p.colors);
 
